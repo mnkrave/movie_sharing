@@ -330,7 +330,7 @@ export async function POST(req: Request) {
         name: String(body.name || ""),
         tagline: body.tagline ? String(body.tagline) : undefined,
         description: String(body.description || ""),
-        emoji: body.emoji ? String(body.emoji) : "🎬",
+        emoji: typeof body.emoji === "string" ? body.emoji.slice(0, 128) : "🎬",
         posterPath: sanitizeTmdbImagePath(body.posterPath),
         backdropPath: sanitizeTmdbImagePath(body.backdropPath),
         movies: Array.isArray(body.movies) ? body.movies : [],

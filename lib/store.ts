@@ -3,7 +3,7 @@ import path from "path";
 import { prisma } from "./prisma";
 import bcrypt from "bcryptjs";
 import { fetchDeStreamingProviders } from "./tmdb";
-import { SUPER_ADMIN_EMAIL, isValidEmailAddress } from "./constants";
+import { SUPER_ADMIN_EMAIL, isValidEmailAddress, sanitizeEmoji } from "./constants";
 import { isSamePerson } from "./auth-match";
 import { evaluateUserBadges } from "./badges";
 
@@ -4441,7 +4441,7 @@ export async function saveCustomCollection(params: {
   const cleanName = params.name.trim().slice(0, 140) || "Meine Kollektion";
   const cleanTagline = (params.tagline || "").trim().slice(0, 180);
   const cleanDesc = params.description.trim().slice(0, 2500);
-  const cleanEmoji = (params.emoji || "🎬").trim().slice(0, 10);
+  const cleanEmoji = sanitizeEmoji(params.emoji, "🎬");
   const cleanMovies = sanitizeCustomMoviesList(params.movies);
 
   const firstPoster =
