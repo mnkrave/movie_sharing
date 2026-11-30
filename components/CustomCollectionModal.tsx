@@ -339,20 +339,20 @@ export function CustomCollectionModal({
       onClose={onClose}
       ariaLabel={editingCollection ? "Kollektion bearbeiten" : "Eigene Kollektion erstellen"}
       maxWidthClass="max-w-3xl"
-      panelClassName="bg-slate-950 border-0 sm:border sm:border-slate-800 max-h-[92dvh]"
+      panelClassName="bg-card text-foreground border-0 sm:border sm:border-border max-h-[92dvh]"
     >
         {/* Modal Header */}
-        <div className="p-5 sm:p-6 border-b border-slate-800 bg-gradient-to-r from-slate-900 via-slate-900 to-indigo-950/40 flex items-center justify-between gap-4">
+        <div className="p-5 sm:p-6 border-b border-border bg-muted/40 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-2xl">
+            <div className="w-11 h-11 rounded-2xl bg-primary-soft border border-primary/30 flex items-center justify-center text-2xl">
               {emoji}
             </div>
             <div>
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/30">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-primary-soft text-primary-text border border-primary/30">
                 <Layers className="w-3 h-3" />
                 <span>{editingCollection ? "Kollektion bearbeiten" : "Eigene Kollektion erstellen"}</span>
               </div>
-              <h2 className="text-lg sm:text-xl font-black text-white mt-0.5">
+              <h2 className="text-lg sm:text-xl font-black text-foreground mt-0.5">
                 {editingCollection ? editingCollection.name : "Deine persönliche Film- & Serien-Kollektion"}
               </h2>
             </div>
@@ -362,7 +362,7 @@ export function CustomCollectionModal({
             type="button"
             onClick={onClose}
             aria-label="Schließen"
-            className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-2 rounded-full bg-slate-800/70 hover:bg-slate-800 text-slate-400 hover:text-white transition"
+            className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-2 rounded-full bg-muted hover:bg-secondary text-muted-foreground hover:text-foreground border border-border transition cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -374,7 +374,7 @@ export function CustomCollectionModal({
           <div className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
               <div className="sm:col-span-8">
-                <label className="block text-xs font-bold text-slate-300 mb-1.5">
+                <label className="block text-xs font-bold text-foreground mb-1.5">
                   Name der Kollektion *
                 </label>
                 <input
@@ -383,12 +383,12 @@ export function CustomCollectionModal({
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="z. B. Meine Top Anime-Klassiker, Beste Mindfuck-Thriller..."
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-800 focus:border-amber-400 text-sm text-white placeholder-slate-500 focus:outline-none"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-input border border-border focus:border-primary text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
                 />
               </div>
 
               <div className="sm:col-span-4">
-                <label className="block text-xs font-bold text-slate-300 mb-1.5">
+                <label className="block text-xs font-bold text-foreground mb-1.5">
                   Kurz-Untertitel (optional)
                 </label>
                 <input
@@ -396,14 +396,14 @@ export function CustomCollectionModal({
                   value={tagline}
                   onChange={(e) => setTagline(e.target.value)}
                   placeholder="z. B. Gänsehaut garantiert"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-800 focus:border-amber-400 text-sm text-white placeholder-slate-500 focus:outline-none"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-input border border-border focus:border-primary text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
                 />
               </div>
             </div>
 
             {/* Emoji Selector */}
             <div>
-              <label className="block text-xs font-bold text-slate-300 mb-1.5">
+              <label className="block text-xs font-bold text-foreground mb-1.5">
                 Icon wählen
               </label>
               <div className="flex flex-wrap gap-1.5">
@@ -412,10 +412,10 @@ export function CustomCollectionModal({
                     key={em}
                     type="button"
                     onClick={() => setEmoji(em)}
-                    className={`w-9 h-9 rounded-xl text-base flex items-center justify-center border transition cursor-pointer ${
+                    className={`min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 sm:w-9 sm:h-9 rounded-xl text-base flex items-center justify-center border transition cursor-pointer ${
                       emoji === em
-                        ? "bg-amber-500/25 border-amber-400 scale-105 shadow"
-                        : "bg-slate-900 border-slate-800 hover:border-slate-700"
+                        ? "bg-primary-soft border-primary scale-105"
+                        : "bg-muted border-border hover:border-border-strong"
                     }`}
                   >
                     {em}
@@ -426,7 +426,7 @@ export function CustomCollectionModal({
 
             {/* Description */}
             <div>
-              <label className="block text-xs font-bold text-slate-300 mb-1.5">
+              <label className="block text-xs font-bold text-foreground mb-1.5">
                 Beschreibung / Warum empfiehlst du diese Kollektion?
               </label>
               <textarea
@@ -434,14 +434,14 @@ export function CustomCollectionModal({
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Erzähl deinen Freunden kurz, was diese Auswahl besonders macht..."
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-800 focus:border-amber-400 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none resize-none"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-input border border-border focus:border-primary text-xs sm:text-sm text-foreground placeholder:text-muted-foreground focus:outline-none resize-none"
               />
             </div>
           </div>
 
           {/* 2. Visibility & Sharing Settings */}
-          <div className="space-y-3 pt-4 border-t border-slate-800/80">
-            <label className="block text-xs sm:text-sm font-bold text-white">
+          <div className="space-y-3 pt-4 border-t border-border">
+            <label className="block text-xs sm:text-sm font-bold text-foreground">
               Wer darf diese Kollektion sehen?
             </label>
 
@@ -450,20 +450,20 @@ export function CustomCollectionModal({
               <button
                 type="button"
                 onClick={() => setVisibility("PRIVATE")}
-                className={`p-3.5 rounded-2xl text-left border transition cursor-pointer ${
+                className={`min-h-[44px] sm:min-h-0 p-3.5 rounded-2xl text-left border transition cursor-pointer ${
                   visibility === "PRIVATE"
-                    ? "bg-slate-800 border-amber-500/60 text-white shadow-md"
-                    : "bg-slate-900/60 border-slate-800 text-slate-400 hover:text-white"
+                    ? "bg-secondary border-primary text-foreground"
+                    : "bg-muted/50 border-border text-muted-foreground hover:text-foreground hover:border-border-strong"
                 }`}
               >
-                <div className="flex items-center justify-between text-xs font-bold text-white mb-1">
+                <div className="flex items-center justify-between text-xs font-bold text-foreground mb-1">
                   <span className="flex items-center gap-1.5">
-                    <Lock className="w-3.5 h-3.5 text-slate-300" />
+                    <Lock className="w-3.5 h-3.5 text-muted-foreground" />
                     <span>Nur für mich</span>
                   </span>
-                  {visibility === "PRIVATE" && <Check className="w-3.5 h-3.5 text-amber-400" />}
+                  {visibility === "PRIVATE" && <Check className="w-3.5 h-3.5 text-primary-text" />}
                 </div>
-                <p className="text-[11px] text-slate-400 leading-snug">
+                <p className="text-[11px] text-muted-foreground leading-snug">
                   Deine private Liste – für niemand anderen sichtbar.
                 </p>
               </button>
@@ -472,20 +472,20 @@ export function CustomCollectionModal({
               <button
                 type="button"
                 onClick={() => setVisibility("FRIENDS")}
-                className={`p-3.5 rounded-2xl text-left border transition cursor-pointer ${
+                className={`min-h-[44px] sm:min-h-0 p-3.5 rounded-2xl text-left border transition cursor-pointer ${
                   visibility === "FRIENDS"
-                    ? "bg-emerald-500/15 border-emerald-500/60 text-emerald-200 shadow-md"
-                    : "bg-slate-900/60 border-slate-800 text-slate-400 hover:text-white"
+                    ? "bg-emerald-500/15 border-emerald-500/50 text-emerald-700 dark:text-emerald-300"
+                    : "bg-muted/50 border-border text-muted-foreground hover:text-foreground hover:border-border-strong"
                 }`}
               >
-                <div className="flex items-center justify-between text-xs font-bold text-white mb-1">
+                <div className="flex items-center justify-between text-xs font-bold text-foreground mb-1">
                   <span className="flex items-center gap-1.5">
-                    <Users className="w-3.5 h-3.5 text-emerald-400" />
+                    <Users className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-300" />
                     <span>Mit Freunden teilen</span>
                   </span>
-                  {visibility === "FRIENDS" && <Check className="w-3.5 h-3.5 text-emerald-400" />}
+                  {visibility === "FRIENDS" && <Check className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-300" />}
                 </div>
-                <p className="text-[11px] text-slate-400 leading-snug">
+                <p className="text-[11px] text-muted-foreground leading-snug">
                   Für alle deine Freunde oder gezielte Freundesgruppen.
                 </p>
               </button>
@@ -494,20 +494,20 @@ export function CustomCollectionModal({
               <button
                 type="button"
                 onClick={() => setVisibility("PUBLIC")}
-                className={`p-3.5 rounded-2xl text-left border transition cursor-pointer ${
+                className={`min-h-[44px] sm:min-h-0 p-3.5 rounded-2xl text-left border transition cursor-pointer ${
                   visibility === "PUBLIC"
-                    ? "bg-purple-500/15 border-purple-500/60 text-purple-200 shadow-md"
-                    : "bg-slate-900/60 border-slate-800 text-slate-400 hover:text-white"
+                    ? "bg-cyan-500/15 border-cyan-500/50 text-cyan-700 dark:text-cyan-300"
+                    : "bg-muted/50 border-border text-muted-foreground hover:text-foreground hover:border-border-strong"
                 }`}
               >
-                <div className="flex items-center justify-between text-xs font-bold text-white mb-1">
+                <div className="flex items-center justify-between text-xs font-bold text-foreground mb-1">
                   <span className="flex items-center gap-1.5">
-                    <Globe className="w-3.5 h-3.5 text-purple-400" />
+                    <Globe className="w-3.5 h-3.5 text-cyan-700 dark:text-cyan-300" />
                     <span>Mit allen teilen</span>
                   </span>
-                  {visibility === "PUBLIC" && <Check className="w-3.5 h-3.5 text-purple-400" />}
+                  {visibility === "PUBLIC" && <Check className="w-3.5 h-3.5 text-cyan-700 dark:text-cyan-300" />}
                 </div>
-                <p className="text-[11px] text-slate-400 leading-snug">
+                <p className="text-[11px] text-muted-foreground leading-snug">
                   Öffentlich für alle Nutzer (mit kurzer Freigabe durch Lukas).
                 </p>
               </button>
@@ -515,15 +515,15 @@ export function CustomCollectionModal({
 
             {/* Sub-options when sharing with FRIENDS */}
             {visibility === "FRIENDS" && (
-              <div className="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-3">
+              <div className="p-3.5 rounded-2xl bg-muted/50 border border-border space-y-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
                     onClick={() => setShareScope("ALL")}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+                    className={`min-h-[44px] sm:min-h-0 px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
                       shareScope === "ALL"
                         ? "bg-emerald-500 text-black"
-                        : "bg-slate-950 text-slate-400 hover:text-white border border-slate-800"
+                        : "bg-card text-muted-foreground hover:text-foreground border border-border"
                     }`}
                   >
                     Alle meine Freunde
@@ -531,10 +531,10 @@ export function CustomCollectionModal({
                   <button
                     type="button"
                     onClick={() => setShareScope("TARGETED")}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+                    className={`min-h-[44px] sm:min-h-0 px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
                       shareScope === "TARGETED"
-                        ? "bg-purple-500 text-white"
-                        : "bg-slate-950 text-slate-400 hover:text-white border border-slate-800"
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-card text-muted-foreground hover:text-foreground border border-border"
                     }`}
                   >
                     Nur bestimmte Freunde / Gruppen
@@ -542,10 +542,10 @@ export function CustomCollectionModal({
                 </div>
 
                 {shareScope === "TARGETED" && (
-                  <div className="space-y-3 pt-2 border-t border-slate-800/80">
+                  <div className="space-y-3 pt-2 border-t border-border">
                     {friendGroups.length > 0 && (
                       <div>
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground block mb-1.5">
                           Freundesgruppen (CineCrews):
                         </span>
                         <div className="flex flex-wrap gap-1.5">
@@ -556,10 +556,10 @@ export function CustomCollectionModal({
                                 key={grp.id}
                                 type="button"
                                 onClick={() => toggleTargetGroup(grp.id)}
-                                className={`px-2.5 py-1 rounded-lg text-xs font-semibold border transition cursor-pointer ${
+                                className={`min-h-[44px] sm:min-h-0 px-2.5 py-1 rounded-lg text-xs font-semibold border transition cursor-pointer ${
                                   active
-                                    ? "bg-purple-500/25 border-purple-500/60 text-purple-200"
-                                    : "bg-slate-950 border-slate-800 text-slate-400 hover:text-white"
+                                    ? "bg-primary-soft border-primary/50 text-primary-text"
+                                    : "bg-card border-border text-muted-foreground hover:text-foreground"
                                 }`}
                               >
                                 {grp.emoji} @{grp.name}
@@ -572,7 +572,7 @@ export function CustomCollectionModal({
 
                     {communityData.friends.length > 0 ? (
                       <div>
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground block mb-1.5">
                           Einzelne Freunde:
                         </span>
                         <div className="flex flex-wrap gap-1.5">
@@ -585,10 +585,10 @@ export function CustomCollectionModal({
                                 key={f.id}
                                 type="button"
                                 onClick={() => toggleTargetFriend({ id: f.id, name: f.name })}
-                                className={`px-2.5 py-1 rounded-lg text-xs font-semibold border transition cursor-pointer ${
+                                className={`min-h-[44px] sm:min-h-0 px-2.5 py-1 rounded-lg text-xs font-semibold border transition cursor-pointer ${
                                   active
-                                    ? "bg-amber-500/25 border-amber-500/60 text-amber-200"
-                                    : "bg-slate-950 border-slate-800 text-slate-400 hover:text-white"
+                                    ? "bg-primary-soft border-primary/50 text-primary-text"
+                                    : "bg-card border-border text-muted-foreground hover:text-foreground"
                                 }`}
                               >
                                 @{f.name}
@@ -598,7 +598,7 @@ export function CustomCollectionModal({
                         </div>
                       </div>
                     ) : (
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-muted-foreground">
                         Du hast noch keine Freunde verknüpft.
                       </p>
                     )}
@@ -609,8 +609,8 @@ export function CustomCollectionModal({
 
             {/* Info notice when PUBLIC is selected */}
             {visibility === "PUBLIC" && !isAdmin && (
-              <div className="p-3 rounded-xl bg-purple-950/30 border border-purple-500/30 flex items-center gap-2.5 text-xs text-purple-200">
-                <ShieldCheck className="w-4 h-4 text-purple-400 flex-shrink-0" />
+              <div className="p-3 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center gap-2.5 text-xs text-cyan-700 dark:text-cyan-300">
+                <ShieldCheck className="w-4 h-4 text-cyan-700 dark:text-cyan-300 flex-shrink-0" />
                 <span>
                   Deine Freunde sehen diese Kollektion <strong>sofort</strong>. Damit sie für alle Nutzer öffentlich erscheint, gibt Lukas sie kurz mit einem Klick frei.
                 </span>
@@ -619,18 +619,20 @@ export function CustomCollectionModal({
           </div>
 
           {/* 3. Add Movies & Series Section */}
-          <div className="space-y-3 pt-4 border-t border-slate-800/80">
+          <div className="space-y-3 pt-4 border-t border-border">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <label className="text-xs sm:text-sm font-bold text-white flex items-center gap-2">
-                <Film className="w-4 h-4 text-amber-400" />
-                <span>Filme & Serien hinzufügen ({movies.length} ausgewählt)</span>
+              <label className="text-xs sm:text-sm font-bold text-foreground flex items-center gap-2">
+                <Film className="w-4 h-4 text-primary-text" />
+                <span>
+                  Filme & Serien hinzufügen (<span className="tabular-nums">{movies.length}</span> ausgewählt)
+                </span>
               </label>
 
               {myTopWatched.length > 0 && (
                 <button
                   type="button"
                   onClick={() => setShowQuickAddFromWatched((prev) => !prev)}
-                  className="text-xs font-bold text-amber-400 hover:text-amber-300 flex items-center gap-1 cursor-pointer"
+                  className="min-h-[44px] sm:min-h-0 text-xs font-bold text-primary-text hover:underline flex items-center gap-1 cursor-pointer"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
                   <span>
@@ -644,8 +646,8 @@ export function CustomCollectionModal({
 
             {/* Quick-Add from user's watched Hall of Fame */}
             {showQuickAddFromWatched && myTopWatched.length > 0 && (
-              <div className="p-3 rounded-2xl bg-slate-900/90 border border-amber-500/30 space-y-2">
-                <p className="text-[11px] font-bold text-amber-300">
+              <div className="p-3 rounded-2xl bg-muted/60 border border-primary/30 space-y-2">
+                <p className="text-[11px] font-bold text-primary-text">
                   Klicke auf deine gesehenen Favoriten, um sie direkt hinzuzufügen:
                 </p>
                 <div className="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto pr-1">
@@ -667,16 +669,16 @@ export function CustomCollectionModal({
                                 mediaType: w.mediaType,
                               })
                         }
-                        className={`px-2.5 py-1 rounded-xl text-xs font-semibold border transition flex items-center gap-1.5 cursor-pointer ${
+                        className={`min-h-[44px] sm:min-h-0 px-2.5 py-1 rounded-xl text-xs font-semibold border transition flex items-center gap-1.5 cursor-pointer ${
                           added
-                            ? "bg-emerald-500/20 border-emerald-500/50 text-emerald-300"
-                            : "bg-slate-950 border-slate-800 text-slate-300 hover:border-amber-400"
+                            ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-700 dark:text-emerald-300"
+                            : "bg-card border-border text-foreground hover:border-primary"
                         }`}
                       >
                         {added ? <Check className="w-3 h-3" /> : <Plus className="w-3 h-3" />}
                         <span className="truncate max-w-[160px]">{w.title}</span>
                         {w.rating && (
-                          <span className="text-[10px] text-amber-400 font-bold">{w.rating}★</span>
+                          <span className="text-[10px] text-primary-text font-bold tabular-nums">{w.rating}★</span>
                         )}
                       </button>
                     );
@@ -687,14 +689,14 @@ export function CustomCollectionModal({
 
             {/* Live TMDB Search Input */}
             <div className="relative">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+              <Search className="w-4 h-4 text-muted-foreground absolute left-3.5 top-3" />
               <input
                 type="search"
                 enterKeyHint="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Film oder Serie suchen, um sie zur Kollektion hinzuzufügen..."
-                className="w-full pl-10 pr-8 py-2.5 rounded-xl bg-slate-900 border border-slate-800 focus:border-amber-400 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none"
+                className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-input border border-border focus:border-primary text-xs sm:text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
               />
               {searchQuery && (
                 <button
@@ -703,7 +705,8 @@ export function CustomCollectionModal({
                     setSearchQuery("");
                     setSearchResults([]);
                   }}
-                  className="absolute right-3 top-2.5 text-slate-400 hover:text-white"
+                  aria-label="Suche leeren"
+                  className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center absolute right-1 sm:right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -712,10 +715,10 @@ export function CustomCollectionModal({
 
             {/* Search Results */}
             {isSearching && (
-              <p className="text-xs text-slate-400 animate-pulse px-1">Suche auf TMDB...</p>
+              <p className="text-xs text-muted-foreground px-1">Suche auf TMDB...</p>
             )}
             {searchResults.length > 0 && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 p-2.5 rounded-2xl bg-slate-900 border border-slate-800 max-h-60 overflow-y-auto">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 p-2.5 rounded-2xl bg-muted/50 border border-border max-h-60 overflow-y-auto">
                 {searchResults.map((item) => {
                   const added = isMovieAdded(item.id, item.mediaType);
                   return (
@@ -736,12 +739,12 @@ export function CustomCollectionModal({
                       }
                       className={`p-2 rounded-xl border flex items-center justify-between gap-2.5 cursor-pointer transition ${
                         added
-                          ? "bg-emerald-950/40 border-emerald-500/40"
-                          : "bg-slate-950/80 border-slate-800 hover:border-amber-500/40"
+                          ? "bg-emerald-500/15 border-emerald-500/40"
+                          : "bg-card border-border hover:border-primary/50"
                       }`}
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="relative w-9 h-12 rounded-lg overflow-hidden bg-slate-900 flex-shrink-0">
+                        <div className="relative w-9 h-12 rounded-lg overflow-hidden bg-muted flex-shrink-0">
                           {item.posterPath ? (
                             <Image
                               src={`https://image.tmdb.org/t/p/w154${item.posterPath}`}
@@ -751,14 +754,14 @@ export function CustomCollectionModal({
                               className="object-cover"
                             />
                           ) : (
-                            <div className="w-full h-full flex items-center justify-center text-slate-600">
+                            <div className="w-full h-full flex items-center justify-center text-muted-foreground">
                               <Film className="w-4 h-4" />
                             </div>
                           )}
                         </div>
                         <div className="min-w-0">
-                          <p className="text-xs font-bold text-white truncate">{item.title}</p>
-                          <p className="text-[10px] text-slate-400">
+                          <p className="text-xs font-bold text-foreground truncate">{item.title}</p>
+                          <p className="text-[10px] text-muted-foreground tabular-nums">
                             {item.mediaType === "tv" ? "📺 Serie" : "🎬 Film"}
                             {item.releaseYear ? ` • ${item.releaseYear}` : ""}
                             {item.voteAverage ? ` • ${item.voteAverage}★` : ""}
@@ -770,7 +773,7 @@ export function CustomCollectionModal({
                         className={`px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 flex-shrink-0 ${
                           added
                             ? "bg-emerald-500 text-black"
-                            : "bg-amber-500/20 text-amber-300 border border-amber-500/30"
+                            : "bg-primary-soft text-primary-text border border-primary/30"
                         }`}
                       >
                         {added ? (
@@ -793,7 +796,7 @@ export function CustomCollectionModal({
 
             {/* Added Movies List (with reorder & remove) */}
             {movies.length === 0 ? (
-              <div className="p-6 rounded-2xl bg-slate-900/40 border border-dashed border-slate-800 text-center text-xs text-slate-500">
+              <div className="p-6 rounded-2xl bg-muted/40 border border-dashed border-border text-center text-xs text-muted-foreground">
                 Noch keine Filme oder Serien in dieser Kollektion. Suche oben nach Titeln oder wähle sie aus deiner Hall of Fame!
               </div>
             ) : (
@@ -801,13 +804,13 @@ export function CustomCollectionModal({
                 {movies.map((m, idx) => (
                   <div
                     key={`${m.mediaType || "movie"}_${m.id}`}
-                    className="p-2 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center justify-between gap-3"
+                    className="p-2 rounded-xl bg-muted/50 border border-border flex items-center justify-between gap-3"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <span className="w-6 text-center font-mono text-xs font-black text-amber-400">
+                      <span className="w-6 text-center font-mono text-xs font-black text-primary-text tabular-nums">
                         #{idx + 1}
                       </span>
-                      <div className="relative w-8 h-11 rounded overflow-hidden bg-slate-950 flex-shrink-0">
+                      <div className="relative w-8 h-11 rounded overflow-hidden bg-muted flex-shrink-0">
                         {m.posterPath ? (
                           <Image
                             src={`https://image.tmdb.org/t/p/w154${m.posterPath}`}
@@ -819,8 +822,8 @@ export function CustomCollectionModal({
                         ) : null}
                       </div>
                       <div className="min-w-0">
-                        <p className="text-xs font-bold text-white truncate">{m.title}</p>
-                        <p className="text-[10px] text-slate-400">
+                        <p className="text-xs font-bold text-foreground truncate">{m.title}</p>
+                        <p className="text-[10px] text-muted-foreground tabular-nums">
                           {m.mediaType === "tv" ? "Serie" : "Film"}
                           {m.releaseYear ? ` • ${m.releaseYear}` : ""}
                         </p>
@@ -832,7 +835,7 @@ export function CustomCollectionModal({
                         type="button"
                         disabled={idx === 0}
                         onClick={() => handleMoveMovie(idx, -1)}
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 disabled:opacity-30"
+                        className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary disabled:opacity-30 cursor-pointer"
                         title="Nach oben"
                       >
                         <ArrowUp className="w-3.5 h-3.5" />
@@ -841,7 +844,7 @@ export function CustomCollectionModal({
                         type="button"
                         disabled={idx === movies.length - 1}
                         onClick={() => handleMoveMovie(idx, 1)}
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 disabled:opacity-30"
+                        className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary disabled:opacity-30 cursor-pointer"
                         title="Nach unten"
                       >
                         <ArrowDown className="w-3.5 h-3.5" />
@@ -849,7 +852,7 @@ export function CustomCollectionModal({
                       <button
                         type="button"
                         onClick={() => handleRemoveMovie(m.id, m.mediaType)}
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-950/30"
+                        className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-1.5 rounded-lg text-muted-foreground hover:text-rose-700 dark:hover:text-rose-300 hover:bg-rose-500/10 cursor-pointer"
                         title="Entfernen"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -862,13 +865,13 @@ export function CustomCollectionModal({
           </div>
 
           {/* Modal Footer */}
-          <div className="pt-4 border-t border-slate-800 flex items-center justify-between gap-3">
+          <div className="pt-4 border-t border-border flex items-center justify-between gap-3">
             {editingCollection ? (
               <button
                 type="button"
                 disabled={deleting || saving}
                 onClick={handleDelete}
-                className="px-3.5 py-2.5 rounded-xl bg-rose-950/50 hover:bg-rose-900/60 text-rose-300 border border-rose-500/30 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
+                className="min-h-[44px] sm:min-h-0 px-3.5 py-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/30 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
               >
                 <Trash2 className="w-4 h-4" />
                 <span>Löschen</span>
@@ -881,14 +884,14 @@ export function CustomCollectionModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-bold border border-slate-800 transition cursor-pointer"
+                className="min-h-[44px] sm:min-h-0 px-4 py-2.5 rounded-xl bg-muted hover:bg-secondary text-foreground text-xs font-bold border border-border transition cursor-pointer"
               >
                 Abbrechen
               </button>
               <button
                 type="submit"
                 disabled={saving || deleting}
-                className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-black text-xs sm:text-sm shadow-lg shadow-amber-500/20 flex items-center gap-2 transition cursor-pointer disabled:opacity-50"
+                className="min-h-[44px] sm:min-h-0 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground font-black text-xs sm:text-sm flex items-center gap-2 transition cursor-pointer disabled:opacity-50"
               >
                 <Save className="w-4 h-4" />
                 <span>

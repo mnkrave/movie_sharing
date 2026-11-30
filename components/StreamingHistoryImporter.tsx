@@ -354,19 +354,19 @@ export function StreamingHistoryImporter() {
   // Subtle single-line compact bar once the user has already completed an import (or minimized it)
   if (isMinimized && !isOpen && !isMatching && candidates.length === 0) {
     return (
-      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 rounded-2xl bg-slate-900/50 border border-slate-800/80 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 rounded-2xl bg-card border border-border text-xs">
         {hiddenFileInput}
-        <div className="flex items-center gap-2 text-slate-400">
-          <Check className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" />
+        <div className="flex items-center gap-2 text-muted-foreground">
+          <Check className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-300 flex-shrink-0" />
           <span>
             {importMeta && importMeta.count > 0 ? (
               <>
-                <strong className="text-slate-200">{importMeta.source}-Verlauf</strong>{" "}
-                importiert ({importMeta.count} Titel)
+                <strong className="text-foreground">{importMeta.source}-Verlauf</strong>{" "}
+                importiert (<span className="tabular-nums">{importMeta.count}</span> Titel)
               </>
             ) : (
               <span>
-                <strong className="text-slate-200">Netflix / IMDb / Letterboxd</strong> CSV-Import
+                <strong className="text-foreground">Netflix / IMDb / Letterboxd</strong> CSV-Import
               </span>
             )}
           </span>
@@ -376,9 +376,9 @@ export function StreamingHistoryImporter() {
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold border border-slate-700/80 transition cursor-pointer"
+            className="min-h-[44px] sm:min-h-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-muted hover:bg-secondary text-foreground font-semibold border border-border transition cursor-pointer"
           >
-            <Upload className="w-3 h-3 text-rose-400" />
+            <Upload className="w-3 h-3 text-rose-700 dark:text-rose-300" />
             <span>Erneut importieren</span>
           </button>
           <button
@@ -387,7 +387,7 @@ export function StreamingHistoryImporter() {
               setIsMinimized(false);
               setIsOpen(true);
             }}
-            className="px-2.5 py-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/70 transition cursor-pointer"
+            className="min-h-[44px] sm:min-h-0 px-2.5 py-1.5 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted transition cursor-pointer"
           >
             Anleitung
           </button>
@@ -397,23 +397,23 @@ export function StreamingHistoryImporter() {
   }
 
   return (
-    <div className="rounded-3xl bg-gradient-to-br from-rose-950/35 via-slate-900/90 to-[#0b101d] border border-rose-500/30 shadow-xl overflow-hidden">
+    <div className="rounded-3xl bg-card border border-border shadow-sm overflow-hidden">
       {/* Top Bar / Trigger */}
       <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-start sm:items-center gap-3.5">
-          <div className="w-11 h-11 rounded-2xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-rose-400 flex-shrink-0">
+          <div className="w-11 h-11 rounded-2xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-700 dark:text-rose-300 flex-shrink-0">
             <FileSpreadsheet className="w-5 h-5" />
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-base sm:text-lg font-black text-white">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-base sm:text-lg font-black text-foreground">
                 Netflix, IMDb oder Letterboxd Verlauf importieren
               </h2>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-500/20 text-rose-300 border border-rose-500/30 uppercase">
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30 uppercase">
                 1-Klick CSV
               </span>
             </div>
-            <p className="text-xs text-slate-300 mt-0.5">
+            <p className="text-xs text-muted-foreground mt-0.5">
               Lade deinen bisherigen Streaming-Verlauf hoch – Serien-Folgen werden automatisch zu
               Serien & Staffeln gebündelt und mit TMDB abgeglichen.
             </p>
@@ -426,7 +426,7 @@ export function StreamingHistoryImporter() {
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={isMatching}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 disabled:opacity-50 text-white font-black text-xs shadow-lg shadow-rose-500/20 transition cursor-pointer"
+            className="min-h-[44px] sm:min-h-0 flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-hover disabled:opacity-50 text-primary-foreground font-black text-xs transition cursor-pointer"
           >
             {isMatching ? (
               <>
@@ -444,7 +444,7 @@ export function StreamingHistoryImporter() {
           <button
             type="button"
             onClick={() => setIsOpen(!isOpen)}
-            className="flex items-center gap-1 px-3 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 text-xs font-bold transition cursor-pointer"
+            className="min-h-[44px] sm:min-h-0 flex items-center gap-1 px-3 py-2.5 rounded-xl bg-muted hover:bg-secondary text-foreground border border-border text-xs font-bold transition cursor-pointer"
           >
             <span>Anleitung</span>
             {isOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
@@ -457,7 +457,8 @@ export function StreamingHistoryImporter() {
               setIsMinimized(true);
             }}
             title="Import-Banner einklappen"
-            className="px-2.5 py-2.5 rounded-xl bg-slate-900/70 hover:bg-slate-800 text-slate-400 hover:text-white border border-slate-800 text-xs transition cursor-pointer"
+            aria-label="Import-Banner einklappen"
+            className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center px-2.5 py-2.5 rounded-xl bg-muted hover:bg-secondary text-muted-foreground hover:text-foreground border border-border text-xs transition cursor-pointer"
           >
             <ChevronUp className="w-4 h-4" />
           </button>
@@ -466,29 +467,31 @@ export function StreamingHistoryImporter() {
 
       {/* Step-by-Step Guide & Matched Preview */}
       {isOpen && (
-        <div className="px-4 pb-5 sm:px-6 sm:pb-6 pt-2 border-t border-slate-800/80 space-y-5 animate-in fade-in duration-200">
+        <div className="px-4 pb-5 sm:px-6 sm:pb-6 pt-3 border-t border-border space-y-5 animate-in fade-in duration-200">
           {/* 3-Step Guide with Direct Link to Netflix */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <div className="p-3.5 rounded-2xl bg-slate-950/80 border border-slate-800/90 space-y-1.5">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-black text-rose-400">1. Netflix Verlauf öffnen</span>
+            <div className="p-3.5 rounded-2xl bg-muted/50 border border-border space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-black text-rose-700 dark:text-rose-300">
+                  1. Netflix Verlauf öffnen
+                </span>
                 <a
                   href="https://www.netflix.com/viewingactivity"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500 text-rose-300 hover:text-white border border-rose-500/40 text-[11px] font-bold transition"
+                  className="inline-flex items-center gap-1 min-h-[44px] sm:min-h-0 px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-600 text-rose-700 dark:text-rose-300 hover:text-white border border-rose-500/35 text-[11px] font-bold transition cursor-pointer"
                 >
                   <span>Zu Netflix</span>
                   <ExternalLink className="w-3 h-3" />
                 </a>
               </div>
-              <p className="text-[11px] text-slate-400 leading-relaxed">
+              <p className="text-[11px] text-muted-foreground leading-relaxed">
                 Öffne direkt{" "}
                 <a
                   href="https://www.netflix.com/viewingactivity"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-rose-300 underline hover:text-rose-200"
+                  className="text-rose-700 dark:text-rose-300 underline hover:opacity-80"
                 >
                   netflix.com/viewingactivity
                 </a>{" "}
@@ -496,25 +499,25 @@ export function StreamingHistoryImporter() {
               </p>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-slate-950/80 border border-slate-800/90 space-y-1.5">
-              <span className="text-xs font-black text-amber-400">
+            <div className="p-3.5 rounded-2xl bg-muted/50 border border-border space-y-1.5">
+              <span className="text-xs font-black text-primary-text">
                 2. „Alle herunterladen“ klicken
               </span>
-              <p className="text-[11px] text-slate-400 leading-relaxed">
+              <p className="text-[11px] text-muted-foreground leading-relaxed">
                 Scrolle auf der Netflix-Seite nach ganz unten und klicke unten rechts auf{" "}
-                <strong className="text-slate-200">„Alle herunterladen“</strong>. Du erhältst sofort
-                die Datei <code className="text-amber-300">NetflixViewingHistory.csv</code>.
+                <strong className="text-foreground">„Alle herunterladen“</strong>. Du erhältst sofort
+                die Datei <code className="text-primary-text font-mono">NetflixViewingHistory.csv</code>.
               </p>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-slate-950/80 border border-slate-800/90 space-y-1.5">
-              <span className="text-xs font-black text-emerald-400">
+            <div className="p-3.5 rounded-2xl bg-muted/50 border border-border space-y-1.5">
+              <span className="text-xs font-black text-emerald-700 dark:text-emerald-300">
                 3. Hier hochladen & bewerten
               </span>
-              <p className="text-[11px] text-slate-400 leading-relaxed">
+              <p className="text-[11px] text-muted-foreground leading-relaxed">
                 Wähle die CSV-Datei oben aus (funktioniert auch mit{" "}
-                <strong className="text-slate-200">IMDb Ratings CSV</strong> &{" "}
-                <strong className="text-slate-200">Letterboxd CSV</strong>). Du kannst vor dem
+                <strong className="text-foreground">IMDb Ratings CSV</strong> &{" "}
+                <strong className="text-foreground">Letterboxd CSV</strong>). Du kannst vor dem
                 Speichern direkt Sterne (1–10 ★) vergeben!
               </p>
             </div>
@@ -522,13 +525,13 @@ export function StreamingHistoryImporter() {
 
           {/* Matching Loading State */}
           {isMatching && (
-            <div className="p-8 rounded-2xl bg-slate-950/90 border border-slate-800 text-center space-y-3">
-              <Loader2 className="w-8 h-8 text-rose-400 animate-spin mx-auto" />
-              <p className="text-sm font-bold text-white">
+            <div className="p-8 rounded-2xl bg-muted/50 border border-border text-center space-y-3">
+              <Loader2 className="w-8 h-8 text-primary-text animate-spin mx-auto" />
+              <p className="text-sm font-bold text-foreground tabular-nums">
                 Analysiere {rawRowCount} Einträge aus deinem {sourceLabel}-Verlauf und gleiche sie
                 mit TMDB ab...
               </p>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-muted-foreground">
                 Serien-Episoden werden automatisch zu kompletten Serien & Staffeln zusammengefasst.
               </p>
             </div>
@@ -537,15 +540,15 @@ export function StreamingHistoryImporter() {
           {/* Matched Results List */}
           {!isMatching && candidates.length > 0 && (
             <div className="space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-950 border border-slate-800">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-muted/50 border border-border">
                 <div>
-                  <p className="text-xs sm:text-sm font-black text-white flex items-center gap-2">
-                    <Sparkles className="w-4 h-4 text-amber-400" />
+                  <p className="text-xs sm:text-sm font-black text-foreground flex items-center gap-2 tabular-nums">
+                    <Sparkles className="w-4 h-4 text-primary-text" />
                     <span>
                       {candidates.length} neue Filme & Serien aus {sourceLabel} erkannt!
                     </span>
                   </p>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-[11px] text-muted-foreground">
                     Wähle optional direkt deine Bewertung (1–10 ★) oder klicke rechts auf „Alle
                     Ausgewählten importieren“.
                   </p>
@@ -555,7 +558,7 @@ export function StreamingHistoryImporter() {
                   <button
                     type="button"
                     onClick={() => setCandidates([])}
-                    className="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white text-xs font-bold border border-slate-800 transition cursor-pointer"
+                    className="min-h-[44px] sm:min-h-0 px-3 py-2 rounded-xl bg-card hover:bg-secondary text-muted-foreground hover:text-foreground text-xs font-bold border border-border transition cursor-pointer"
                   >
                     Verwerfen
                   </button>
@@ -563,7 +566,7 @@ export function StreamingHistoryImporter() {
                     type="button"
                     onClick={handleBulkSave}
                     disabled={isSaving || selectedCandidates.length === 0}
-                    className="flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-black font-black text-xs shadow-lg shadow-emerald-500/20 transition cursor-pointer"
+                    className="min-h-[44px] sm:min-h-0 flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-black font-black text-xs transition cursor-pointer tabular-nums"
                   >
                     {isSaving ? (
                       <>
@@ -588,21 +591,27 @@ export function StreamingHistoryImporter() {
                     key={`${cand.item.mediaType}_${cand.item.id}`}
                     className={`p-2.5 rounded-2xl border transition flex items-center gap-3 ${
                       cand.selected
-                        ? "bg-slate-950/90 border-slate-800"
-                        : "bg-slate-950/30 border-slate-900 opacity-50"
+                        ? "bg-card border-border"
+                        : "bg-muted/40 border-border opacity-55"
                     }`}
                   >
                     {/* Checkbox */}
                     <button
                       type="button"
                       onClick={() => toggleCandidateSelected(idx)}
-                      className={`w-5 h-5 rounded-lg flex items-center justify-center border flex-shrink-0 cursor-pointer ${
-                        cand.selected
-                          ? "bg-emerald-500 border-emerald-400 text-black"
-                          : "bg-slate-900 border-slate-700 text-transparent"
-                      }`}
+                      aria-label={`${cand.item.title} auswählen`}
+                      className="w-11 h-11 sm:w-5 sm:h-5 flex items-center justify-center flex-shrink-0 cursor-pointer"
                     >
-                      <Check className="w-3.5 h-3.5 stroke-[3]" />
+                      <span
+                        aria-hidden="true"
+                        className={`w-5 h-5 rounded-lg flex items-center justify-center border transition ${
+                          cand.selected
+                            ? "bg-emerald-500 border-emerald-500 text-black"
+                            : "bg-input border-border-strong text-transparent"
+                        }`}
+                      >
+                        <Check className="w-3.5 h-3.5 stroke-[3]" />
+                      </span>
                     </button>
 
                     {/* Poster thumbnail (click opens details/trailer) */}
@@ -616,7 +625,7 @@ export function StreamingHistoryImporter() {
                           genreIds: cand.item.genreIds,
                         })
                       }
-                      className="relative w-10 h-14 rounded-lg overflow-hidden bg-slate-900 flex-shrink-0 cursor-pointer border border-slate-800"
+                      className="relative w-10 h-14 rounded-lg overflow-hidden bg-muted flex-shrink-0 cursor-pointer border border-border"
                     >
                       {cand.item.posterPath && (
                         <Image
@@ -631,19 +640,21 @@ export function StreamingHistoryImporter() {
 
                     {/* Title & Season info */}
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-1.5 flex-wrap">
                         <span
                           className={`px-1.5 py-0.2 rounded text-[10px] font-bold ${
                             cand.item.mediaType === "tv"
-                              ? "bg-cyan-500/15 text-cyan-300"
-                              : "bg-amber-500/15 text-amber-300"
+                              ? "bg-cyan-500/15 text-cyan-700 dark:text-cyan-300"
+                              : "bg-primary-soft text-primary-text"
                           }`}
                         >
                           {cand.item.mediaType === "tv" ? "Serie" : "Film"}
                         </span>
-                        <span className="text-[11px] text-slate-400">{cand.item.releaseYear}</span>
+                        <span className="text-[11px] text-muted-foreground tabular-nums">
+                          {cand.item.releaseYear}
+                        </span>
                         {cand.watchedSeasons && cand.watchedSeasons.length > 0 && (
-                          <span className="text-[10px] font-bold text-emerald-400">
+                          <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 tabular-nums">
                             • Staffel {cand.watchedSeasons.join(", ")}
                           </span>
                         )}
@@ -658,13 +669,13 @@ export function StreamingHistoryImporter() {
                             genreIds: cand.item.genreIds,
                           })
                         }
-                        className="text-xs font-bold text-white truncate hover:text-amber-400 cursor-pointer"
+                        className="text-xs font-bold text-foreground truncate hover:text-primary-text cursor-pointer"
                       >
                         {cand.item.title}
                       </p>
 
                       {/* Compact 1-10 Star Quick Selector */}
-                      <div className="flex items-center gap-0.5 mt-1 flex-wrap">
+                      <div className="grid grid-cols-5 sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-0.5 mt-1.5">
                         {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((score) => (
                           <button
                             key={score}
@@ -672,10 +683,10 @@ export function StreamingHistoryImporter() {
                             onClick={() =>
                               setCandidateRating(idx, cand.rating === score ? undefined : score)
                             }
-                            className={`px-1.5 py-0.5 rounded text-[10px] font-bold transition cursor-pointer ${
+                            className={`min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center px-1.5 py-0.5 rounded text-[11px] sm:text-[10px] font-bold transition cursor-pointer tabular-nums ${
                               cand.rating === score
-                                ? "bg-amber-500 text-black"
-                                : "bg-slate-900 hover:bg-slate-800 text-slate-400"
+                                ? "bg-primary text-primary-foreground"
+                                : "bg-muted hover:bg-secondary text-muted-foreground hover:text-foreground"
                             }`}
                           >
                             {score}★
@@ -696,7 +707,8 @@ export function StreamingHistoryImporter() {
                         })
                       }
                       title="Details & Trailer ansehen"
-                      className="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white border border-slate-800 cursor-pointer"
+                      aria-label={`Details für ${cand.item.title} ansehen`}
+                      className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-1.5 rounded-lg bg-muted hover:bg-secondary text-muted-foreground hover:text-foreground border border-border cursor-pointer"
                     >
                       <Info className="w-3.5 h-3.5" />
                     </button>

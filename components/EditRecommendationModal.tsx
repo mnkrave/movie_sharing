@@ -213,12 +213,12 @@ export function EditRecommendationModal({
       onClose={onClose}
       ariaLabelledBy="edit-rec-title"
       maxWidthClass="max-w-xl"
-      panelClassName="bg-slate-950 border-0 sm:border sm:border-slate-800 max-h-[92dvh]"
+      panelClassName="bg-card border-0 sm:border sm:border-border max-h-[92dvh] text-foreground"
     >
         {/* Header with media banner */}
-        <div className="relative p-5 sm:p-6 border-b border-slate-800/80 bg-gradient-to-b from-slate-900 to-slate-950 flex items-start gap-4">
+        <div className="relative p-5 sm:p-6 border-b border-border bg-secondary/60 flex items-start gap-4">
           {posterUrl ? (
-            <div className="relative w-16 h-24 sm:w-20 sm:h-28 rounded-xl overflow-hidden shrink-0 border border-slate-700/60 shadow-lg bg-slate-900">
+            <div className="relative w-16 h-24 sm:w-20 sm:h-28 rounded-xl overflow-hidden shrink-0 border border-border shadow-md bg-muted">
               <Image
                 src={posterUrl}
                 alt={recommendation.title}
@@ -228,23 +228,23 @@ export function EditRecommendationModal({
               />
             </div>
           ) : (
-            <div className="w-16 h-24 sm:w-20 sm:h-28 rounded-xl shrink-0 bg-slate-800 flex items-center justify-center text-slate-500 border border-slate-700">
+            <div className="w-16 h-24 sm:w-20 sm:h-28 rounded-xl shrink-0 bg-muted flex items-center justify-center text-muted-foreground border border-border">
               {recommendation.mediaType === "tv" ? <Tv className="w-6 h-6" /> : <Film className="w-6 h-6" />}
             </div>
           )}
 
           <div className="flex-1 min-w-0 pr-8">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-500/30 mb-1">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-primary-soft text-primary-text border border-primary/30 mb-1">
               <span>Empfehlung bearbeiten</span>
             </div>
             <h2
               id="edit-rec-title"
-              className="text-lg sm:text-xl font-black text-white truncate"
+              className="text-lg sm:text-xl font-black text-foreground truncate"
               title={recommendation.title}
             >
               {recommendation.title}
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-muted-foreground mt-0.5 tabular-nums">
               {recommendation.mediaType === "tv" ? "Serie" : "Film"}
               {recommendation.releaseYear ? ` • ${recommendation.releaseYear}` : ""}
             </p>
@@ -254,7 +254,7 @@ export function EditRecommendationModal({
             type="button"
             onClick={onClose}
             aria-label="Schließen"
-            className="absolute top-3 right-3 sm:top-4 sm:right-4 min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-2 rounded-full text-slate-400 hover:text-white bg-slate-800/60 hover:bg-slate-800 transition"
+            className="absolute top-3 right-3 sm:top-4 sm:right-4 min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-2 rounded-full text-muted-foreground hover:text-foreground bg-muted/70 hover:bg-muted transition cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -265,11 +265,11 @@ export function EditRecommendationModal({
           {/* Rating Slider & Selector */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <label className="text-xs sm:text-sm font-bold text-slate-200 flex items-center gap-1.5">
-                <Star className="w-4 h-4 text-amber-400 fill-amber-400" />
+              <label className="text-xs sm:text-sm font-bold text-foreground flex items-center gap-1.5">
+                <Star className="w-4 h-4 text-primary fill-primary" />
                 <span>Deine Bewertung</span>
               </label>
-              <span className="text-sm font-black text-amber-400">
+              <span className="text-sm font-black text-primary-text tabular-nums">
                 {rating} / 10
               </span>
             </div>
@@ -283,10 +283,10 @@ export function EditRecommendationModal({
                     key={score}
                     type="button"
                     onClick={() => setRating(score)}
-                    className={`py-2 rounded-xl text-xs sm:text-sm font-black transition-all ${
+                    className={`min-h-[44px] sm:min-h-0 py-2 rounded-xl text-xs sm:text-sm font-black tabular-nums transition-all cursor-pointer ${
                       isSelected
-                        ? "bg-amber-500 text-black shadow-lg shadow-amber-500/30 scale-105"
-                        : "bg-slate-900 text-slate-400 hover:text-white hover:bg-slate-800 border border-slate-800"
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-secondary text-muted-foreground hover:text-foreground hover:bg-muted border border-border"
                     }`}
                   >
                     {score}
@@ -295,19 +295,19 @@ export function EditRecommendationModal({
               })}
             </div>
 
-            <p className="text-[11px] text-slate-400 italic">
+            <p className="text-[11px] text-muted-foreground italic">
               {RATING_LABELS[rating] || `${rating}/10`}
             </p>
           </div>
 
           {/* Comment / Review */}
           <div className="space-y-2">
-            <label className="text-xs sm:text-sm font-bold text-slate-200 flex items-center justify-between">
+            <label className="text-xs sm:text-sm font-bold text-foreground flex items-center justify-between">
               <span className="flex items-center gap-1.5">
-                <MessageSquare className="w-4 h-4 text-indigo-400" />
+                <MessageSquare className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
                 <span>Dein Fazit / Notiz an Freunde</span>
               </span>
-              <span className="text-[11px] text-slate-500 font-normal">
+              <span className="text-[11px] text-muted-foreground font-normal tabular-nums">
                 {comment.length} Zeichen
               </span>
             </label>
@@ -316,14 +316,14 @@ export function EditRecommendationModal({
               value={comment}
               onChange={(e) => setComment(e.target.value)}
               placeholder="Was macht diesen Titel so besonders? Warum sollte man ihn unbedingt sehen..."
-              className="w-full px-3.5 py-3 rounded-2xl bg-slate-900 border border-slate-800 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-500/60 focus:ring-1 focus:ring-amber-500/40 transition resize-none"
+              className="w-full px-3.5 py-3 rounded-2xl bg-input border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/40 transition resize-none"
             />
           </div>
 
           {/* Tags */}
           <div className="space-y-2">
-            <label className="text-xs sm:text-sm font-bold text-slate-200 flex items-center gap-1.5">
-              <Tag className="w-4 h-4 text-emerald-400" />
+            <label className="text-xs sm:text-sm font-bold text-foreground flex items-center gap-1.5">
+              <Tag className="w-4 h-4 text-emerald-700 dark:text-emerald-300" />
               <span>Stimmung & Tags wählen</span>
             </label>
             <div className="flex flex-wrap gap-1.5">
@@ -334,10 +334,10 @@ export function EditRecommendationModal({
                     key={tag}
                     type="button"
                     onClick={() => toggleTag(tag)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
+                    className={`min-h-[44px] sm:min-h-0 px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
                       active
-                        ? "bg-amber-500/20 text-amber-300 border border-amber-500/50 shadow-sm"
-                        : "bg-slate-900 text-slate-400 hover:text-slate-200 border border-slate-800 hover:border-slate-700"
+                        ? "bg-primary-soft text-primary-text border border-primary/40"
+                        : "bg-secondary text-muted-foreground hover:text-foreground border border-border hover:border-border-strong"
                     }`}
                   >
                     {tag}
@@ -348,9 +348,9 @@ export function EditRecommendationModal({
           </div>
 
           {/* Target Audience */}
-          <div className="space-y-3 pt-2 border-t border-slate-800/80">
-            <label className="text-xs sm:text-sm font-bold text-slate-200 flex items-center gap-1.5">
-              <Users className="w-4 h-4 text-sky-400" />
+          <div className="space-y-3 pt-2 border-t border-border">
+            <label className="text-xs sm:text-sm font-bold text-foreground flex items-center gap-1.5">
+              <Users className="w-4 h-4 text-cyan-700 dark:text-cyan-300" />
               <span>Zielgruppe der Empfehlung</span>
             </label>
 
@@ -358,41 +358,41 @@ export function EditRecommendationModal({
               <button
                 type="button"
                 onClick={() => setRecAudience("ALL")}
-                className={`p-3 rounded-2xl text-left border transition ${
+                className={`min-h-[44px] sm:min-h-0 p-3 rounded-2xl text-left border transition cursor-pointer ${
                   recAudience === "ALL"
-                    ? "bg-sky-500/15 border-sky-500/50 text-sky-300"
-                    : "bg-slate-900/60 border-slate-800 text-slate-400 hover:text-white"
+                    ? "bg-cyan-500/15 border-cyan-500/50 text-cyan-700 dark:text-cyan-300"
+                    : "bg-secondary/60 border-border text-muted-foreground hover:text-foreground hover:bg-muted"
                 }`}
               >
-                <div className="text-xs font-bold text-white flex items-center justify-between">
+                <div className="text-xs font-bold text-foreground flex items-center justify-between">
                   <span>Alle Freunde</span>
-                  {recAudience === "ALL" && <Check className="w-3.5 h-3.5 text-sky-400" />}
+                  {recAudience === "ALL" && <Check className="w-3.5 h-3.5 text-cyan-700 dark:text-cyan-300" />}
                 </div>
-                <p className="text-[11px] text-slate-400 mt-0.5">Sichtbar im öffentlichen Freunde-Feed</p>
+                <p className="text-[11px] text-muted-foreground mt-0.5">Sichtbar im öffentlichen Freunde-Feed</p>
               </button>
 
               <button
                 type="button"
                 onClick={() => setRecAudience("TARGETED")}
-                className={`p-3 rounded-2xl text-left border transition ${
+                className={`min-h-[44px] sm:min-h-0 p-3 rounded-2xl text-left border transition cursor-pointer ${
                   recAudience === "TARGETED"
-                    ? "bg-purple-500/15 border-purple-500/50 text-purple-300"
-                    : "bg-slate-900/60 border-slate-800 text-slate-400 hover:text-white"
+                    ? "bg-purple-500/15 border-purple-500/50 text-purple-700 dark:text-purple-300"
+                    : "bg-secondary/60 border-border text-muted-foreground hover:text-foreground hover:bg-muted"
                 }`}
               >
-                <div className="text-xs font-bold text-white flex items-center justify-between">
+                <div className="text-xs font-bold text-foreground flex items-center justify-between">
                   <span>Gezielt</span>
-                  {recAudience === "TARGETED" && <Check className="w-3.5 h-3.5 text-purple-400" />}
+                  {recAudience === "TARGETED" && <Check className="w-3.5 h-3.5 text-purple-700 dark:text-purple-300" />}
                 </div>
-                <p className="text-[11px] text-slate-400 mt-0.5">Bestimmte Gruppen oder Freunde</p>
+                <p className="text-[11px] text-muted-foreground mt-0.5">Bestimmte Gruppen oder Freunde</p>
               </button>
             </div>
 
             {recAudience === "TARGETED" && (
-              <div className="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-3 animate-fadeIn">
+              <div className="p-3.5 rounded-2xl bg-secondary/70 border border-border space-y-3 animate-fadeIn">
                 {friendGroups.length > 0 && (
                   <div>
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground block mb-1.5">
                       Gruppen auswählen:
                     </span>
                     <div className="flex flex-wrap gap-1.5">
@@ -403,10 +403,10 @@ export function EditRecommendationModal({
                             key={grp.id}
                             type="button"
                             onClick={() => toggleTargetGroup(grp)}
-                            className={`px-2.5 py-1 rounded-lg text-xs font-medium transition ${
+                            className={`min-h-[44px] sm:min-h-0 px-2.5 py-1 rounded-lg text-xs font-medium transition cursor-pointer ${
                               isSelected
-                                ? "bg-purple-500/25 text-purple-200 border border-purple-500/50"
-                                : "bg-slate-800 text-slate-400 border border-slate-700/60 hover:text-white"
+                                ? "bg-purple-500/20 text-purple-700 dark:text-purple-200 border border-purple-500/45"
+                                : "bg-card text-muted-foreground border border-border hover:text-foreground"
                             }`}
                           >
                             @{grp.name}
@@ -419,7 +419,7 @@ export function EditRecommendationModal({
 
                 {communityData.friends.length > 0 ? (
                   <div>
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground block mb-1.5">
                       Freunde auswählen:
                     </span>
                     <div className="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto">
@@ -432,10 +432,10 @@ export function EditRecommendationModal({
                             key={friend.id}
                             type="button"
                             onClick={() => toggleTargetFriend(friend)}
-                            className={`px-2.5 py-1 rounded-lg text-xs font-medium transition ${
+                            className={`min-h-[44px] sm:min-h-0 px-2.5 py-1 rounded-lg text-xs font-medium transition cursor-pointer ${
                               isSelected
-                                ? "bg-amber-500/25 text-amber-200 border border-amber-500/50"
-                                : "bg-slate-800 text-slate-400 border border-slate-700/60 hover:text-white"
+                                ? "bg-primary-soft text-primary-text border border-primary/45"
+                                : "bg-card text-muted-foreground border border-border hover:text-foreground"
                             }`}
                           >
                             {friend.name}
@@ -445,7 +445,7 @@ export function EditRecommendationModal({
                     </div>
                   </div>
                 ) : (
-                  <p className="text-xs text-slate-500 italic">
+                  <p className="text-xs text-muted-foreground italic">
                     Keine gespeicherten Freunde gefunden. Du kannst Freunde im Feed hinzufügen.
                   </p>
                 )}
@@ -455,12 +455,12 @@ export function EditRecommendationModal({
         </div>
 
         {/* Modal Footer with Actions */}
-        <div className="p-4 sm:p-5 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:pb-5 border-t border-slate-800 bg-slate-950 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+        <div className="p-4 sm:p-5 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:pb-5 border-t border-border bg-card flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
           <button
             type="button"
             onClick={handleDelete}
             disabled={saving || deleting}
-            className="min-h-[44px] sm:min-h-0 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-rose-400 hover:text-rose-300 hover:bg-rose-950/40 border border-rose-500/25 transition flex items-center gap-1.5 disabled:opacity-50"
+            className="min-h-[44px] sm:min-h-0 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-rose-700 dark:text-rose-300 hover:bg-rose-500/10 border border-rose-500/30 transition flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
           >
             <Trash2 className="w-4 h-4" />
             <span className="hidden sm:inline">Empfehlung</span> Löschen
@@ -471,7 +471,7 @@ export function EditRecommendationModal({
               type="button"
               onClick={onClose}
               disabled={saving || deleting}
-              className="min-h-[44px] sm:min-h-0 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-400 hover:text-white hover:bg-slate-800 border border-slate-800 transition"
+              className="min-h-[44px] sm:min-h-0 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-muted-foreground hover:text-foreground hover:bg-muted border border-border transition cursor-pointer"
             >
               Abbrechen
             </button>
@@ -479,11 +479,11 @@ export function EditRecommendationModal({
               type="button"
               onClick={handleSave}
               disabled={saving || deleting}
-              className="min-h-[44px] sm:min-h-0 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-black text-black bg-amber-500 hover:bg-amber-400 shadow-lg shadow-amber-500/20 transition flex items-center gap-2 disabled:opacity-50"
+              className="min-h-[44px] sm:min-h-0 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-black text-primary-foreground bg-primary hover:bg-primary-hover transition flex items-center gap-2 disabled:opacity-50 cursor-pointer"
             >
               {saving ? (
                 <>
-                  <span className="w-4 h-4 border-2 border-black border-t-transparent rounded-full animate-spin" />
+                  <span className="w-4 h-4 border-2 border-primary-foreground border-t-transparent rounded-full animate-spin" />
                   <span>Speichern...</span>
                 </>
               ) : (

@@ -1,5 +1,16 @@
 @import "tailwindcss";
 
+@custom-variant dark {
+  &:where(:root:has(> head > meta[name="color-scheme"][content="dark"]) *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not(:has(> head > meta[name="color-scheme"][content="light"])) *) {
+      @slot;
+    }
+  }
+}
+
 :root {
   /* Base Light Color Tokens (Warm Paper / Stone) */
   --bg-primary: #f2efe9;
@@ -438,11 +449,11 @@
 /* Native Top-Layer Modal & Bottom-Sheet Dialog in @layer components so Tailwind sm:max-w-* utilities win cleanly */
 @layer components {
   dialog.sheet-dialog {
-    color-scheme: dark;
+    color-scheme: inherit;
     padding: 0;
     border: 0;
     background: transparent;
-    color: #f8fafc;
+    color: var(--text-primary);
     max-width: 100vw;
     max-height: 95dvh;
     overflow: visible;
@@ -590,16 +601,16 @@
   }
 
   .responsive-table tr {
-    border: 1px solid rgba(30, 41, 59, 0.9);
+    border: 1px solid var(--border-subtle);
     border-radius: 1rem;
-    background: rgba(2, 6, 23, 0.6);
+    background: var(--bg-card);
     padding: 0.75rem;
   }
 
   .responsive-table tbody th {
     padding: 0.25rem 0.25rem 0.625rem;
     margin-bottom: 0.25rem;
-    border-bottom: 1px solid rgba(30, 41, 59, 0.75);
+    border-bottom: 1px solid var(--border-subtle);
   }
 
   .responsive-table td {
@@ -618,32 +629,10 @@
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    color: #94a3b8;
+    color: var(--text-secondary);
     text-align: left;
     flex-shrink: 0;
   }
-}
-
-/* Untouched secondary routes stay dark with readable contrast even in Light Mode */
-.legacy-dark-surface {
-  background-color: #07090e;
-  color: #f8fafc;
-  color-scheme: dark;
-  --bg-primary: #070a11;
-  --bg-card: #0d121d;
-  --bg-muted: #141b29;
-  --bg-secondary: #111827;
-  --bg-input: #0b101a;
-  --border-subtle: rgba(148, 163, 184, 0.16);
-  --border-strong: rgba(148, 163, 184, 0.28);
-  --text-primary: #f8fafc;
-  --text-secondary: #94a3b8;
-  --text-muted: #64748b;
-  --accent-text: #f59e0b;
-  --accent-soft: rgba(245, 158, 11, 0.14);
-  --trophy-bg: #0b0d12;
-  --trophy-card: #121620;
-  --trophy-edge: rgba(255, 255, 255, 0.06);
 }
 
 /* Legacy scrollbar fallback for browsers without standard scrollbar-color */

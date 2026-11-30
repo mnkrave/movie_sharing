@@ -95,7 +95,7 @@ export function SearchModal({
       mobilePosition="top"
       showHandle={false}
       maxWidthClass="max-w-2xl"
-      panelClassName="bg-[#0e1320] border border-slate-800 max-h-[88dvh] sm:max-h-[82dvh]"
+      panelClassName="bg-card border border-border max-h-[88dvh] sm:max-h-[82dvh] text-foreground"
     >
       {/* Search Bar Row with Quick Input & Extended Search Button on Right */}
       <form
@@ -103,9 +103,9 @@ export function SearchModal({
           e.preventDefault();
           inputRef.current?.blur();
         }}
-        className="flex items-center gap-1.5 sm:gap-2.5 p-2.5 sm:p-3.5 border-b border-slate-800/80 bg-slate-900/60"
+        className="flex items-center gap-1.5 sm:gap-2.5 p-2.5 sm:p-3.5 border-b border-border bg-secondary/70"
       >
-        <Search className="w-5 h-5 text-amber-400 flex-shrink-0 ml-1 sm:ml-0" />
+        <Search className="w-5 h-5 text-primary-text flex-shrink-0 ml-1 sm:ml-0" />
         <input
           ref={inputRef}
           type="search"
@@ -114,15 +114,15 @@ export function SearchModal({
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Filme, Serien oder Stars suchen..."
           aria-label="Filme, Serien oder Schauspieler suchen"
-          className="w-full min-w-0 flex-1 bg-transparent text-white placeholder-slate-500 focus:outline-none text-sm sm:text-base"
+          className="w-full min-w-0 flex-1 bg-transparent text-foreground placeholder:text-muted-foreground focus:outline-none text-sm sm:text-base"
         />
-        {loading && <Loader2 className="w-5 h-5 text-amber-400 animate-spin flex-shrink-0" />}
+        {loading && <Loader2 className="w-5 h-5 text-primary-text animate-spin flex-shrink-0" />}
         {query && (
           <button
             type="button"
             onClick={() => setQuery("")}
             aria-label="Suchfeld leeren"
-            className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-2 sm:p-1 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 flex-shrink-0"
+            className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-2 sm:p-1 text-muted-foreground hover:text-foreground rounded-lg hover:bg-muted flex-shrink-0 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -132,20 +132,20 @@ export function SearchModal({
         <Link
           href={query.trim() ? `/search?q=${encodeURIComponent(query)}` : "/search"}
           onClick={onClose}
-          className="flex items-center gap-1.5 min-h-[40px] sm:min-h-0 px-2.5 sm:px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500/20 to-orange-500/20 hover:from-amber-500/30 hover:to-orange-500/30 border border-amber-500/40 text-amber-300 text-xs font-bold transition hover:scale-102 flex-shrink-0 shadow-sm"
+          className="flex items-center gap-1.5 min-h-[44px] sm:min-h-0 px-2.5 sm:px-3 py-1.5 rounded-xl bg-primary-soft hover:bg-primary/20 border border-primary/35 text-primary-text text-xs font-bold transition flex-shrink-0"
           title="Zur vollständigen Extended Search Seite mit Regie-, Cast- & Länderfiltern"
         >
-          <SlidersHorizontal className="w-3.5 h-3.5 text-amber-400" />
+          <SlidersHorizontal className="w-3.5 h-3.5 text-primary-text" />
           <span className="sm:hidden">Filter</span>
           <span className="hidden sm:inline">Extended Search</span>
-          <ChevronRight className="w-3.5 h-3.5 text-amber-400/80 hidden sm:inline" />
+          <ChevronRight className="w-3.5 h-3.5 text-primary-text/80 hidden sm:inline" />
         </Link>
 
         <button
           type="button"
           onClick={onClose}
           aria-label="Suche schließen"
-          className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-2 sm:p-1 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition flex-shrink-0"
+          className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-2 sm:p-1 text-muted-foreground hover:text-foreground rounded-lg hover:bg-muted transition flex-shrink-0 cursor-pointer"
           title="Schließen"
         >
           <X className="w-4 h-4" />
@@ -153,12 +153,12 @@ export function SearchModal({
       </form>
 
         {/* Results List */}
-        <div className="overflow-y-auto overscroll-contain p-3 divide-y divide-slate-800/50 flex-1">
+        <div className="overflow-y-auto overscroll-contain p-3 divide-y divide-border flex-1">
           {/* Person / Actor Results */}
           {persons.length > 0 && (
             <div className="pb-3 mb-2">
-              <div className="flex items-center gap-1.5 px-1 py-1 text-[11px] font-bold text-amber-400 uppercase tracking-wider mb-2">
-                <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+              <div className="flex items-center gap-1.5 px-1 py-1 text-[11px] font-bold text-primary-text uppercase tracking-wider mb-2">
+                <Sparkles className="w-3.5 h-3.5 text-primary-text" />
                 <span>Schauspieler:innen & Filmschaffende</span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -167,9 +167,9 @@ export function SearchModal({
                     key={person.id}
                     href={`/person/${person.id}`}
                     onClick={onClose}
-                    className="flex items-center gap-3 p-2 rounded-xl bg-slate-900/70 hover:bg-slate-800 border border-slate-800/80 hover:border-amber-500/40 transition group shadow-sm"
+                    className="flex items-center gap-3 p-2 rounded-xl bg-secondary/70 hover:bg-muted border border-border hover:border-primary/40 transition group"
                   >
-                    <div className="w-11 h-11 rounded-full overflow-hidden bg-slate-800 flex-shrink-0 relative border border-amber-500/30 group-hover:border-amber-400 group-hover:ring-2 group-hover:ring-amber-400/20 transition-all">
+                    <div className="w-11 h-11 rounded-full overflow-hidden bg-muted flex-shrink-0 relative border border-primary/30 group-hover:border-primary transition-all">
                       {person.profilePath ? (
                         <Image
                           src={`https://image.tmdb.org/t/p/w185${person.profilePath}`}
@@ -179,19 +179,19 @@ export function SearchModal({
                           className="object-cover"
                         />
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center text-slate-500">
+                        <div className="w-full h-full flex items-center justify-center text-muted-foreground">
                           <User className="w-5 h-5" />
                         </div>
                       )}
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between">
-                        <span className="text-sm font-bold text-white group-hover:text-amber-400 transition truncate">
+                        <span className="text-sm font-bold text-foreground group-hover:text-primary-text transition truncate">
                           {person.name}
                         </span>
-                        <ChevronRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-amber-400 group-hover:translate-x-0.5 transition" />
+                        <ChevronRight className="w-3.5 h-3.5 text-muted-foreground group-hover:text-primary-text group-hover:translate-x-0.5 transition" />
                       </div>
-                      <p className="text-[11px] text-slate-400 truncate">
+                      <p className="text-[11px] text-muted-foreground truncate">
                         {person.knownFor || (person.department === "Directing" ? "Regisseur:in" : "Schauspieler:in")}
                       </p>
                     </div>
@@ -205,13 +205,14 @@ export function SearchModal({
             results.map((item) => (
               <button
                 key={`${item.mediaType}-${item.id}`}
+                type="button"
                 onClick={() => {
                   onSelectMedia(item);
                   onClose();
                 }}
-                className="w-full flex items-center gap-4 p-2.5 rounded-xl text-left hover:bg-slate-800/60 transition group"
+                className="w-full min-h-[44px] sm:min-h-0 flex items-center gap-4 p-2.5 rounded-xl text-left hover:bg-muted transition group cursor-pointer"
               >
-                <div className="w-12 h-16 bg-slate-800 rounded-lg overflow-hidden flex-shrink-0 relative">
+                <div className="w-12 h-16 bg-muted border border-border rounded-lg overflow-hidden flex-shrink-0 relative">
                   {item.posterPath ? (
                     <Image
                       src={`https://image.tmdb.org/t/p/w154${item.posterPath}`}
@@ -221,7 +222,7 @@ export function SearchModal({
                       sizes="48px"
                     />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center text-slate-600">
+                    <div className="w-full h-full flex items-center justify-center text-muted-foreground">
                       <Film className="w-5 h-5" />
                     </div>
                   )}
@@ -229,32 +230,32 @@ export function SearchModal({
 
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
-                    <h4 className="text-white font-medium truncate group-hover:text-amber-400 transition">
+                    <h4 className="text-foreground font-medium truncate group-hover:text-primary-text transition">
                       {item.title}
                     </h4>
                     {item.oscarInfo && (
-                      <span className="flex items-center gap-1 text-[11px] font-semibold bg-amber-500/20 text-amber-300 px-1.5 py-0.5 rounded border border-amber-500/30 flex-shrink-0">
-                        <Award className="w-3 h-3 text-amber-400" />
+                      <span className="flex items-center gap-1 text-[11px] font-semibold bg-primary-soft text-primary-text px-1.5 py-0.5 rounded border border-primary/30 flex-shrink-0">
+                        <Award className="w-3 h-3 text-primary-text" />
                         Oscar
                       </span>
                     )}
                   </div>
-                  <div className="flex items-center gap-2.5 mt-1 text-xs text-slate-400">
+                  <div className="flex items-center gap-2.5 mt-1 text-xs text-muted-foreground">
                     <span className="flex items-center gap-1 font-mono">
                       {item.mediaType === "tv" ? (
                         <>
-                          <Tv className="w-3 h-3 text-cyan-400" /> Serie
+                          <Tv className="w-3 h-3 text-cyan-700 dark:text-cyan-300" /> Serie
                         </>
                       ) : (
                         <>
-                          <Film className="w-3 h-3 text-amber-400" /> Film
+                          <Film className="w-3 h-3 text-primary-text" /> Film
                         </>
                       )}
                     </span>
 
                     {item.isUpcoming ? (
-                      <span className="flex items-center gap-1 text-[11px] font-bold text-amber-300 bg-amber-500/15 px-1.5 py-0.5 rounded border border-amber-500/30">
-                        <Sparkles className="w-2.5 h-2.5 text-amber-400" />
+                      <span className="flex items-center gap-1 text-[11px] font-bold text-primary-text bg-primary-soft px-1.5 py-0.5 rounded border border-primary/30">
+                        <Sparkles className="w-2.5 h-2.5 text-primary-text" />
                         <span>
                           {item.releaseDate
                             ? `Erscheint: ${formatGermanReleaseDate(item.releaseDate)}`
@@ -263,10 +264,10 @@ export function SearchModal({
                       </span>
                     ) : (
                       <>
-                        {item.releaseYear && <span>{item.releaseYear}</span>}
+                        {item.releaseYear && <span className="tabular-nums">{item.releaseYear}</span>}
                         {item.voteAverage > 0 && (
-                          <span className="flex items-center gap-1 text-amber-400 font-semibold">
-                            <Star className="w-3 h-3 fill-amber-400" />
+                          <span className="flex items-center gap-1 text-primary-text font-semibold tabular-nums">
+                            <Star className="w-3 h-3 fill-primary text-primary" />
                             {item.voteAverage}
                           </span>
                         )}
@@ -278,13 +279,13 @@ export function SearchModal({
             ))
           ) : query.trim() ? (
             !loading && persons.length === 0 && (
-              <div className="p-8 text-center text-slate-500 text-sm">
+              <div className="p-8 text-center text-muted-foreground text-sm">
                 Keine Ergebnisse für &quot;{query}&quot; gefunden.
                 <div className="mt-3">
                   <Link
                     href={`/search?q=${encodeURIComponent(query)}`}
                     onClick={onClose}
-                    className="inline-flex items-center gap-1.5 text-xs text-amber-400 hover:text-amber-300 font-bold underline"
+                    className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-0 px-2 text-xs text-primary-text hover:underline font-bold"
                   >
                     <SlidersHorizontal className="w-3.5 h-3.5" />
                     <span>In der Extended Search weitersuchen →</span>
@@ -293,8 +294,8 @@ export function SearchModal({
               </div>
             )
           ) : (
-            <div className="p-8 text-center text-slate-400 text-sm space-y-4">
-              <p className="text-slate-400 max-w-md mx-auto">
+            <div className="p-8 text-center text-muted-foreground text-sm space-y-4">
+              <p className="text-muted-foreground max-w-md mx-auto">
                 Tippe den Namen eines Films oder einer Serie ein, um direkt Bewertungen,
                 Streaming-Abos und Freunde-Tipps zu sehen.
               </p>
@@ -302,11 +303,11 @@ export function SearchModal({
                 <Link
                   href="/search"
                   onClick={onClose}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700/80 hover:border-amber-500/50 text-amber-300 text-xs font-bold shadow-sm transition hover:scale-102"
+                  className="inline-flex items-center gap-2 min-h-[44px] sm:min-h-0 px-4 py-2.5 rounded-xl bg-secondary border border-border-strong hover:border-primary/50 hover:bg-muted text-primary-text text-xs font-bold transition"
                 >
-                  <SlidersHorizontal className="w-4 h-4 text-amber-400" />
+                  <SlidersHorizontal className="w-4 h-4 text-primary-text" />
                   <span>Oder gehe zur Extended Search (Regie, Cast, Länder & Genre-Filter)</span>
-                  <ChevronRight className="w-4 h-4 text-amber-400" />
+                  <ChevronRight className="w-4 h-4 text-primary-text" />
                 </Link>
               </div>
             </div>

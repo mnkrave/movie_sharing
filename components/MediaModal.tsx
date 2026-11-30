@@ -539,7 +539,7 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
         <div
           key={isSelf ? `self-${entry.id}` : entry.id}
           className={`flex items-center justify-between text-sm py-1.5 border-b gap-2 ${
-            isSelf ? `${myRowClass} font-semibold` : "border-slate-800/40 last:border-0"
+            isSelf ? `${myRowClass} font-semibold` : "border-border/60 last:border-0"
           }`}
         >
           <div className="flex items-center gap-2 flex-wrap min-w-0">
@@ -549,7 +549,7 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
               <Link
                 href={`/friends/${encodeURIComponent(entry.userId || entry.userName)}`}
                 onClick={onClose}
-                className={`text-slate-200 ${otherLinkHoverClass} font-medium transition-colors truncate`}
+                className={`text-foreground ${otherLinkHoverClass} font-medium transition-colors truncate`}
                 title={`Profil von ${entry.userName} aufrufen`}
               >
                 {entry.userName}
@@ -566,7 +566,7 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
             )}
           </div>
           {entry.rating && (
-            <span className="text-amber-400 font-bold text-xs bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20 shrink-0">
+            <span className="text-primary-text font-bold text-xs bg-primary-soft px-2 py-0.5 rounded border border-primary/25 shrink-0 tabular-nums">
               {entry.rating}/10 ★
             </span>
           )}
@@ -581,14 +581,14 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
       onClose={onClose}
       ariaLabel={details?.title || media.title || "Filmdetails"}
       maxWidthClass="max-w-4xl"
-      panelClassName="bg-[#0b0f19] border-0 sm:border sm:border-slate-800 max-h-[95dvh] sm:max-h-[92dvh] h-[95dvh] sm:h-auto"
+      panelClassName="bg-card text-foreground border-0 sm:border sm:border-border max-h-[95dvh] sm:max-h-[92dvh] h-[95dvh] sm:h-auto"
     >
       {/* Share & Close buttons */}
       <div className="absolute top-2.5 sm:top-4 right-2.5 sm:right-4 z-30 flex items-center gap-1.5 sm:gap-2">
         <button
           type="button"
           onClick={handleShareMedia}
-          className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-2.5 rounded-full bg-black/60 hover:bg-black/80 text-white backdrop-blur-md border border-white/10 transition shadow-lg"
+          className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-2.5 rounded-full bg-black/60 hover:bg-black/80 text-white backdrop-blur-md border border-white/10 transition shadow-lg cursor-pointer"
           aria-label="Titel teilen"
           title="Titel teilen"
         >
@@ -597,7 +597,7 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
         <button
           type="button"
           onClick={onClose}
-          className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-2.5 rounded-full bg-black/60 hover:bg-black/80 text-white backdrop-blur-md border border-white/10 transition shadow-lg"
+          className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-2.5 rounded-full bg-black/60 hover:bg-black/80 text-white backdrop-blur-md border border-white/10 transition shadow-lg cursor-pointer"
           aria-label="Schließen"
         >
           <X className="w-5 h-5" />
@@ -607,7 +607,7 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
       {/* Scrollable Container */}
       <div className="overflow-y-auto flex-1 overscroll-contain pb-[calc(2rem+env(safe-area-inset-bottom))]">
           {/* Hero Backdrop Banner */}
-          <div className={`relative w-full bg-slate-900 ${showTrailer ? "aspect-video sm:aspect-auto sm:h-80" : "h-52 sm:h-80"}`}>
+          <div className={`relative w-full bg-muted ${showTrailer ? "aspect-video sm:aspect-auto sm:h-80" : "h-52 sm:h-80"}`}>
             {details?.backdropPath ? (
               <Image
                 src={`https://image.tmdb.org/t/p/w1280${details.backdropPath}`}
@@ -627,16 +627,17 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
               />
             ) : null}
 
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0b0f19] via-[#0b0f19]/60 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-card via-card/60 to-transparent" />
 
             {/* Trailer Play Button */}
             {details?.trailerKey && !showTrailer && (
               <div className="absolute inset-0 flex items-center justify-center">
                 <button
+                  type="button"
                   onClick={() => setShowTrailer(true)}
-                  className="flex items-center gap-2 px-5 py-3 rounded-full bg-amber-500/90 hover:bg-amber-400 text-black font-bold backdrop-blur-md shadow-2xl transition hover:scale-105"
+                  className="min-h-[44px] flex items-center gap-2 px-5 py-3 rounded-full bg-primary/95 hover:bg-primary-hover text-primary-foreground font-bold backdrop-blur-md shadow-xl transition hover:scale-105 cursor-pointer"
                 >
-                  <Play className="w-5 h-5 fill-black" />
+                  <Play className="w-5 h-5 fill-current" />
                   Trailer abspielen
                 </button>
               </div>
@@ -653,8 +654,9 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                   allowFullScreen
                 />
                 <button
+                  type="button"
                   onClick={() => setShowTrailer(false)}
-                  className="absolute top-4 left-4 p-2 bg-black/70 text-white rounded-lg hover:bg-black"
+                  className="min-h-[44px] sm:min-h-0 absolute top-4 left-4 px-3 py-2 bg-black/70 text-white rounded-lg hover:bg-black cursor-pointer"
                 >
                   Trailer schließen
                 </button>
@@ -663,9 +665,9 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
 
             {/* Oscar Banner if applicable */}
             {details?.oscarInfo && (
-              <div className="absolute top-4 left-4 z-10 flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/20 backdrop-blur-md border border-amber-500/40 text-amber-300 text-xs font-semibold shadow-lg">
+              <div className="absolute top-4 left-4 z-10 flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/70 backdrop-blur-md border border-amber-400/40 text-amber-300 text-xs font-semibold shadow-lg">
                 <Award className="w-4 h-4 text-amber-400 fill-amber-400" />
-                <span>
+                <span className="tabular-nums">
                   {details.oscarInfo.oscarsWon}x Oscar-Gewinner ({details.oscarInfo.ceremonyYear})
                 </span>
               </div>
@@ -676,7 +678,7 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
           <div className="px-4 sm:px-6 -mt-12 sm:-mt-16 relative z-10">
             <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 items-start">
               {/* Poster thumbnail */}
-              <div className="w-28 sm:w-36 aspect-[2/3] rounded-2xl overflow-hidden shadow-2xl border-2 border-slate-700/60 bg-slate-800 flex-shrink-0 relative hidden sm:block">
+              <div className="w-28 sm:w-36 aspect-[2/3] rounded-2xl overflow-hidden shadow-xl border-2 border-border bg-muted flex-shrink-0 relative hidden sm:block">
                 {details?.posterPath || media.posterPath ? (
                   <Image
                     src={`https://image.tmdb.org/t/p/w342${details?.posterPath || media.posterPath}`}
@@ -686,7 +688,7 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                     sizes="144px"
                   />
                 ) : (
-                  <div className="w-full h-full flex items-center justify-center text-slate-600">
+                  <div className="w-full h-full flex items-center justify-center text-muted-foreground">
                     <Film className="w-8 h-8" />
                   </div>
                 )}
@@ -695,53 +697,53 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
               {/* Title & Metadata */}
               <div className="flex-1">
                 <div className="flex flex-wrap items-center gap-2 mb-1">
-                  <span className="px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider bg-slate-800 text-slate-300 border border-slate-700">
+                  <span className="px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider bg-muted text-foreground border border-border">
                     {media.mediaType === "tv" ? "Serie" : "Film"}
                   </span>
                   {details?.isUpcoming ? (
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-black bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 text-slate-950 shadow-md">
-                      <Sparkles className="w-3 h-3 fill-slate-950" />
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-black bg-primary text-primary-foreground">
+                      <Sparkles className="w-3 h-3 fill-current" />
                       <span>{details.releaseDate ? "NOCH NICHT ERSCHIENEN" : "UPCOMING"}</span>
                     </span>
                   ) : details?.releaseYear ? (
-                    <span className="text-sm text-slate-400 font-medium">{details.releaseYear}</span>
+                    <span className="text-sm text-muted-foreground font-medium tabular-nums">{details.releaseYear}</span>
                   ) : null}
                   {details?.runtime && (
-                    <span className="flex items-center gap-1 text-sm text-slate-400">
-                      <Clock className="w-3.5 h-3.5 text-slate-500" />
+                    <span className="flex items-center gap-1 text-sm text-muted-foreground tabular-nums">
+                      <Clock className="w-3.5 h-3.5 text-muted-foreground" />
                       {Math.floor(details.runtime / 60)}h {details.runtime % 60}m
                     </span>
                   )}
                   {details?.numberOfSeasons && (
-                    <span className="text-sm text-slate-400">
+                    <span className="text-sm text-muted-foreground tabular-nums">
                       {details.numberOfSeasons} {details.numberOfSeasons === 1 ? "Staffel" : "Staffeln"}
                     </span>
                   )}
                 </div>
 
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                <h2 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight">
                   {details?.title || media.title}
                 </h2>
                 {details?.tagline && (
-                  <p className="text-sm italic text-slate-400 mt-1">&quot;{details.tagline}&quot;</p>
+                  <p className="text-sm italic text-muted-foreground mt-1">&quot;{details.tagline}&quot;</p>
                 )}
 
                 {/* Upcoming Release Date Banner */}
                 {details?.isUpcoming && (
-                  <div className="mt-2.5 inline-flex flex-wrap items-center gap-2 px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500/15 via-orange-500/10 to-purple-500/15 border border-amber-500/35 text-xs shadow-sm">
-                    <Calendar className="w-4 h-4 text-amber-400 flex-shrink-0" />
-                    <span className="text-slate-300">
+                  <div className="mt-2.5 inline-flex flex-wrap items-center gap-2 px-3 py-1.5 rounded-xl bg-primary-soft border border-primary/35 text-xs">
+                    <Calendar className="w-4 h-4 text-primary-text flex-shrink-0" />
+                    <span className="text-muted-foreground">
                       {details.releaseDate ? (
                         <>
-                          <strong className="text-amber-300 font-bold">Kinostart / Release:</strong>{" "}
-                          <span className="text-white font-semibold">
+                          <strong className="text-primary-text font-bold">Kinostart / Release:</strong>{" "}
+                          <span className="text-foreground font-semibold tabular-nums">
                             {formatGermanReleaseDate(details.releaseDate)}
                           </span>
                         </>
                       ) : (
                         <>
-                          <strong className="text-amber-300 font-bold">Status:</strong>{" "}
-                          <span className="text-white font-semibold">
+                          <strong className="text-primary-text font-bold">Status:</strong>{" "}
+                          <span className="text-foreground font-semibold">
                             Upcoming · Startdatum noch offen (In Produktion)
                           </span>
                         </>
@@ -756,7 +758,7 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                     {itemGenres.map((g) => (
                       <span
                         key={g.id || g.name}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800/90 text-slate-200 border border-slate-700/80 shadow-sm"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-muted text-foreground border border-border"
                       >
                         <span>{g.emoji}</span>
                         <span>{g.name}</span>
@@ -766,27 +768,27 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                 )}
 
                 {/* Ratings & Quick Badges */}
-                <div className="flex flex-wrap items-center gap-4 mt-3">
+                <div className="flex flex-wrap items-center gap-3 mt-3">
                   {details?.isUpcoming ? (
-                    <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800/80 border border-slate-700/80 text-amber-300 font-semibold text-xs">
-                      <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                      <span>
+                    <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-muted border border-border text-primary-text font-semibold text-xs">
+                      <Sparkles className="w-3.5 h-3.5 text-primary-text" />
+                      <span className="tabular-nums">
                         {details.releaseDate
                           ? `Start: ${formatGermanReleaseDate(details.releaseDate)}`
                           : "Upcoming · Unbewertet"}
                       </span>
                     </div>
                   ) : (
-                    <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-400 font-bold text-sm">
-                      <Star className="w-4 h-4 fill-amber-400" />
+                    <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-primary-soft border border-primary/30 text-primary-text font-bold text-sm tabular-nums">
+                      <Star className="w-4 h-4 fill-current" />
                       <span>{details?.voteAverage || "–"}/10</span>
-                      <span className="text-xs text-amber-500/70 font-normal">TMDB / IMDb</span>
+                      <span className="text-xs text-muted-foreground font-normal">TMDB / IMDb</span>
                     </div>
                   )}
 
                   {/* Watched Badge */}
                   {(myWatched || otherFriendsWatched.length > 0) && (
-                    <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-semibold">
+                    <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-semibold tabular-nums">
                       <Check className="w-3.5 h-3.5" />
                       <span>
                         {myWatched && otherFriendsWatched.length === 0
@@ -804,8 +806,8 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
 
                   {/* Targeted Recommendation Badge */}
                   {targetedRecForMe && (
-                    <div className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-gradient-to-r from-purple-500/20 to-amber-500/20 border border-purple-500/40 text-purple-200 text-xs font-bold shadow-sm motion-safe:animate-pulse">
-                      <Sparkles className="w-3.5 h-3.5 text-purple-400" />
+                    <div className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-primary-soft border border-primary/35 text-primary-text text-xs font-bold">
+                      <Sparkles className="w-3.5 h-3.5 text-primary-text" />
                       <span>
                         {targetedRecForMe.targetNames?.some((t) => t.startsWith("@"))
                           ? `Für ${targetedRecForMe.targetNames.find((t) => t.startsWith("@"))} empfohlen!`
@@ -816,7 +818,7 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
 
                   {/* Recommendation Badge */}
                   {(myRec || otherFriendsRecs.length > 0) && (
-                    <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-semibold">
+                    <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs font-semibold tabular-nums">
                       <Sparkles className="w-3.5 h-3.5" />
                       <span>
                         {myRec && otherFriendsRecs.length === 0
@@ -838,9 +840,9 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                         const el = document.getElementById("franchise-collection");
                         if (el) el.scrollIntoView({ behavior: "smooth" });
                       }}
-                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-amber-500/20 via-rose-500/15 to-purple-500/20 border border-amber-500/35 text-amber-300 text-xs font-bold hover:scale-105 transition cursor-pointer shadow-sm group/hint"
+                      className="min-h-[44px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-muted hover:bg-secondary border border-border hover:border-primary/40 text-foreground text-xs font-bold transition cursor-pointer group/hint tabular-nums"
                     >
-                      <Layers className="w-3.5 h-3.5 text-amber-400 group-hover/hint:rotate-12 transition-transform" />
+                      <Layers className="w-3.5 h-3.5 text-primary-text group-hover/hint:rotate-12 transition-transform" />
                       <span>Filmreihe: {details.collection.name} ({details.collection.parts.length} Teile) ↓</span>
                     </button>
                   )}
@@ -849,7 +851,7 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
             </div>
 
             {/* Quick Action Bar (Watched, Watching [TV only], Watchlist, Recommend) */}
-            <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-3 my-5 p-3 rounded-2xl bg-slate-900/60 border border-slate-800">
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-3 my-5 p-3 rounded-2xl bg-muted/50 border border-border">
               <button
                 type="button"
                 onClick={() => {
@@ -861,10 +863,10 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                     setShowRatingSelector(true);
                   }
                 }}
-                className={`flex items-center justify-center gap-2 px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition ${
+                className={`min-h-[44px] sm:min-h-0 flex items-center justify-center gap-2 px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer tabular-nums ${
                   myStatusObj?.status === "WATCHED"
-                    ? "bg-emerald-500 text-black shadow-lg shadow-emerald-500/20"
-                    : "bg-slate-800 hover:bg-slate-700 text-slate-200"
+                    ? "bg-emerald-500 text-black"
+                    : "bg-card hover:bg-secondary text-foreground border border-border"
                 }`}
               >
                 <Check className="w-4 h-4 stroke-[2.5] flex-shrink-0" />
@@ -896,10 +898,10 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                       setShowRatingSelector(true);
                     }
                   }}
-                  className={`flex items-center justify-center gap-2 px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition ${
+                  className={`min-h-[44px] sm:min-h-0 flex items-center justify-center gap-2 px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer tabular-nums ${
                     myStatusObj?.status === "WATCHING"
-                      ? "bg-cyan-400 text-black shadow-lg shadow-cyan-500/25 ring-2 ring-cyan-300/50"
-                      : "bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/25"
+                      ? "bg-cyan-400 text-black ring-2 ring-cyan-500/40"
+                      : "bg-card hover:bg-secondary text-cyan-700 dark:text-cyan-300 border border-cyan-500/30"
                   }`}
                 >
                   <Tv className="w-4 h-4 flex-shrink-0" />
@@ -919,10 +921,10 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                 onClick={() =>
                   handleStatusChange(myStatusObj?.status === "WATCHLIST" ? "NONE" : "WATCHLIST")
                 }
-                className={`flex items-center justify-center gap-2 px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition ${
+                className={`min-h-[44px] sm:min-h-0 flex items-center justify-center gap-2 px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer ${
                   myStatusObj?.status === "WATCHLIST"
-                    ? "bg-emerald-500 text-black shadow-lg shadow-emerald-500/25 ring-2 ring-emerald-400/50"
-                    : "bg-slate-800 hover:bg-slate-700 text-slate-200"
+                    ? "bg-emerald-500 text-black ring-2 ring-emerald-500/40"
+                    : "bg-card hover:bg-secondary text-foreground border border-border"
                 }`}
               >
                 {myStatusObj?.status === "WATCHLIST" ? (
@@ -938,15 +940,15 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
               <button
                 type="button"
                 onClick={handleOpenRecForm}
-                className={`col-span-2 sm:col-span-1 sm:ml-auto flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition shadow-lg ${
+                className={`col-span-2 sm:col-span-1 sm:ml-auto min-h-[44px] sm:min-h-0 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer ${
                   myRec
-                    ? "bg-purple-500/20 text-purple-200 border border-purple-500/40 hover:bg-purple-500/30 shadow-purple-500/10"
-                    : "bg-gradient-to-r from-amber-500 to-rose-500 hover:from-amber-400 hover:to-rose-400 text-black shadow-rose-500/20"
+                    ? "bg-primary-soft text-primary-text border border-primary/40 hover:bg-primary/20"
+                    : "bg-primary hover:bg-primary-hover text-primary-foreground"
                 }`}
               >
                 {myRec ? (
                   <>
-                    <Pencil className="w-4 h-4 text-purple-400" />
+                    <Pencil className="w-4 h-4 text-primary-text" />
                     <span>Empfehlung bearbeiten</span>
                   </>
                 ) : (
@@ -963,8 +965,8 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
               <div
                 className={`p-4 mb-5 rounded-2xl border animate-in fade-in space-y-3 ${
                   isTv && ratingDrawerMode === "WATCHING"
-                    ? "bg-cyan-950/30 border-cyan-500/35"
-                    : "bg-emerald-950/30 border-emerald-500/30"
+                    ? "bg-cyan-500/10 border-cyan-500/35"
+                    : "bg-emerald-500/10 border-emerald-500/30"
                 }`}
               >
                 {isTv && (
@@ -975,15 +977,17 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                       setRatingDrawerMode("WATCHING");
                       setShowTvSeasonEditor(true);
                     }}
-                    className="rounded-xl bg-slate-900/90 border border-slate-800 max-w-sm"
+                    className="rounded-xl bg-card border border-border max-w-sm"
                     buttonPaddingClass="py-1.5 px-3 rounded-lg"
                   />
                 )}
 
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                   <span
-                    className={`text-sm font-semibold ${
-                      isTv && ratingDrawerMode === "WATCHING" ? "text-cyan-300" : "text-emerald-300"
+                    className={`text-sm font-semibold tabular-nums ${
+                      isTv && ratingDrawerMode === "WATCHING"
+                        ? "text-cyan-700 dark:text-cyan-300"
+                        : "text-emerald-700 dark:text-emerald-300"
                     }`}
                   >
                     {isTv && ratingDrawerMode === "WATCHING"
@@ -996,10 +1000,10 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                         key={num}
                         type="button"
                         onClick={() => setUserRatingInput(num)}
-                        className={`h-9 sm:w-7 sm:h-7 rounded-lg text-xs font-bold transition ${
+                        className={`min-h-[44px] sm:min-h-0 h-11 sm:w-7 sm:h-7 rounded-lg text-xs font-bold transition cursor-pointer tabular-nums ${
                           userRatingInput === num
-                            ? "bg-emerald-400 text-black scale-110"
-                            : "bg-slate-800 text-slate-400 hover:bg-slate-700"
+                            ? "bg-emerald-500 text-black scale-105"
+                            : "bg-card border border-border text-muted-foreground hover:bg-secondary hover:text-foreground"
                         }`}
                       >
                         {num}
@@ -1017,17 +1021,17 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                     showEditor={showTvSeasonEditor}
                     onToggleEditor={() => setShowTvSeasonEditor((prev) => !prev)}
                     onChangeSeasons={handleSeasonEditorChange}
-                    containerClassName="rounded-xl bg-slate-900/90 border border-emerald-500/20"
+                    containerClassName="rounded-xl bg-card border border-border"
                     gridColsClass="grid-cols-4 sm:grid-cols-6"
                   />
                 )}
 
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-800/60">
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border">
                   {myStatusObj?.status === "WATCHED" || myStatusObj?.status === "WATCHING" ? (
                     <button
                       type="button"
                       onClick={() => handleStatusChange("NONE")}
-                      className="text-xs text-rose-400 hover:text-rose-300 hover:bg-rose-950/30 px-3 py-1.5 rounded-lg transition flex items-center gap-1"
+                      className="min-h-[44px] sm:min-h-0 text-xs text-rose-700 dark:text-rose-300 hover:bg-rose-500/10 px-3 py-1.5 rounded-lg transition flex items-center gap-1 cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       <span>
@@ -1042,7 +1046,7 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                       onClick={() =>
                         handleStatusChange(isTv ? ratingDrawerMode : "WATCHED", undefined)
                       }
-                      className="text-xs text-slate-400 hover:text-white transition"
+                      className="min-h-[44px] sm:min-h-0 text-xs text-muted-foreground hover:text-foreground transition cursor-pointer"
                     >
                       Ohne Note speichern
                     </button>
@@ -1052,7 +1056,7 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                     <button
                       type="button"
                       onClick={() => setShowRatingSelector(false)}
-                      className="text-xs text-slate-400 hover:text-white px-3 py-1.5"
+                      className="min-h-[44px] sm:min-h-0 text-xs text-muted-foreground hover:text-foreground px-3 py-1.5 cursor-pointer"
                     >
                       Abbrechen
                     </button>
@@ -1062,7 +1066,7 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                       onClick={() =>
                         handleStatusChange(isTv ? ratingDrawerMode : "WATCHED", userRatingInput)
                       }
-                      className={`px-4 py-1.5 rounded-lg text-black text-xs font-bold disabled:opacity-50 transition shadow-sm flex items-center gap-1.5 ${
+                      className={`min-h-[44px] sm:min-h-0 px-4 py-1.5 rounded-lg text-black text-xs font-bold disabled:opacity-50 transition flex items-center gap-1.5 cursor-pointer ${
                         isTv && ratingDrawerMode === "WATCHING"
                           ? "bg-cyan-400 hover:bg-cyan-300"
                           : "bg-emerald-500 hover:bg-emerald-400"
@@ -1079,18 +1083,18 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
             {showRecForm && (
               <form
                 onSubmit={handleRecSubmit}
-                className="p-5 mb-5 rounded-2xl bg-gradient-to-b from-slate-900 to-[#0e1424] border border-amber-500/30 shadow-xl space-y-4 animate-in fade-in"
+                className="p-5 mb-5 rounded-2xl bg-muted/50 border border-primary/35 space-y-4 animate-in fade-in"
               >
                 <div className="flex items-center justify-between">
-                  <h4 className="text-base font-bold text-white flex items-center gap-2">
+                  <h4 className="text-base font-bold text-foreground flex items-center gap-2">
                     {myRec ? (
                       <>
-                        <Pencil className="w-4 h-4 text-purple-400" />
+                        <Pencil className="w-4 h-4 text-primary-text" />
                         Deine Empfehlung für {mediaNoun} bearbeiten
                       </>
                     ) : (
                       <>
-                        <Sparkles className="w-4 h-4 text-amber-400" />
+                        <Sparkles className="w-4 h-4 text-primary-text" />
                         Empfehlung für {mediaNoun} verfassen
                       </>
                     )}
@@ -1099,15 +1103,15 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                     type="button"
                     onClick={() => setShowRecForm(false)}
                     aria-label="Empfehlungsformular schließen"
-                    className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center rounded-lg text-slate-400 hover:text-white"
+                    className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary cursor-pointer"
                   >
                     <X className="w-4 h-4" />
                   </button>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-400 mb-1.5">
-                    Deine Bewertung: <span className="text-amber-400 font-bold">{recRating}/10</span>
+                  <label className="block text-xs font-medium text-muted-foreground mb-1.5">
+                    Deine Bewertung: <span className="text-primary-text font-bold tabular-nums">{recRating}/10</span>
                   </label>
                   <div className="grid grid-cols-5 sm:flex sm:items-center gap-1.5">
                     {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((num) => (
@@ -1115,10 +1119,10 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                         key={num}
                         type="button"
                         onClick={() => setRecRating(num)}
-                        className={`sm:flex-1 py-2 sm:py-1.5 rounded-lg text-xs font-bold transition ${
+                        className={`min-h-[44px] sm:min-h-0 sm:flex-1 py-2 sm:py-1.5 rounded-lg text-xs font-bold transition cursor-pointer tabular-nums ${
                           recRating === num
-                            ? "bg-amber-400 text-black ring-2 ring-amber-300"
-                            : "bg-slate-800 text-slate-400 hover:bg-slate-700"
+                            ? "bg-primary text-primary-foreground ring-2 ring-primary/40"
+                            : "bg-card border border-border text-muted-foreground hover:bg-secondary hover:text-foreground"
                         }`}
                       >
                         {num}
@@ -1129,11 +1133,11 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
 
                 {/* Zielgruppe / Empfänger */}
                 <div className="space-y-2.5 pt-1">
-                  <div className="flex items-center justify-between">
-                    <label className="block text-xs font-bold text-slate-300">
+                  <div className="flex items-center justify-between gap-2">
+                    <label className="block text-xs font-bold text-foreground">
                       Wem möchtest du diesen Titel empfehlen?
                     </label>
-                    <span className="text-[11px] text-amber-400 font-medium">
+                    <span className="text-[11px] text-primary-text font-medium tabular-nums">
                       {recAudience === "ALL"
                         ? "👥 An alle Freunde"
                         : selectedTargetGroups.length + selectedTargetFriends.length > 0
@@ -1147,10 +1151,10 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                     <button
                       type="button"
                       onClick={() => setRecAudience("ALL")}
-                      className={`p-2 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5 ${
+                      className={`min-h-[44px] sm:min-h-0 p-2 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5 cursor-pointer ${
                         recAudience === "ALL"
-                          ? "bg-amber-500/20 text-amber-300 border-amber-500/40 shadow-sm"
-                          : "bg-slate-950/60 text-slate-400 border-slate-800 hover:border-slate-700 hover:text-slate-200"
+                          ? "bg-primary-soft text-primary-text border-primary/40"
+                          : "bg-card text-muted-foreground border-border hover:border-border-strong hover:text-foreground"
                       }`}
                     >
                       <Users className="w-3.5 h-3.5" />
@@ -1159,24 +1163,24 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                     <button
                       type="button"
                       onClick={() => setRecAudience("TARGETED")}
-                      className={`p-2 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5 ${
+                      className={`min-h-[44px] sm:min-h-0 p-2 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5 cursor-pointer ${
                         recAudience === "TARGETED"
-                          ? "bg-purple-500/25 text-purple-200 border-purple-400 shadow-sm"
-                          : "bg-slate-950/60 text-slate-400 border-slate-800 hover:border-slate-700 hover:text-slate-200"
+                          ? "bg-primary text-primary-foreground border-primary"
+                          : "bg-card text-muted-foreground border-border hover:border-border-strong hover:text-foreground"
                       }`}
                     >
-                      <Sparkles className="w-3.5 h-3.5 text-purple-400" />
+                      <Sparkles className="w-3.5 h-3.5" />
                       <span>Gruppe oder Freund(e)</span>
                     </button>
                   </div>
 
                   {/* Targeted Selector Chips */}
                   {recAudience === "TARGETED" && (
-                    <div className="p-3 rounded-xl bg-slate-950/80 border border-purple-500/30 space-y-3 animate-in fade-in">
+                    <div className="p-3 rounded-xl bg-card border border-border space-y-3 animate-in fade-in">
                       {/* CineCrew / Groups */}
                       {friendGroups.length > 0 && (
                         <div className="space-y-1.5">
-                          <span className="text-[11px] font-bold uppercase tracking-wider text-purple-300 flex items-center gap-1">
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-primary-text flex items-center gap-1">
                             <span>🛋️ Filmabend-Gruppen (CineCrews):</span>
                           </span>
                           <div className="flex flex-wrap gap-1.5">
@@ -1187,10 +1191,10 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                                   key={grp.id}
                                   type="button"
                                   onClick={() => toggleTargetGroup(grp)}
-                                  className={`px-2.5 py-1 rounded-lg text-xs font-bold border transition flex items-center gap-1.5 ${
+                                  className={`min-h-[44px] sm:min-h-0 px-2.5 py-1 rounded-lg text-xs font-bold border transition flex items-center gap-1.5 cursor-pointer ${
                                     active
-                                      ? "bg-purple-500 text-black border-purple-400 font-extrabold shadow"
-                                      : "bg-slate-900 text-purple-200 border-slate-700 hover:border-purple-400/50"
+                                      ? "bg-primary text-primary-foreground border-primary font-extrabold"
+                                      : "bg-muted text-foreground border-border hover:border-primary/50"
                                   }`}
                                 >
                                   <span>{grp.emoji}</span>
@@ -1206,7 +1210,7 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                       {/* Friends */}
                       {communityData.friends.length > 0 && (
                         <div className="space-y-1.5">
-                          <span className="text-[11px] font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1">
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-primary-text flex items-center gap-1">
                             <span>👤 Spezifische Freunde:</span>
                           </span>
                           <div className="flex flex-wrap gap-1.5">
@@ -1221,10 +1225,10 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                                     key={f.id}
                                     type="button"
                                     onClick={() => toggleTargetFriend(f)}
-                                    className={`px-2.5 py-1 rounded-lg text-xs font-bold border transition flex items-center gap-1.5 ${
+                                    className={`min-h-[44px] sm:min-h-0 px-2.5 py-1 rounded-lg text-xs font-bold border transition flex items-center gap-1.5 cursor-pointer ${
                                       active
-                                        ? "bg-amber-400 text-black border-amber-300 font-extrabold shadow"
-                                        : "bg-slate-900 text-slate-300 border-slate-700 hover:border-amber-400/50"
+                                        ? "bg-primary text-primary-foreground border-primary font-extrabold"
+                                        : "bg-muted text-foreground border-border hover:border-primary/50"
                                     }`}
                                   >
                                     <span>@{f.name}</span>
@@ -1249,13 +1253,13 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                             }
                           }}
                           placeholder="Weiteren Freund per Name hinzufügen..."
-                          className="flex-1 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-400"
+                          className="flex-1 px-3 py-1.5 rounded-lg bg-input border border-border text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary"
                         />
                         <button
                           type="button"
                           onClick={addCustomTarget}
                           disabled={!customTargetInput.trim()}
-                          className="px-3 py-1.5 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 text-purple-200 border border-purple-500/40 text-xs font-bold transition disabled:opacity-40"
+                          className="min-h-[44px] sm:min-h-0 px-3 py-1.5 rounded-lg bg-muted hover:bg-secondary text-foreground border border-border text-xs font-bold transition disabled:opacity-40 cursor-pointer"
                         >
                           + Hinzufügen
                         </button>
@@ -1263,14 +1267,14 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
 
                       {/* Selected recipient summary chips */}
                       {selectedTargetGroups.length + selectedTargetFriends.length > 0 && (
-                        <div className="pt-1 text-[11px] text-slate-300 flex flex-wrap items-center gap-1.5">
-                          <span className="font-semibold text-slate-400">Geht an:</span>
+                        <div className="pt-1 text-[11px] text-muted-foreground flex flex-wrap items-center gap-1.5">
+                          <span className="font-semibold text-muted-foreground">Geht an:</span>
                           {selectedTargetGroups.map((gId) => {
                             const grp = friendGroups.find((g) => g.id === gId);
                             return (
                               <span
                                 key={gId}
-                                className="px-2 py-0.5 rounded-md bg-purple-500/20 text-purple-300 border border-purple-500/30 font-bold"
+                                className="px-2 py-0.5 rounded-md bg-primary-soft text-primary-text border border-primary/30 font-bold"
                               >
                                 {grp?.emoji} @{grp?.name}
                               </span>
@@ -1279,7 +1283,7 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                           {selectedTargetFriends.map((f) => (
                             <span
                               key={f.id}
-                              className="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/30 font-bold"
+                              className="px-2 py-0.5 rounded-md bg-primary-soft text-primary-text border border-primary/30 font-bold"
                             >
                               @{f.name}
                             </span>
@@ -1291,9 +1295,9 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-400 mb-1.5">
+                  <label className="block text-xs font-medium text-muted-foreground mb-1.5">
                     Warum müssen deine Freunde {mediaNoun} sehen?{" "}
-                    <span className="text-slate-500 font-normal text-[11px]">(optional)</span>
+                    <span className="text-muted-foreground font-normal text-[11px]">(optional)</span>
                   </label>
                   <textarea
                     value={recComment}
@@ -1304,12 +1308,12 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                         ? "Optional: z. B. Überragende Charakterentwicklung und Spannung von Folge zu Folge!"
                         : "Optional: z. B. Überragende Schauspieler und ein Twist am Ende, den man nie kommen sieht!"
                     }
-                    className="w-full bg-slate-950/80 border border-slate-700 rounded-xl p-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400"
+                    className="w-full bg-input border border-border rounded-xl p-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-400 mb-1.5">
+                  <label className="block text-xs font-medium text-muted-foreground mb-1.5">
                     Genre & Tags wählen:
                   </label>
                   <div className="flex flex-wrap gap-1.5">
@@ -1330,10 +1334,10 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                         key={tag}
                         type="button"
                         onClick={() => toggleTag(tag)}
-                        className={`px-2.5 py-1 rounded-lg text-xs font-medium transition ${
+                        className={`min-h-[44px] sm:min-h-0 px-2.5 py-1 rounded-lg text-xs font-medium border transition cursor-pointer ${
                           recTags.includes(tag)
-                            ? "bg-amber-500/20 text-amber-300 border border-amber-500/40"
-                            : "bg-slate-800 text-slate-400 border border-transparent hover:border-slate-700"
+                            ? "bg-primary-soft text-primary-text border-primary/40"
+                            : "bg-card text-muted-foreground border-border hover:border-border-strong hover:text-foreground"
                         }`}
                       >
                         {tag}
@@ -1348,7 +1352,7 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                       type="button"
                       onClick={handleDeleteMyRec}
                       disabled={submittingRec}
-                      className="px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-400 hover:text-rose-300 hover:bg-rose-950/40 border border-rose-500/20 transition flex items-center gap-1.5"
+                      className="min-h-[44px] sm:min-h-0 px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-500/10 border border-rose-500/30 transition flex items-center gap-1.5 cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       <span>Empfehlung entfernen</span>
@@ -1367,7 +1371,7 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                         setSelectedTargetFriends([]);
                         setCustomTargetInput("");
                       }}
-                      className="px-4 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-white"
+                      className="min-h-[44px] sm:min-h-0 px-4 py-2 rounded-xl text-xs font-medium text-muted-foreground hover:text-foreground cursor-pointer"
                     >
                       Abbrechen
                     </button>
@@ -1379,7 +1383,7 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                           selectedTargetGroups.length === 0 &&
                           selectedTargetFriends.length === 0)
                       }
-                      className="px-5 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-black transition disabled:opacity-50 shadow-md"
+                      className="min-h-[44px] sm:min-h-0 px-5 py-2 rounded-xl text-xs font-bold bg-primary hover:bg-primary-hover text-primary-foreground transition disabled:opacity-50 cursor-pointer"
                     >
                       {submittingRec
                         ? "Wird gespeichert..."
@@ -1399,21 +1403,21 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
             )}
 
             {/* Content Tabs Switcher & Global Filter Toggle */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-800 mb-6 gap-2">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-border mb-6 gap-2">
               <div className="flex items-center gap-0.5 sm:gap-1 overflow-x-auto no-scrollbar">
                 <button
                   type="button"
                   onClick={() => setActiveTab("de")}
-                  className={`flex items-center gap-1.5 px-3 py-2.5 sm:px-4 sm:py-3 text-xs sm:text-sm font-semibold border-b-2 transition whitespace-nowrap ${
+                  className={`min-h-[44px] sm:min-h-0 flex items-center gap-1.5 px-3 py-2.5 sm:px-4 sm:py-3 text-xs sm:text-sm font-semibold border-b-2 transition whitespace-nowrap cursor-pointer ${
                     activeTab === "de"
-                      ? "border-amber-400 text-amber-400"
-                      : "border-transparent text-slate-400 hover:text-slate-200"
+                      ? "border-primary text-primary-text"
+                      : "border-transparent text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   <span>🇩🇪</span>
                   <span>Deutschland</span>
                   {displayedFlatrateDE.length > 0 && (
-                    <span className="text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.2 rounded font-bold">
+                    <span className="text-[10px] bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 px-1.5 py-0.2 rounded font-bold tabular-nums">
                       {displayedFlatrateDE.length}
                     </span>
                   )}
@@ -1422,15 +1426,15 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                 <button
                   type="button"
                   onClick={() => setActiveTab("vpn")}
-                  className={`flex items-center gap-1.5 px-3 py-2.5 sm:px-4 sm:py-3 text-xs sm:text-sm font-semibold border-b-2 transition whitespace-nowrap ${
+                  className={`min-h-[44px] sm:min-h-0 flex items-center gap-1.5 px-3 py-2.5 sm:px-4 sm:py-3 text-xs sm:text-sm font-semibold border-b-2 transition whitespace-nowrap cursor-pointer ${
                     activeTab === "vpn"
-                      ? "border-amber-400 text-amber-400"
-                      : "border-transparent text-slate-400 hover:text-slate-200"
+                      ? "border-primary text-primary-text"
+                      : "border-transparent text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   <Globe2 className="w-3.5 h-3.5" />
                   <span>VPN</span>
-                  <span className="text-[10px] bg-amber-500/20 text-amber-300 px-1.5 py-0.2 rounded font-mono font-bold">
+                  <span className="text-[10px] bg-primary-soft text-primary-text px-1.5 py-0.2 rounded font-mono font-bold tabular-nums">
                     {onlyMySubs ? displayedVpnProviders.length : rawVpnProviders.length}
                   </span>
                 </button>
@@ -1438,16 +1442,16 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                 <button
                   type="button"
                   onClick={() => setActiveTab("friends")}
-                  className={`flex items-center gap-1.5 px-3 py-2.5 sm:px-4 sm:py-3 text-xs sm:text-sm font-semibold border-b-2 transition whitespace-nowrap ${
+                  className={`min-h-[44px] sm:min-h-0 flex items-center gap-1.5 px-3 py-2.5 sm:px-4 sm:py-3 text-xs sm:text-sm font-semibold border-b-2 transition whitespace-nowrap cursor-pointer ${
                     activeTab === "friends"
-                      ? "border-rose-400 text-rose-400"
-                      : "border-transparent text-slate-400 hover:text-slate-200"
+                      ? "border-rose-600 dark:border-rose-400 text-rose-700 dark:text-rose-300"
+                      : "border-transparent text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   <MessageSquare className="w-3.5 h-3.5" />
                   <span>Freunde</span>
                   {allRecs.length > 0 && (
-                    <span className="text-[10px] bg-rose-500/20 text-rose-300 px-1.5 py-0.2 rounded font-bold">
+                    <span className="text-[10px] bg-rose-500/15 text-rose-700 dark:text-rose-300 px-1.5 py-0.2 rounded font-bold tabular-nums">
                       {allRecs.length}
                     </span>
                   )}
@@ -1460,10 +1464,10 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                   <button
                     type="button"
                     onClick={toggleOnlyMySubs}
-                    className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold border transition shadow-sm ${
+                    className={`min-h-[44px] sm:min-h-0 flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer ${
                       onlyMySubs
-                        ? "bg-amber-500/15 border-amber-500/50 text-amber-300"
-                        : "bg-slate-900 border-slate-700 text-slate-400 hover:text-white"
+                        ? "bg-primary-soft border-primary/50 text-primary-text"
+                        : "bg-muted border-border text-muted-foreground hover:text-foreground"
                     }`}
                     title="Schaltet zwischen 'Nur meine Abos' und 'Alle Anbieter' um"
                   >
@@ -1471,7 +1475,7 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                     <span>Nur meine Abos</span>
                     <span
                       className={`px-1.5 py-0.5 rounded text-[10px] font-black uppercase ${
-                        onlyMySubs ? "bg-amber-400 text-black" : "bg-slate-800 text-slate-400"
+                        onlyMySubs ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground"
                       }`}
                     >
                       {onlyMySubs ? "AN" : "AUS"}
@@ -1482,7 +1486,7 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                     type="button"
                     onClick={openSubscriptions}
                     aria-label={`Streaming-Abos anpassen (${userSubscriptions.length} aktiv)`}
-                    className="min-h-[40px] sm:min-h-0 px-2 sm:px-0 text-xs text-slate-400 hover:text-amber-400 underline whitespace-nowrap"
+                    className="min-h-[44px] sm:min-h-0 px-2 sm:px-0 text-xs text-muted-foreground hover:text-primary-text underline whitespace-nowrap cursor-pointer tabular-nums"
                   >
                     ({userSubscriptions.length})
                   </button>
@@ -1494,7 +1498,7 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
             {activeTab === "de" && (
               <div className="space-y-6 pb-8">
                 {/* Status notice when filter is active */}
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground tabular-nums">
                   <span>
                     {onlyMySubs
                       ? `Filter aktiv: Nur deine hinterlegten Abos (${userSubscriptions.length} gewählt)`
@@ -1504,7 +1508,7 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                     <button
                       type="button"
                       onClick={() => setOnlyMySubs(false)}
-                      className="text-amber-400 hover:underline font-medium whitespace-nowrap"
+                      className="min-h-[44px] sm:min-h-0 text-primary-text hover:underline font-medium whitespace-nowrap cursor-pointer"
                     >
                       {hiddenDECount} weitere Anbieter anzeigen
                     </button>
@@ -1513,7 +1517,7 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
 
                 {/* Flatrate */}
                 <div>
-                  <h4 className="text-sm font-bold text-slate-300 uppercase tracking-wider mb-3">
+                  <h4 className="text-sm font-bold text-muted-foreground uppercase tracking-wider mb-3">
                     Abo-Flatrates (In Deutschland kostenlos streamen)
                   </h4>
                   {displayedFlatrateDE.length > 0 ? (
@@ -1523,10 +1527,10 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                         return (
                           <div
                             key={p.provider_id}
-                            className={`flex items-center gap-2.5 p-2 pr-4 rounded-xl border shadow ${
+                            className={`flex items-center gap-2.5 p-2 pr-4 rounded-xl border ${
                               inMySubs
-                                ? "bg-gradient-to-r from-slate-900 to-[#11192e] border-amber-500/40 text-white"
-                                : "bg-slate-900 border-slate-800 text-slate-200"
+                                ? "bg-primary-soft/50 border-primary/45 text-foreground"
+                                : "bg-muted/50 border-border text-foreground"
                             }`}
                           >
                             <Image
@@ -1534,12 +1538,12 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                               alt={p.provider_name}
                               width={32}
                               height={32}
-                              className="rounded-lg shadow"
+                              className="rounded-lg shadow-xs"
                             />
                             <div className="flex flex-col">
-                              <span className="text-sm font-bold leading-tight text-white">{p.provider_name}</span>
+                              <span className="text-sm font-bold leading-tight text-foreground">{p.provider_name}</span>
                               {inMySubs && (
-                                <span className="text-[10px] text-amber-400 font-semibold">Dein Abo ✓</span>
+                                <span className="text-[10px] text-primary-text font-semibold">Dein Abo ✓</span>
                               )}
                             </div>
                           </div>
@@ -1547,8 +1551,8 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                       })}
                     </div>
                   ) : (
-                    <div className="p-4 rounded-2xl bg-slate-900/50 border border-slate-800 space-y-3">
-                      <p className="text-xs text-slate-400">
+                    <div className="p-4 rounded-2xl bg-muted/40 border border-border space-y-3">
+                      <p className="text-xs text-muted-foreground">
                         {details?.isUpcoming
                           ? `${mediaNoun} ist noch nicht erschienen und kann daher aktuell noch nirgendwo gestreamt werden. Setze ihn auf deine Merkliste, um den Release nicht zu verpassen!`
                           : onlyMySubs
@@ -1558,14 +1562,14 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
 
                       {/* VPN suggestion banner if available abroad on user's subs */}
                       {myVpnMatches.length > 0 && (
-                        <div className="p-3.5 rounded-xl bg-gradient-to-r from-amber-500/15 via-rose-500/10 to-transparent border border-amber-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                        <div className="p-3.5 rounded-xl bg-primary-soft border border-primary/35 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                           <div className="flex items-center gap-2.5">
                             <span className="text-2xl">🌐</span>
                             <div>
-                              <p className="text-xs font-bold text-amber-300">
+                              <p className="text-xs font-bold text-primary-text">
                                 Aber per VPN auf deinen Abos streambar!
                               </p>
-                              <p className="text-[11px] text-slate-300">
+                              <p className="text-[11px] text-muted-foreground">
                                 Verfügbar auf {myVpnMatches.map((m) => m.providerName).join(", ")} im Ausland (z. B. {myVpnMatches[0]?.countries.slice(0, 3).map((c) => c.flag + " " + c.name).join(", ")}).
                               </p>
                             </div>
@@ -1573,7 +1577,7 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                           <button
                             type="button"
                             onClick={() => setActiveTab("vpn")}
-                            className="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black text-xs font-bold transition flex-shrink-0"
+                            className="min-h-[44px] sm:min-h-0 px-3 py-1.5 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-bold transition flex-shrink-0 cursor-pointer"
                           >
                             Zum VPN-Finder →
                           </button>
@@ -1585,16 +1589,16 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                           <button
                             type="button"
                             onClick={() => setOnlyMySubs(false)}
-                            className="text-xs font-semibold text-amber-400 hover:text-amber-300 underline"
+                            className="min-h-[44px] sm:min-h-0 text-xs font-semibold text-primary-text hover:underline cursor-pointer"
                           >
                             Alle Anbieter anzeigen (Filter temporär ausschalten)
                           </button>
                         )}
-                        <span className="text-slate-600 text-xs">•</span>
+                        <span className="text-border-strong text-xs">•</span>
                         <button
                           type="button"
                           onClick={openSubscriptions}
-                          className="text-xs text-slate-400 hover:text-white underline"
+                          className="min-h-[44px] sm:min-h-0 text-xs text-muted-foreground hover:text-foreground underline cursor-pointer tabular-nums"
                         >
                           Meine Abos anpassen ({userSubscriptions.length})
                         </button>
@@ -1606,14 +1610,14 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                 {/* Free / Mediatheken */}
                 {displayedFreeDE.length > 0 && (
                   <div>
-                    <h4 className="text-sm font-bold text-slate-300 uppercase tracking-wider mb-3">
+                    <h4 className="text-sm font-bold text-muted-foreground uppercase tracking-wider mb-3">
                       Kostenlos mit Werbung / Mediathek
                     </h4>
                     <div className="flex flex-wrap gap-3">
                       {displayedFreeDE.map((p) => (
                         <div
                           key={p.provider_id}
-                          className="flex items-center gap-2.5 p-2 pr-4 rounded-xl bg-slate-900 border border-slate-800 shadow"
+                          className="flex items-center gap-2.5 p-2 pr-4 rounded-xl bg-muted/50 border border-border"
                         >
                           <Image
                             src={`https://image.tmdb.org/t/p/w92${p.logo_path}`}
@@ -1622,7 +1626,7 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                             height={32}
                             className="rounded-lg"
                           />
-                          <span className="text-sm font-medium text-white">{p.provider_name}</span>
+                          <span className="text-sm font-medium text-foreground">{p.provider_name}</span>
                         </div>
                       ))}
                     </div>
@@ -1631,8 +1635,8 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
 
                 {/* Rent / Buy */}
                 {(!onlyMySubs || showRentBuyManually) && (
-                  <div className="pt-2 border-t border-slate-800/60">
-                    <h4 className="text-sm font-bold text-slate-300 uppercase tracking-wider mb-3">
+                  <div className="pt-2 border-t border-border">
+                    <h4 className="text-sm font-bold text-muted-foreground uppercase tracking-wider mb-3">
                       Leihen & Kaufen
                     </h4>
                     {rawRentDE.length > 0 ? (
@@ -1640,7 +1644,7 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                         {rawRentDE.map((p) => (
                           <div
                             key={p.provider_id}
-                            className="flex items-center gap-2 p-1.5 pr-3 rounded-xl bg-slate-900/60 border border-slate-800 text-xs text-slate-300"
+                            className="flex items-center gap-2 p-1.5 pr-3 rounded-xl bg-muted/40 border border-border text-xs text-foreground"
                           >
                             <Image
                               src={`https://image.tmdb.org/t/p/w92${p.logo_path}`}
@@ -1654,7 +1658,7 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                         ))}
                       </div>
                     ) : (
-                      <p className="text-xs text-slate-500">Keine Kauf- oder Leihanbieter gefunden.</p>
+                      <p className="text-xs text-muted-foreground">Keine Kauf- oder Leihanbieter gefunden.</p>
                     )}
                   </div>
                 )}
@@ -1665,7 +1669,7 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                     <button
                       type="button"
                       onClick={() => setShowRentBuyManually(true)}
-                      className="text-xs text-slate-400 hover:text-white flex items-center gap-1.5 transition"
+                      className="min-h-[44px] sm:min-h-0 text-xs text-muted-foreground hover:text-foreground flex items-center gap-1.5 transition cursor-pointer tabular-nums"
                     >
                       <span>🛒 {rawRentDE.length + rawBuyDE.length} Kauf- & Leihanbieter anzeigen</span>
                     </button>
@@ -1678,9 +1682,9 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
             {activeTab === "vpn" && (
               <div className="space-y-6 pb-8">
                 {/* Info banner & subscription filter */}
-                <div className="p-4 rounded-2xl bg-slate-900/70 border border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-                  <div className="text-xs text-slate-400">
-                    <p className="font-semibold text-slate-200 text-sm mb-0.5">
+                <div className="p-4 rounded-2xl bg-muted/50 border border-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                  <div className="text-xs text-muted-foreground">
+                    <p className="font-semibold text-foreground text-sm mb-0.5">
                       🌐 Weltweite Streaming-Flatrates via VPN
                     </p>
                     Wenn {mediaNoun} in Deutschland nicht im Abo läuft, kannst du dich mit einem VPN
@@ -1691,22 +1695,28 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                     <button
                       type="button"
                       onClick={toggleOnlyMySubs}
-                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+                      className={`min-h-[44px] sm:min-h-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer tabular-nums ${
                         onlyMySubs
-                          ? "bg-amber-500/20 border-amber-500/50 text-amber-300"
-                          : "bg-slate-800 border-slate-700 text-slate-400 hover:text-white"
+                          ? "bg-primary-soft border-primary/50 text-primary-text"
+                          : "bg-card border-border text-muted-foreground hover:text-foreground"
                       }`}
                     >
                       <Filter className="w-3.5 h-3.5" />
                       <span>Nur meine Abos ({userSubscriptions.length})</span>
-                      <span className={`text-[10px] px-1 rounded font-bold ${onlyMySubs ? "bg-amber-400 text-black" : "bg-slate-700 text-slate-300"}`}>
+                      <span
+                        className={`text-[10px] px-1 rounded font-bold ${
+                          onlyMySubs
+                            ? "bg-primary text-primary-foreground"
+                            : "bg-secondary text-muted-foreground"
+                        }`}
+                      >
                         {onlyMySubs ? "AN" : "AUS"}
                       </span>
                     </button>
                     <button
                       type="button"
                       onClick={openSubscriptions}
-                      className="text-xs text-slate-400 hover:text-amber-400 underline"
+                      className="min-h-[44px] sm:min-h-0 text-xs text-muted-foreground hover:text-primary-text underline cursor-pointer"
                     >
                       Abos anpassen
                     </button>
@@ -1723,12 +1733,12 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                           key={provider.normalizedKey}
                           className={`p-4 rounded-2xl border transition relative overflow-hidden ${
                             isMySub
-                              ? "bg-gradient-to-br from-slate-900/90 to-[#0e1628] border-amber-500/40 shadow-lg"
-                              : "bg-slate-900/40 border-slate-800/80"
+                              ? "bg-primary-soft/35 border-primary/45"
+                              : "bg-muted/40 border-border"
                           }`}
                         >
                           {isMySub && (
-                            <div className="absolute top-0 right-0 bg-amber-500 text-black text-[10px] font-bold px-2.5 py-0.5 rounded-bl-lg uppercase tracking-wider">
+                            <div className="absolute top-0 right-0 bg-primary text-primary-foreground text-[10px] font-bold px-2.5 py-0.5 rounded-bl-lg uppercase tracking-wider">
                               Dein Abo ✓
                             </div>
                           )}
@@ -1740,18 +1750,18 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                                 alt={provider.providerName}
                                 width={36}
                                 height={36}
-                                className="rounded-xl shadow"
+                                className="rounded-xl shadow-xs"
                               />
                             ) : (
-                              <div className="w-9 h-9 rounded-xl bg-slate-800 flex items-center justify-center text-xs font-bold text-white">
+                              <div className="w-9 h-9 rounded-xl bg-muted border border-border flex items-center justify-center text-xs font-bold text-foreground">
                                 {provider.providerName.slice(0, 2)}
                               </div>
                             )}
                             <div>
-                              <h4 className="text-white font-bold text-base">
+                              <h4 className="text-foreground font-bold text-base">
                                 {provider.providerName}
                               </h4>
-                              <p className="text-xs text-slate-400">
+                              <p className="text-xs text-muted-foreground tabular-nums">
                                 In {provider.countries.length}{" "}
                                 {provider.countries.length === 1 ? "Land" : "Ländern"} im
                                 Flatrate-Stream
@@ -1765,7 +1775,7 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                               <span
                                 key={c.code}
                                 title={c.name}
-                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs bg-slate-800/80 border border-slate-700 text-slate-200"
+                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs bg-card border border-border text-foreground"
                               >
                                 <span className="text-sm">{c.flag}</span>
                                 <span className="font-medium">{c.name}</span>
@@ -1777,14 +1787,14 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                     })}
                   </div>
                 ) : (
-                  <div className="p-8 text-center text-slate-400 rounded-2xl bg-slate-900/30 border border-slate-800/50 space-y-3">
-                    <p className="text-sm font-semibold text-white">
+                  <div className="p-8 text-center text-muted-foreground rounded-2xl bg-muted/40 border border-border space-y-3">
+                    <p className="text-sm font-semibold text-foreground">
                       {onlyMySubs
                         ? `Kein weltweiter VPN-Stream bei deinen ausgewählten Abos gefunden.`
                         : "Für diesen Titel wurden keine globalen Flatrate-Streams gefunden."}
                     </p>
                     {onlyMySubs && rawVpnProviders.length > 0 && (
-                      <p className="text-xs text-slate-400 max-w-md mx-auto">
+                      <p className="text-xs text-muted-foreground max-w-md mx-auto tabular-nums">
                         {rawVpnProviders.length} andere weltweite Anbieter haben {mediaNoun} im Stream.
                       </p>
                     )}
@@ -1793,7 +1803,7 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                         <button
                           type="button"
                           onClick={() => setOnlyMySubs(false)}
-                          className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-black text-xs font-bold transition shadow"
+                          className="min-h-[44px] sm:min-h-0 px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-bold transition cursor-pointer tabular-nums"
                         >
                           Alle weltweiten Anbieter anzeigen ({rawVpnProviders.length})
                         </button>
@@ -1809,26 +1819,26 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
               <div className="space-y-6 pb-8">
                 {/* Friends currently watching (TV Series only) */}
                 {isTv && allWatching.length > 0 && (
-                  <div className="p-4 rounded-2xl bg-cyan-950/25 border border-cyan-500/30">
-                    <h5 className="text-xs font-bold uppercase tracking-wider text-cyan-300 mb-2.5 flex items-center gap-1.5">
+                  <div className="p-4 rounded-2xl bg-cyan-500/10 border border-cyan-500/30">
+                    <h5 className="text-xs font-bold uppercase tracking-wider text-cyan-700 dark:text-cyan-300 mb-2.5 flex items-center gap-1.5 tabular-nums">
                       <Tv className="w-3.5 h-3.5" /> Schaut gerade ({allWatching.length})
                     </h5>
                     {renderStatusUserList({
                       myItem: myWatching,
                       otherItems: otherFriendsWatching,
                       myLabel: "Du (Schaust gerade)",
-                      myRowClass: "border-cyan-500/20 text-cyan-200",
-                      myBadgeClass: "bg-cyan-500/20 text-cyan-300 border-cyan-500/30",
-                      otherLinkHoverClass: "hover:text-cyan-300",
-                      otherBadgeClass: "bg-cyan-500/15 text-cyan-300 border-cyan-500/30",
+                      myRowClass: "border-cyan-500/25 text-cyan-700 dark:text-cyan-300",
+                      myBadgeClass: "bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border-cyan-500/30",
+                      otherLinkHoverClass: "hover:text-cyan-700 dark:hover:text-cyan-300",
+                      otherBadgeClass: "bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border-cyan-500/30",
                     })}
                   </div>
                 )}
 
                 {/* Friends who watched / watchlist */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="p-4 rounded-2xl bg-slate-900/50 border border-slate-800">
-                    <h5 className="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-2 flex items-center gap-1.5">
+                  <div className="p-4 rounded-2xl bg-muted/40 border border-border">
+                    <h5 className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 mb-2 flex items-center gap-1.5 tabular-nums">
                       <Check className="w-3.5 h-3.5" /> Bereits gesehen ({allWatched.length})
                     </h5>
                     {allWatched.length > 0 ? (
@@ -1836,26 +1846,26 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                         myItem: myWatched,
                         otherItems: otherFriendsWatched,
                         myLabel: "Du (Selbst gesehen)",
-                        myRowClass: "border-emerald-500/20 text-emerald-300",
-                        myBadgeClass: "bg-emerald-500/20 text-emerald-300 border-emerald-500/30",
-                        otherLinkHoverClass: "hover:text-amber-400",
-                        otherBadgeClass: "bg-slate-800 text-slate-300 border-slate-700/80",
+                        myRowClass: "border-emerald-500/25 text-emerald-700 dark:text-emerald-300",
+                        myBadgeClass: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30",
+                        otherLinkHoverClass: "hover:text-primary-text",
+                        otherBadgeClass: "bg-card text-muted-foreground border-border",
                       })
                     ) : (
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-muted-foreground">
                         Noch kein Freund hat {mediaNoun} als gesehen markiert.
                       </p>
                     )}
                   </div>
 
-                  <div className="p-4 rounded-2xl bg-slate-900/50 border border-slate-800">
-                    <h5 className="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-2 flex items-center gap-1.5">
+                  <div className="p-4 rounded-2xl bg-muted/40 border border-border">
+                    <h5 className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 mb-2 flex items-center gap-1.5 tabular-nums">
                       <Check className="w-3.5 h-3.5" /> Auf der Merkliste ({otherFriendsWatchlist.length + (myStatusObj?.status === "WATCHLIST" ? 1 : 0)})
                     </h5>
                     {myStatusObj?.status === "WATCHLIST" || otherFriendsWatchlist.length > 0 ? (
                       <div className="space-y-2">
                         {myStatusObj?.status === "WATCHLIST" && (
-                          <div className="text-sm py-1.5 border-b border-emerald-500/20 text-emerald-300 font-semibold flex items-center gap-1.5">
+                          <div className="text-sm py-1.5 border-b border-emerald-500/25 text-emerald-700 dark:text-emerald-300 font-semibold flex items-center gap-1.5">
                             <Check className="w-3.5 h-3.5" />
                             <span>Auf deiner Merkliste gespeichert</span>
                           </div>
@@ -1863,12 +1873,12 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                         {otherFriendsWatchlist.map((fw) => (
                           <div
                             key={fw.id}
-                            className="text-sm py-1 border-b border-slate-800/40 last:border-0 text-slate-200"
+                            className="text-sm py-1 border-b border-border/60 last:border-0 text-foreground"
                           >
                             <Link
                               href={`/friends/${encodeURIComponent(fw.userId || fw.userName)}`}
                               onClick={onClose}
-                              className="text-amber-400 hover:underline font-medium"
+                              className="text-primary-text hover:underline font-medium"
                               title={`Profil von ${fw.userName} aufrufen`}
                             >
                               {fw.userName}
@@ -1878,21 +1888,22 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                         ))}
                       </div>
                     ) : (
-                      <p className="text-xs text-slate-500">Noch auf keiner Freundes-Watchlist.</p>
+                      <p className="text-xs text-muted-foreground">Noch auf keiner Freundes-Watchlist.</p>
                     )}
                   </div>
                 </div>
 
                 {/* Recommendations Feed */}
                 <div>
-                  <div className="flex items-center justify-between mb-4">
-                    <h4 className="text-base font-bold text-white flex items-center gap-2">
-                      <Sparkles className="w-4 h-4 text-amber-400" />
+                  <div className="flex items-center justify-between mb-4 gap-2">
+                    <h4 className="text-base font-bold text-foreground flex items-center gap-2 tabular-nums">
+                      <Sparkles className="w-4 h-4 text-primary-text" />
                       Empfehlungen & Meinungen ({allRecs.length})
                     </h4>
                     <button
+                      type="button"
                       onClick={() => setShowRecForm(true)}
-                      className="text-xs font-semibold text-amber-400 hover:text-amber-300"
+                      className="min-h-[44px] sm:min-h-0 text-xs font-semibold text-primary-text hover:underline cursor-pointer"
                     >
                       + Eigene Empfehlung schreiben
                     </button>
@@ -1908,8 +1919,8 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                             key={rec.id}
                             className={`p-4 rounded-2xl border space-y-2.5 ${
                               isMine
-                                ? "bg-purple-950/20 border-purple-500/30"
-                                : "bg-slate-900/80 border-slate-800"
+                                ? "bg-primary-soft/35 border-primary/35"
+                                : "bg-muted/40 border-border"
                             }`}
                           >
                             <div className="flex flex-wrap items-start sm:items-center justify-between gap-2">
@@ -1919,19 +1930,19 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                                 className="flex items-start sm:items-center gap-2.5 group hover:opacity-90 transition-opacity min-w-0 flex-1"
                                 title={isMine ? "Dein Profil aufrufen" : `Profil von ${rec.userName} aufrufen`}
                               >
-                                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-amber-500 to-rose-500 text-black font-bold flex items-center justify-center text-xs group-hover:ring-2 group-hover:ring-amber-400 transition-all flex-shrink-0">
+                                <div className="w-8 h-8 rounded-full bg-primary text-primary-foreground font-bold flex items-center justify-center text-xs group-hover:ring-2 group-hover:ring-primary transition-all flex-shrink-0">
                                   {rec.userName.slice(0, 1)}
                                 </div>
                                 <div className="min-w-0 flex flex-wrap items-center gap-1.5">
-                                  <span className="text-sm font-bold text-white group-hover:text-amber-400 transition-colors">{rec.userName}</span>
+                                  <span className="text-sm font-bold text-foreground group-hover:text-primary-text transition-colors">{rec.userName}</span>
                                   {isMine && (
-                                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-purple-500/25 text-purple-300 font-bold border border-purple-500/30">
+                                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary-soft text-primary-text font-bold border border-primary/30">
                                       Du
                                     </span>
                                   )}
                                   {rec.targetNames && rec.targetNames.length > 0 ? (
-                                    <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-md bg-purple-500/20 text-purple-300 font-bold border border-purple-500/30">
-                                      <Sparkles className="w-2.5 h-2.5 text-purple-400 flex-shrink-0" />
+                                    <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-md bg-primary-soft text-primary-text font-bold border border-primary/30">
+                                      <Sparkles className="w-2.5 h-2.5 text-primary-text flex-shrink-0" />
                                       <span>
                                         {rec.targetNames.some((t) => t.startsWith("@"))
                                           ? `Für ${rec.targetNames.join(", ")}`
@@ -1941,19 +1952,19 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                                       </span>
                                     </span>
                                   ) : (
-                                    <span className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-md bg-slate-800 text-slate-400 border border-slate-700">
-                                      <Users className="w-2.5 h-2.5 text-slate-500 flex-shrink-0" />
+                                    <span className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-md bg-card text-muted-foreground border border-border">
+                                      <Users className="w-2.5 h-2.5 text-muted-foreground flex-shrink-0" />
                                       <span>Alle Freunde</span>
                                     </span>
                                   )}
-                                  <span className="text-[11px] text-slate-500">
+                                  <span className="text-[11px] text-muted-foreground tabular-nums">
                                     {new Date(rec.createdAt).toLocaleDateString("de-DE")}
                                   </span>
                                 </div>
                               </Link>
                               <div className="flex items-center gap-2 flex-shrink-0">
-                                <div className="flex items-center gap-1 text-amber-400 font-extrabold text-sm bg-amber-500/10 px-2.5 py-1 rounded-lg border border-amber-500/20">
-                                  <Star className="w-3.5 h-3.5 fill-amber-400" />
+                                <div className="flex items-center gap-1 text-primary-text font-extrabold text-sm bg-primary-soft px-2.5 py-1 rounded-lg border border-primary/25 tabular-nums">
+                                  <Star className="w-3.5 h-3.5 fill-current" />
                                   {rec.rating}/10
                                 </div>
                                 {isMine && (
@@ -1962,7 +1973,7 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                                       type="button"
                                       onClick={handleOpenRecForm}
                                       aria-label="Empfehlung bearbeiten"
-                                      className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-2 sm:p-1.5 rounded-lg text-slate-400 hover:text-amber-400 hover:bg-slate-800 transition"
+                                      className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-2 sm:p-1.5 rounded-lg text-muted-foreground hover:text-primary-text hover:bg-secondary transition cursor-pointer"
                                       title="Empfehlung bearbeiten"
                                     >
                                       <Pencil className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
@@ -1971,7 +1982,7 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                                       type="button"
                                       onClick={handleDeleteMyRec}
                                       aria-label="Empfehlung entfernen"
-                                      className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-2 sm:p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-slate-800 transition"
+                                      className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-2 sm:p-1.5 rounded-lg text-muted-foreground hover:text-rose-700 dark:hover:text-rose-300 hover:bg-rose-500/10 transition cursor-pointer"
                                       title="Empfehlung entfernen"
                                     >
                                       <Trash2 className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
@@ -1982,7 +1993,7 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                             </div>
 
                             {rec.comment ? (
-                              <p className="text-sm text-slate-200 leading-relaxed">{rec.comment}</p>
+                              <p className="text-sm text-foreground leading-relaxed">{rec.comment}</p>
                             ) : null}
 
                             {rec.tags.length > 0 && (
@@ -1990,7 +2001,7 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                                 {rec.tags.map((tag) => (
                                   <span
                                     key={tag}
-                                    className="px-2 py-0.5 rounded text-[11px] bg-slate-800 text-slate-300 border border-slate-700"
+                                    className="px-2 py-0.5 rounded text-[11px] bg-card text-foreground border border-border"
                                   >
                                     {tag}
                                   </span>
@@ -1998,14 +2009,14 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                               </div>
                             )}
 
-                            <div className="flex items-center justify-between pt-2 border-t border-slate-800/60">
+                            <div className="flex items-center justify-between pt-2 border-t border-border">
                               <button
                                 type="button"
                                 onClick={() => toggleModalThread(rec.id)}
-                                className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition ${
+                                className={`min-h-[44px] sm:min-h-0 flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold border transition cursor-pointer tabular-nums ${
                                   (rec.replies && rec.replies.length > 0) || openModalThreadIds.has(rec.id)
-                                    ? "bg-purple-500/20 text-purple-300 border border-purple-500/35"
-                                    : "bg-slate-800/60 text-slate-400 hover:text-white"
+                                    ? "bg-primary-soft text-primary-text border-primary/35"
+                                    : "bg-card text-muted-foreground border-border hover:text-foreground"
                                 }`}
                               >
                                 <MessageSquare className="w-3.5 h-3.5" />
@@ -2019,10 +2030,10 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                               <button
                                 type="button"
                                 onClick={() => upvoteRecommendation(rec.id)}
-                                className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition ${
+                                className={`min-h-[44px] sm:min-h-0 flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold border transition cursor-pointer tabular-nums ${
                                   isUpvoted
-                                    ? "bg-rose-500/20 text-rose-300 border border-rose-500/30"
-                                    : "bg-slate-800/60 text-slate-400 hover:text-white"
+                                    ? "bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30"
+                                    : "bg-card text-muted-foreground border-border hover:text-foreground"
                                 }`}
                               >
                                 <ThumbsUp className="w-3.5 h-3.5" />
@@ -2044,14 +2055,15 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                       })}
                     </div>
                   ) : (
-                    <div className="p-8 text-center rounded-2xl bg-slate-900/40 border border-slate-800/60">
-                      <p className="text-sm text-slate-400 mb-3">
+                    <div className="p-8 text-center rounded-2xl bg-muted/40 border border-border">
+                      <p className="text-sm text-muted-foreground mb-3">
                         Noch keine Empfehlung für diesen Titel. Sei der Erste, der {mediaNoun} den
                         Freunden ans Herz legt!
                       </p>
                       <button
+                        type="button"
                         onClick={() => setShowRecForm(true)}
-                        className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-black text-xs font-bold transition"
+                        className="min-h-[44px] sm:min-h-0 px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-bold transition cursor-pointer"
                       >
                         Jetzt empfehlen
                       </button>
@@ -2062,33 +2074,33 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
             )}
 
             {/* Overview & Crew */}
-            <div className="border-t border-slate-800 pt-6 pb-8 space-y-4">
+            <div className="border-t border-border pt-6 pb-8 space-y-4">
               {/* Recommendation Reason Banner if present */}
               {(media as any).reasons && (media as any).reasons.length > 0 && (
                 <div
                   className={`p-4 rounded-2xl border text-xs leading-relaxed space-y-2 ${
                     (media as any).isComboMatch
-                      ? "bg-amber-950/40 border-amber-500/50 text-amber-200"
-                      : "bg-emerald-950/40 border-emerald-500/30 text-emerald-300"
+                      ? "bg-primary-soft border-primary/45 text-foreground"
+                      : "bg-emerald-500/10 border-emerald-500/30 text-foreground"
                   }`}
                 >
-                  <div className="font-bold flex items-center gap-1.5 text-sm text-white">
+                  <div className="font-bold flex items-center gap-1.5 text-sm text-foreground">
                     <span>
                       {(media as any).isComboMatch
                         ? "🔥 Dein Kombi-Match"
                         : "✨ Warum für dich empfohlen?"}
                     </span>
                   </div>
-                  <p className="font-medium text-slate-200 text-xs sm:text-sm">
+                  <p className="font-medium text-foreground text-xs sm:text-sm">
                     {(media as any).reasons[0]}
                   </p>
                   {(media as any).seedTitles && (media as any).seedTitles.length > 0 && (
-                    <div className="flex flex-wrap items-center gap-1.5 pt-1 text-[11px] text-slate-400">
+                    <div className="flex flex-wrap items-center gap-1.5 pt-1 text-[11px] text-muted-foreground">
                       <span>Basiert auf deinen Favoriten:</span>
                       {(media as any).seedTitles.map((st: string, idx: number) => (
                         <span
                           key={idx}
-                          className="px-2 py-0.5 rounded-lg bg-black/40 border border-white/10 text-amber-300 font-semibold"
+                          className="px-2 py-0.5 rounded-lg bg-card border border-border text-primary-text font-semibold"
                         >
                           ✓ {st}
                         </span>
@@ -2099,21 +2111,21 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
               )}
 
               <div>
-                <h4 className="text-sm font-bold text-slate-300 uppercase tracking-wider mb-2">
+                <h4 className="text-sm font-bold text-muted-foreground uppercase tracking-wider mb-2">
                   Handlung
                 </h4>
-                <p className="text-sm text-slate-300 leading-relaxed">
+                <p className="text-sm text-foreground leading-relaxed">
                   {details?.overview || "Keine Inhaltsangabe verfügbar."}
                 </p>
               </div>
 
               {details?.director && (
-                <div className="text-xs text-slate-400 flex items-center gap-1.5">
-                  <span className="font-semibold text-slate-300">Regie:</span>
+                <div className="text-xs text-muted-foreground flex items-center gap-1.5">
+                  <span className="font-semibold text-foreground">Regie:</span>
                   <Link
                     href={`/search?director=${encodeURIComponent(details.director)}`}
                     onClick={onClose}
-                    className="text-amber-400 hover:underline font-medium"
+                    className="text-primary-text hover:underline font-medium"
                     title={`Weitere Filme von ${details.director} in der Extended Search suchen`}
                   >
                     {details.director}
@@ -2123,19 +2135,19 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
 
               {details?.cast && details.cast.length > 0 && (
                 <div>
-                  <h5 className="text-xs font-bold text-slate-400 mb-2">Besetzung:</h5>
-                  <div className="flex flex-wrap gap-2 text-xs text-slate-300">
+                  <h5 className="text-xs font-bold text-muted-foreground mb-2">Besetzung:</h5>
+                  <div className="flex flex-wrap gap-2 text-xs text-foreground">
                     {details.cast.map((actor) => (
                       <Link
                         key={actor.id}
                         href={`/person/${actor.id}`}
                         onClick={onClose}
                         title={`Schauspieler-Profil von ${actor.name} ansehen`}
-                        className="bg-slate-900/90 hover:bg-slate-800 hover:border-amber-500/50 hover:text-amber-300 px-2.5 py-1 rounded-lg border border-slate-800 transition group flex items-center gap-1"
+                        className="min-h-[44px] sm:min-h-0 bg-muted/60 hover:bg-secondary hover:border-primary/45 hover:text-primary-text px-2.5 py-1 rounded-lg border border-border transition group inline-flex items-center gap-1"
                       >
-                        <span className="font-medium group-hover:text-amber-400">{actor.name}</span>
+                        <span className="font-medium group-hover:text-primary-text">{actor.name}</span>
                         {actor.character && (
-                          <span className="text-slate-500">({actor.character})</span>
+                          <span className="text-muted-foreground">({actor.character})</span>
                         )}
                       </Link>
                     ))}
@@ -2145,23 +2157,23 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
 
               {/* Franchise & Sequel Collection */}
               {details?.collection && details.collection.parts.length > 1 && (
-                <div id="franchise-collection" className="border-t border-slate-800 pt-6 space-y-4">
+                <div id="franchise-collection" className="border-t border-border pt-6 space-y-4">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
-                      <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-400 mb-1">
+                      <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-primary-text mb-1">
                         <Layers className="w-3.5 h-3.5" />
                         <span>Filmreihe & Fortsetzungen</span>
                       </div>
-                      <h4 className="text-lg sm:text-xl font-black text-white">
+                      <h4 className="text-lg sm:text-xl font-black text-foreground">
                         {details.collection.name}
                       </h4>
                       {details.collection.overview && (
-                        <p className="text-xs text-slate-400 max-w-2xl mt-1 leading-relaxed">
+                        <p className="text-xs text-muted-foreground max-w-2xl mt-1 leading-relaxed">
                           {details.collection.overview}
                         </p>
                       )}
                     </div>
-                    <span className="self-start sm:self-auto px-3 py-1 rounded-xl bg-slate-900 border border-slate-800 text-xs font-bold text-slate-300">
+                    <span className="self-start sm:self-auto px-3 py-1 rounded-xl bg-muted border border-border text-xs font-bold text-foreground tabular-nums">
                       {details.collection.parts.length} Teile chronologisch
                     </span>
                   </div>
@@ -2188,14 +2200,14 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                               });
                             }
                           }}
-                          className={`group/part relative rounded-2xl overflow-hidden bg-slate-900/90 border transition-all duration-300 flex flex-col ${
+                          className={`group/part relative rounded-2xl overflow-hidden bg-card border transition-all duration-300 flex flex-col ${
                             isCurrent
-                              ? "border-amber-500 ring-2 ring-amber-500/40 shadow-xl shadow-amber-500/10 cursor-default"
-                              : "border-slate-800 hover:border-amber-500/50 [@media(hover:hover)]:hover:-translate-y-1 cursor-pointer shadow-lg hover:shadow-2xl"
+                              ? "border-primary ring-2 ring-primary/35 cursor-default"
+                              : "border-border hover:border-primary/50 [@media(hover:hover)]:hover:-translate-y-1 cursor-pointer shadow-sm hover:shadow-md"
                           }`}
                         >
                           {/* Poster */}
-                          <div className="relative aspect-[2/3] w-full bg-slate-950">
+                          <div className="relative aspect-[2/3] w-full bg-muted">
                             {part.posterPath ? (
                               <Image
                                 src={`https://image.tmdb.org/t/p/w342${part.posterPath}`}
@@ -2205,19 +2217,19 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                                 className="object-cover group-hover/part:scale-105 transition duration-500 ease-out"
                               />
                             ) : (
-                              <div className="w-full h-full flex items-center justify-center text-slate-600">
+                              <div className="w-full h-full flex items-center justify-center text-muted-foreground">
                                 <Film className="w-8 h-8" />
                               </div>
                             )}
 
                             {/* Part # Badge */}
-                            <div className="absolute top-2 left-2 px-2 py-0.5 rounded-lg bg-black/80 backdrop-blur-md text-amber-400 font-black text-xs border border-white/10 shadow">
+                            <div className="absolute top-2 left-2 px-2 py-0.5 rounded-lg bg-black/80 backdrop-blur-md text-amber-300 font-black text-xs border border-white/10 shadow tabular-nums">
                               Teil {index + 1}
                             </div>
 
                             {/* Current Film Badge */}
                             {isCurrent && (
-                              <div className="absolute bottom-2 left-2 right-2 px-2 py-1 rounded-lg bg-amber-500 text-black font-black text-[11px] text-center shadow-lg">
+                              <div className="absolute bottom-2 left-2 right-2 px-2 py-1 rounded-lg bg-primary text-primary-foreground font-black text-[11px] text-center shadow">
                                 Gerade geöffnet
                               </div>
                             )}
@@ -2232,8 +2244,8 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
 
                             {/* Upcoming Badge */}
                             {part.isUpcoming && (
-                              <div className="absolute top-2 right-2 px-1.5 py-0.5 rounded-md bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-black text-[9px] shadow flex items-center gap-0.5">
-                                <Sparkles className="w-2.5 h-2.5 fill-slate-950" />
+                              <div className="absolute top-2 right-2 px-1.5 py-0.5 rounded-md bg-primary text-primary-foreground font-black text-[9px] shadow flex items-center gap-0.5">
+                                <Sparkles className="w-2.5 h-2.5 fill-current" />
                                 <span>Upcoming</span>
                               </div>
                             )}
@@ -2244,15 +2256,15 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                             <h5
                               className={`text-xs font-bold line-clamp-2 leading-snug ${
                                 isCurrent
-                                  ? "text-amber-400"
-                                  : "text-white group-hover/part:text-amber-300 transition"
+                                  ? "text-primary-text"
+                                  : "text-foreground group-hover/part:text-primary-text transition"
                               }`}
                             >
                               {part.title}
                             </h5>
-                            <div className="flex items-center justify-between text-[11px] text-slate-400 pt-1">
+                            <div className="flex items-center justify-between text-[11px] text-muted-foreground pt-1 tabular-nums">
                               {part.isUpcoming ? (
-                                <span className="text-amber-300 font-semibold text-[10px]">
+                                <span className="text-primary-text font-semibold text-[10px]">
                                   {part.releaseDate
                                     ? `Start: ${formatGermanReleaseDate(part.releaseDate)}`
                                     : "Upcoming (Datum offen)"}
@@ -2261,8 +2273,8 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                                 <span>{part.releaseYear || "–"}</span>
                               )}
                               {part.voteAverage > 0 && (
-                                <span className="flex items-center gap-1 text-amber-400 font-semibold">
-                                  <Star className="w-3 h-3 fill-amber-400" />
+                                <span className="flex items-center gap-1 text-primary-text font-semibold">
+                                  <Star className="w-3 h-3 fill-current" />
                                   {part.voteAverage.toFixed(1)}
                                 </span>
                               )}
@@ -2277,26 +2289,26 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
 
               {/* Link to Curated Collection if part of MCU, Star Wars, Harry Potter, etc. */}
               {curatedCollection && (
-                <div className="border-t border-slate-800 pt-5">
+                <div className="border-t border-border pt-5">
                   <Link
                     href={`/collections/${curatedCollection.id}`}
                     onClick={() => onClose()}
-                    className="p-4 rounded-2xl bg-gradient-to-r from-amber-500/10 via-slate-900 to-purple-500/10 border border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-amber-400 transition group shadow-md"
+                    className="p-4 rounded-2xl bg-muted/50 border border-primary/35 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-primary transition group"
                   >
                     <div className="flex items-center gap-3.5 min-w-0">
-                      <div className="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/30 flex items-center justify-center text-xl flex-shrink-0">
+                      <div className="w-10 h-10 rounded-xl bg-primary-soft text-primary-text border border-primary/30 flex items-center justify-center text-xl flex-shrink-0">
                         🎬
                       </div>
                       <div className="min-w-0">
-                        <div className="text-[11px] font-bold text-amber-400 uppercase tracking-wider">
+                        <div className="text-[11px] font-bold text-primary-text uppercase tracking-wider">
                           CineCircle Universum & Sammlung
                         </div>
-                        <div className="text-sm font-black text-white group-hover:text-amber-300 transition truncate">
+                        <div className="text-sm font-black text-foreground group-hover:text-primary-text transition truncate tabular-nums">
                           {curatedCollection.name} ({curatedCollection.movies.length} Titel)
                         </div>
                       </div>
                     </div>
-                    <span className="text-xs font-bold text-amber-400 flex items-center gap-1 group-hover:translate-x-1 transition whitespace-nowrap self-end sm:self-auto">
+                    <span className="text-xs font-bold text-primary-text flex items-center gap-1 group-hover:translate-x-1 transition whitespace-nowrap self-end sm:self-auto">
                       Ganze Reihe ansehen <ChevronRight className="w-4 h-4" />
                     </span>
                   </Link>
@@ -2307,9 +2319,9 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                 <button
                   type="button"
                   onClick={onClose}
-                  className="w-full min-h-[44px] py-3 rounded-2xl bg-slate-900 border border-slate-800 text-slate-300 font-bold text-xs active:bg-slate-800 transition flex items-center justify-center gap-2"
+                  className="w-full min-h-[44px] py-3 rounded-2xl bg-muted border border-border text-foreground font-bold text-xs active:bg-secondary transition flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  <X className="w-4 h-4 text-slate-400" />
+                  <X className="w-4 h-4 text-muted-foreground" />
                   <span>Schließen</span>
                 </button>
               </div>

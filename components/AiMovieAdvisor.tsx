@@ -20,6 +20,7 @@ import {
   X,
 } from "lucide-react";
 import Image from "next/image";
+import { CineCrewForm } from "@/components/CineCrewForm";
 
 const PROMPT_STARTERS = [
   {
@@ -68,21 +69,12 @@ export function AiMovieAdvisor({ initialPrompt }: { initialPrompt?: string }) {
 
   // Quick inline group creator
   const [showNewGroup, setShowNewGroup] = useState(false);
-  const [newGroupName, setNewGroupName] = useState("");
-  const [newGroupEmoji, setNewGroupEmoji] = useState("🛋️");
-  const [newGroupMembers, setNewGroupMembers] = useState<string[]>([]);
 
   const myUserId = (session?.user as any)?.id || "";
   const myName = session?.user?.name || "Lukas Reinle";
   const myEmail = session?.user?.email;
 
   const isMe = (name?: string | null): boolean => isSamePerson(name, session?.user?.name || myName);
-
-  useEffect(() => {
-    if (session?.user?.name && newGroupMembers.length === 0) {
-      setNewGroupMembers([session.user.name]);
-    }
-  }, [session?.user?.name]);
 
   useEffect(() => {
     if (initialPrompt) {
@@ -185,14 +177,6 @@ export function AiMovieAdvisor({ initialPrompt }: { initialPrompt?: string }) {
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleCreateQuickGroup = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newGroupName.trim() || newGroupMembers.length === 0) return;
-    addFriendGroup(newGroupName, newGroupEmoji, newGroupMembers);
-    setNewGroupName("");
-    setShowNewGroup(false);
   };
 
   return (
@@ -333,79 +317,30 @@ export function AiMovieAdvisor({ initialPrompt }: { initialPrompt?: string }) {
 
           {/* Inline Quick Group Creator */}
           {showNewGroup && (
-            <form
-              onSubmit={handleCreateQuickGroup}
-              className="p-4 rounded-xl bg-muted/60 border border-border space-y-3 animate-in fade-in"
-            >
+            <div className="p-4 rounded-xl bg-muted/60 border border-border space-y-3 animate-in fade-in">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-foreground">Neue CineCrew speichern</span>
                 <button
                   type="button"
                   onClick={() => setShowNewGroup(false)}
-                  className="text-muted-foreground hover:text-foreground cursor-pointer"
+                  className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center text-muted-foreground hover:text-foreground cursor-pointer"
                   aria-label="Schließen"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
-              <div className="flex flex-col sm:flex-row gap-2">
-                <input
-                  type="text"
-                  value={newGroupName}
-                  onChange={(e) => setNewGroupName(e.target.value)}
-                  placeholder="Gruppenname (z. B. WG-Couch)…"
-                  className="flex-1 px-3 py-2 rounded-lg bg-input border border-border text-xs text-foreground focus:outline-none focus:border-primary"
-                  required
-                />
-                <div className="flex items-center gap-1">
-                  {["🛋️", "🍿", "✨", "🍻", "🔥"].map((em) => (
-                    <button
-                      key={em}
-                      type="button"
-                      onClick={() => setNewGroupEmoji(em)}
-                      className={`w-8 h-8 rounded-lg text-sm border cursor-pointer ${
-                        newGroupEmoji === em
-                          ? "bg-primary-soft border-primary"
-                          : "bg-card border-border"
-                      }`}
-                    >
-                      {em}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div className="flex flex-wrap items-center gap-1.5">
-                {communityData.friends.map((f) => {
-                  const active = newGroupMembers.includes(f.name);
-                  return (
-                    <button
-                      key={f.id}
-                      type="button"
-                      onClick={() =>
-                        setNewGroupMembers((prev) =>
-                          prev.includes(f.name)
-                            ? prev.filter((n) => n !== f.name)
-                            : [...prev, f.name]
-                        )
-                      }
-                      className={`px-2.5 py-1 rounded-lg text-xs font-semibold border transition cursor-pointer ${
-                        active
-                          ? "bg-primary text-primary-foreground border-primary"
-                          : "bg-card text-foreground border-border"
-                      }`}
-                    >
-                      @{f.name}
-                    </button>
-                  );
-                })}
-                <button
-                  type="submit"
-                  className="ml-auto px-3.5 py-1.5 rounded-lg bg-primary text-primary-foreground font-bold text-xs cursor-pointer"
-                >
-                  Speichern
-                </button>
-              </div>
-            </form>
+              <CineCrewForm
+                mode="create"
+                surface="dark-sheet"
+                friends={communityData.friends}
+                currentUserName={session?.user?.name || myName}
+                onSubmit={({ name, emoji, memberNames }) => {
+                  addFriendGroup(name, emoji, memberNames);
+                  setShowNewGroup(false);
+                }}
+                onCancel={() => setShowNewGroup(false)}
+              />
+            </div>
           )}
         </div>
 

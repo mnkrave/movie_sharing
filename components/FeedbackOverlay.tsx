@@ -83,22 +83,22 @@ export function ToastStack({ toasts, onDismiss, onPauseChange }: ToastStackProps
         {toasts.map((toast) => {
           const borderAndTint =
             toast.type === "error"
-              ? "border-red-500/40 bg-slate-900/95 text-red-100"
+              ? "border-rose-500/40 bg-card/95 text-foreground"
               : toast.type === "success"
-                ? "border-emerald-500/40 bg-slate-900/95 text-emerald-50"
-                : "border-amber-500/40 bg-slate-900/95 text-slate-100";
+                ? "border-emerald-500/40 bg-card/95 text-foreground"
+                : "border-primary/40 bg-card/95 text-foreground";
 
           const iconColor =
             toast.type === "error"
-              ? "text-red-400"
+              ? "text-rose-500 dark:text-rose-400"
               : toast.type === "success"
-                ? "text-emerald-400"
-                : "text-amber-400";
+                ? "text-emerald-600 dark:text-emerald-400"
+                : "text-primary-text";
 
           return (
             <div
               key={toast.id}
-              className={`pointer-events-auto flex items-start gap-3 rounded-2xl border px-4 py-3.5 shadow-2xl backdrop-blur-xl transition-all animate-in fade-in slide-in-from-bottom-2 duration-200 ${borderAndTint}`}
+              className={`pointer-events-auto flex items-start gap-3 rounded-2xl border px-4 py-3.5 shadow-xl backdrop-blur-xl transition-all animate-in fade-in slide-in-from-bottom-2 duration-200 ${borderAndTint}`}
             >
               <div className={`mt-0.5 flex-shrink-0 ${iconColor}`}>
                 {toast.type === "error" ? (
@@ -116,7 +116,7 @@ export function ToastStack({ toasts, onDismiss, onPauseChange }: ToastStackProps
                   <Link
                     href={toast.actionHref}
                     onClick={() => onDismiss(toast.id)}
-                    className="inline-flex items-center mt-2 min-h-[36px] sm:min-h-0 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-black text-xs font-bold transition-colors"
+                    className="inline-flex items-center mt-2 min-h-[44px] sm:min-h-0 px-3 py-1.5 rounded-lg bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-bold transition-colors cursor-pointer"
                   >
                     {toast.actionLabel}
                   </Link>
@@ -128,7 +128,7 @@ export function ToastStack({ toasts, onDismiss, onPauseChange }: ToastStackProps
                       toast.onAction?.();
                       onDismiss(toast.id);
                     }}
-                    className="inline-flex items-center mt-2 min-h-[36px] sm:min-h-0 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-black text-xs font-bold transition-colors cursor-pointer"
+                    className="inline-flex items-center mt-2 min-h-[44px] sm:min-h-0 px-3 py-1.5 rounded-lg bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-bold transition-colors cursor-pointer"
                   >
                     {toast.actionLabel}
                   </button>
@@ -139,7 +139,7 @@ export function ToastStack({ toasts, onDismiss, onPauseChange }: ToastStackProps
                 type="button"
                 onClick={() => onDismiss(toast.id)}
                 aria-label="Benachrichtigung schließen"
-                className="flex-shrink-0 -mr-1.5 -mt-1.5 min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-2.5 sm:p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/80 transition-colors"
+                className="flex-shrink-0 -mr-1.5 -mt-1.5 min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-2.5 sm:p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -238,51 +238,51 @@ export function ConfirmDialogModal({ request, onResolve }: ConfirmDialogModalPro
         }
         pointerDownOutsideRef.current = false;
       }}
-      className="m-auto w-[calc(100%-2rem)] max-w-md bg-transparent p-0 border-0 text-slate-100 overscroll-contain backdrop:bg-black/75 backdrop:backdrop-blur-sm"
+      className="m-auto w-[calc(100%-2rem)] max-w-md bg-transparent p-0 border-0 text-foreground overscroll-contain backdrop:bg-black/70 backdrop:backdrop-blur-sm"
     >
       {request && (
         <div
           ref={cardRef}
-          className="rounded-3xl bg-slate-900 border border-slate-700/80 shadow-2xl overflow-hidden"
+          className="rounded-3xl bg-card border border-border shadow-2xl overflow-hidden"
         >
           <div className="p-5 sm:p-6">
             <div className="flex items-start gap-3.5">
               <div
                 className={`p-2.5 rounded-2xl flex-shrink-0 ${
                   request.dangerous
-                    ? "bg-red-500/15 text-red-400 border border-red-500/25"
-                    : "bg-amber-500/15 text-amber-400 border border-amber-500/25"
+                    ? "bg-rose-500/15 text-rose-500 dark:text-rose-400 border border-rose-500/25"
+                    : "bg-primary-soft text-primary-text border border-primary/30"
                 }`}
               >
                 <AlertTriangle className="w-5 h-5" />
               </div>
               <div className="flex-1 min-w-0">
-                <h2 id={titleId} className="text-base sm:text-lg font-bold text-white leading-snug">
+                <h2 id={titleId} className="text-base sm:text-lg font-bold text-foreground leading-snug">
                   {request.title}
                 </h2>
-                <p id={descId} className="text-sm text-slate-300 mt-1.5 leading-relaxed">
+                <p id={descId} className="text-sm text-muted-foreground mt-1.5 leading-relaxed">
                   {request.message}
                 </p>
               </div>
             </div>
           </div>
 
-          <div className="px-5 py-4 sm:px-6 bg-slate-950/60 border-t border-slate-800/80 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5">
+          <div className="px-5 py-4 sm:px-6 bg-muted/50 border-t border-border flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5">
             <button
               ref={cancelBtnRef}
               type="button"
               onClick={() => dialogRef.current?.close("cancel")}
-              className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold transition-colors"
+              className="w-full sm:w-auto min-h-[44px] sm:min-h-0 px-4 py-2.5 rounded-xl bg-muted hover:bg-secondary border border-border text-foreground text-sm font-semibold transition-colors cursor-pointer"
             >
               {request.cancelLabel || "Abbrechen"}
             </button>
             <button
               type="button"
               onClick={() => dialogRef.current?.close("confirm")}
-              className={`w-full sm:w-auto px-4 py-2.5 rounded-xl text-sm font-bold transition-colors ${
+              className={`w-full sm:w-auto min-h-[44px] sm:min-h-0 px-4 py-2.5 rounded-xl text-sm font-bold transition-colors cursor-pointer ${
                 request.dangerous
-                  ? "bg-red-500 hover:bg-red-400 text-white"
-                  : "bg-amber-500 hover:bg-amber-400 text-black"
+                  ? "bg-rose-600 hover:bg-rose-500 text-white"
+                  : "bg-primary hover:bg-primary-hover text-primary-foreground"
               }`}
             >
               {request.confirmLabel || "Bestätigen"}

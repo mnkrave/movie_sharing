@@ -103,22 +103,22 @@ export function WhatsNewModal() {
       onClose={handleDismiss}
       ariaLabelledBy="whats-new-title"
       maxWidthClass="max-w-lg"
-      panelClassName="bg-slate-950 border border-amber-500/30 sm:rounded-3xl p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-6 shadow-2xl space-y-5 text-white"
+      panelClassName="bg-card border border-border sm:rounded-3xl p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-6 shadow-2xl space-y-5 text-foreground"
     >
-      <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-800/80">
+      <div className="flex items-start justify-between gap-3 pb-3 border-b border-border">
         <div className="flex items-start gap-3 min-w-0">
-          <div className="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-400 border border-amber-500/30 flex items-center justify-center flex-shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-primary-soft text-primary-text border border-primary/30 flex items-center justify-center flex-shrink-0">
             <Sparkles className="w-5 h-5" aria-hidden="true" />
           </div>
           <div className="min-w-0 space-y-1">
-            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-500/30">
+            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-primary-soft text-primary-text border border-primary/30">
               Neu in CineCircle
             </span>
-            <h2 id="whats-new-title" className="text-lg font-black text-white leading-snug">
+            <h2 id="whats-new-title" className="text-lg font-black text-foreground leading-snug">
               {latestRelease.title}
             </h2>
             {latestRelease.summary && (
-              <p className="text-xs text-slate-400 leading-relaxed">
+              <p className="text-xs text-muted-foreground leading-relaxed">
                 {latestRelease.summary}
               </p>
             )}
@@ -128,7 +128,7 @@ export function WhatsNewModal() {
           type="button"
           onClick={handleDismiss}
           aria-label="Neuigkeiten schließen"
-          className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800 transition flex-shrink-0"
+          className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center text-muted-foreground hover:text-foreground p-1.5 rounded-lg hover:bg-muted transition flex-shrink-0 cursor-pointer"
         >
           <X className="w-5 h-5" />
         </button>
@@ -138,7 +138,7 @@ export function WhatsNewModal() {
         {latestRelease.highlights.map((item, idx) => (
           <li
             key={`${item.title}-${idx}`}
-            className="flex items-start gap-3 p-3 rounded-2xl bg-slate-900/80 border border-slate-800/90"
+            className="flex items-start gap-3 p-3 rounded-2xl bg-muted/60 border border-border"
           >
             {item.emoji && (
               <span className="text-lg leading-none mt-0.5 flex-shrink-0" aria-hidden="true">
@@ -146,8 +146,8 @@ export function WhatsNewModal() {
               </span>
             )}
             <div className="min-w-0 space-y-0.5">
-              <p className="text-sm font-bold text-white leading-snug">{item.title}</p>
-              <p className="text-xs text-slate-300 leading-relaxed">{item.description}</p>
+              <p className="text-sm font-bold text-foreground leading-snug">{item.title}</p>
+              <p className="text-xs text-muted-foreground leading-relaxed">{item.description}</p>
             </div>
           </li>
         ))}
@@ -157,7 +157,7 @@ export function WhatsNewModal() {
         <button
           type="button"
           onClick={handleDismiss}
-          className="w-full sm:w-auto min-h-[44px] sm:min-h-0 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-black text-xs shadow-lg shadow-amber-500/20 transition cursor-pointer"
+          className="w-full sm:w-auto min-h-[44px] sm:min-h-0 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground font-black text-xs transition cursor-pointer"
         >
           Alles klar
         </button>

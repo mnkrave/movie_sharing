@@ -37,6 +37,7 @@ import {
 import { BanUserModal } from "@/components/BanUserModal";
 import { ProfileBadgesTile } from "@/components/ProfileBadgesTile";
 import { SUPER_ADMIN_EMAIL } from "@/lib/constants";
+import { isCurrentUserMatch } from "@/lib/auth-match";
 import { updateUserBanStatus } from "@/lib/admin-client";
 import Image from "next/image";
 import Link from "next/link";
@@ -74,17 +75,17 @@ const RATING_FILTER_OPTIONS: ReadonlyArray<readonly [RatingFilter, string]> = [
 
 const COLLECTION_VISIBILITY_META = {
   PUBLIC: {
-    badgeClass: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
+    badgeClass: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30",
     icon: Globe,
     label: (approvalStatus: string) => `Öffentlich (${approvalStatus})`,
   },
   FRIENDS: {
-    badgeClass: "bg-indigo-500/15 text-indigo-300 border-indigo-500/30",
+    badgeClass: "bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/30",
     icon: Users,
     label: () => "Freunde",
   },
   PRIVATE: {
-    badgeClass: "bg-slate-800 text-slate-300 border-slate-700",
+    badgeClass: "bg-muted text-muted-foreground border-border",
     icon: Lock,
     label: () => "Privat",
   },
@@ -141,8 +142,15 @@ export function FriendProfileClient({
   const [banModalOpen, setBanModalOpen] = useState(false);
   const [banBusy, setBanBusy] = useState(false);
 
-  const myUserId = (session?.user as any)?.id;
-  const myName = session?.user?.name || "Kino-Fan";
+  const myUserId = (session?.user as any)?.id as string | undefined;
+  const currentUserIdentity = useMemo(
+    () => ({
+      userId: myUserId,
+      name: session?.user?.name,
+      email: session?.user?.email,
+    }),
+    [myUserId, session?.user?.name, session?.user?.email]
+  );
   const isSuperAdmin = session?.user?.email?.toLowerCase() === SUPER_ADMIN_EMAIL;
   const isAdmin = isSuperAdmin || (session?.user as any)?.role === "ADMIN";
 
@@ -283,11 +291,13 @@ export function FriendProfileClient({
     : Boolean(communityFriend);
 
   const isMe = useMemo(() => {
-    if (!friend) return false;
-    if (myUserId && friend.id === myUserId) return true;
-    if (myName && friend.name.toLowerCase() === myName.toLowerCase()) return true;
-    return false;
-  }, [friend, myUserId, myName]);
+    if (!friend || !session?.user) return false;
+    return isCurrentUserMatch(currentUserIdentity, {
+      userId: friend.id,
+      userName: friend.name,
+      userEmail: friend.email,
+    });
+  }, [friend, session?.user, currentUserIdentity]);
 
   // User's media statuses (watched, watching & watchlist)
   const friendStatuses = useMemo(() => {
@@ -329,32 +339,38 @@ export function FriendProfileClient({
   // My own watched map for instant comparison
   const myWatchedMap = useMemo(() => {
     const map = new Map<string, { rating: number | null | undefined }>();
+    if (!session?.user) return map;
     communityData.mediaStatuses.forEach((m) => {
       if (
         m.status === "WATCHED" &&
-        ((myUserId && m.userId === myUserId) ||
-          (myName && m.userName?.toLowerCase() === myName.toLowerCase()))
+        isCurrentUserMatch(currentUserIdentity, {
+          userId: m.userId,
+          userName: m.userName,
+        })
       ) {
         map.set(`${m.mediaType}_${m.tmdbId}`, { rating: m.rating });
       }
     });
     return map;
-  }, [communityData.mediaStatuses, myUserId, myName]);
+  }, [communityData.mediaStatuses, session?.user, currentUserIdentity]);
 
   // My own watchlist set
   const myWatchlistSet = useMemo(() => {
     const set = new Set<string>();
+    if (!session?.user) return set;
     communityData.mediaStatuses.forEach((m) => {
       if (
         m.status === "WATCHLIST" &&
-        ((myUserId && m.userId === myUserId) ||
-          (myName && m.userName?.toLowerCase() === myName.toLowerCase()))
+        isCurrentUserMatch(currentUserIdentity, {
+          userId: m.userId,
+          userName: m.userName,
+        })
       ) {
         set.add(`${m.mediaType}_${m.tmdbId}`);
       }
     });
     return set;
-  }, [communityData.mediaStatuses, myUserId, myName]);
+  }, [communityData.mediaStatuses, session?.user, currentUserIdentity]);
 
   // Taste Match & Agreed Favorites Calculation
   const tasteMatchAnalysis = useMemo(() => {
@@ -547,17 +563,21 @@ export function FriendProfileClient({
   };
 
   if (mode === "admin" && status === "loading") {
-    return <div className="p-12 text-center text-xs text-slate-500">Authentifizierung prüfen...</div>;
+    return (
+      <div className="p-12 text-center text-xs text-muted-foreground">
+        Authentifizierung prüfen...
+      </div>
+    );
   }
 
   if (mode === "admin" && !isAdmin) {
     return (
       <div className="max-w-md mx-auto px-4 py-20 text-center space-y-4">
-        <div className="w-16 h-16 rounded-3xl bg-rose-500/10 border border-rose-500/30 text-rose-400 flex items-center justify-center mx-auto">
+        <div className="w-16 h-16 rounded-3xl bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300 flex items-center justify-center mx-auto">
           <Shield className="w-8 h-8" />
         </div>
-        <h2 className="text-2xl font-black text-white">Zugriff verweigert</h2>
-        <p className="text-sm text-slate-400">
+        <h2 className="text-2xl font-black text-foreground">Zugriff verweigert</h2>
+        <p className="text-sm text-muted-foreground">
           Dieser Bereich ist exklusiv für Admins reserviert.
         </p>
       </div>
@@ -567,8 +587,8 @@ export function FriendProfileClient({
   if (shouldLoadAdminProfile && adminLoading && !friend) {
     return (
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-16 text-center space-y-3">
-        <div className="w-10 h-10 rounded-2xl border-2 border-amber-500/30 border-t-amber-400 animate-spin mx-auto" />
-        <p className="text-xs font-semibold text-slate-400">Lade Nutzerprofil...</p>
+        <div className="w-10 h-10 rounded-2xl border-2 border-primary/30 border-t-primary animate-spin mx-auto" />
+        <p className="text-xs font-semibold text-muted-foreground">Lade Nutzerprofil...</p>
       </div>
     );
   }
@@ -576,16 +596,16 @@ export function FriendProfileClient({
   if (mode === "admin" && adminError && !friend) {
     return (
       <div className="max-w-xl mx-auto px-4 py-16 text-center space-y-5">
-        <div className="w-16 h-16 rounded-3xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-center text-rose-400 mx-auto">
+        <div className="w-16 h-16 rounded-3xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-center text-rose-700 dark:text-rose-300 mx-auto">
           <Shield className="w-8 h-8" />
         </div>
         <div className="space-y-1.5">
-          <h1 className="text-2xl font-black text-white">Benutzer nicht gefunden</h1>
-          <p className="text-sm text-slate-400">{adminError}</p>
+          <h1 className="text-2xl font-black text-foreground">Benutzer nicht gefunden</h1>
+          <p className="text-sm text-muted-foreground">{adminError}</p>
         </div>
         <Link
           href="/admin"
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs transition"
+          className="inline-flex items-center gap-2 min-h-[44px] sm:min-h-0 px-5 py-2.5 rounded-2xl bg-primary hover:bg-primary-hover text-primary-foreground font-bold text-xs transition"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Zurück zum Admin-Dashboard</span>
@@ -598,19 +618,19 @@ export function FriendProfileClient({
   if (!friend) {
     return (
       <div className="max-w-2xl mx-auto px-4 py-16 text-center space-y-6">
-        <div className="w-16 h-16 rounded-3xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 mx-auto">
+        <div className="w-16 h-16 rounded-3xl bg-primary-soft border border-primary/35 flex items-center justify-center text-primary-text mx-auto">
           <Shield className="w-8 h-8" />
         </div>
         <div className="space-y-2">
-          <h1 className="text-2xl sm:text-3xl font-black text-white">Privates Profil</h1>
-          <p className="text-sm text-slate-400 max-w-md mx-auto">
+          <h1 className="text-2xl sm:text-3xl font-black text-foreground">Privates Profil</h1>
+          <p className="text-sm text-muted-foreground max-w-md mx-auto">
             Die Filme, Bewertungen und Watchlists von Nutzern sind privat und nur für gegenseitig befreundete Kontakte sichtbar.
           </p>
         </div>
 
         {requestSent ? (
-          <div className="p-4 rounded-2xl bg-emerald-950/60 border border-emerald-500/40 text-emerald-300 text-sm font-semibold inline-flex items-center gap-2">
-            <Check className="w-4 h-4 text-emerald-400" />
+          <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/35 text-emerald-700 dark:text-emerald-300 text-sm font-semibold inline-flex items-center gap-2">
+            <Check className="w-4 h-4" />
             <span>Freundschaftsanfrage gesendet! Sobald sie angenommen wird, seht ihr eure Profile.</span>
           </div>
         ) : (
@@ -618,7 +638,7 @@ export function FriendProfileClient({
             {isAdmin && isSafeRouteIdentifier(decodedRaw) && (
               <Link
                 href={`/admin/users/${encodeURIComponent(decodedRaw)}`}
-                className="px-6 py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-black font-black text-xs sm:text-sm transition flex items-center gap-2 shadow-lg shadow-amber-500/20"
+                className="min-h-[44px] sm:min-h-0 px-6 py-3 rounded-2xl bg-primary-soft hover:bg-primary/20 border border-primary/35 text-primary-text font-black text-xs sm:text-sm transition flex items-center justify-center gap-2"
               >
                 <Shield className="w-4 h-4" />
                 <span>In Admin-Ansicht öffnen</span>
@@ -627,14 +647,14 @@ export function FriendProfileClient({
             <button
               type="button"
               onClick={handleSendAnonRequest}
-              className="px-6 py-3 rounded-2xl bg-indigo-500 hover:bg-indigo-400 text-white font-bold text-xs sm:text-sm transition flex items-center gap-2 shadow-lg shadow-indigo-500/20"
+              className="min-h-[44px] sm:min-h-0 px-6 py-3 rounded-2xl bg-primary hover:bg-primary-hover text-primary-foreground font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 shadow-xs cursor-pointer"
             >
               <UserPlus className="w-4 h-4" />
               <span>Freundschaftsanfrage senden</span>
             </button>
             <Link
               href="/friends"
-              className="px-5 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-slate-300 font-bold text-xs sm:text-sm border border-slate-800 transition"
+              className="min-h-[44px] sm:min-h-0 px-5 py-3 rounded-2xl bg-card hover:bg-muted text-foreground font-bold text-xs sm:text-sm border border-border transition flex items-center justify-center"
             >
               Zurück zu deinen Freunden
             </Link>
@@ -642,7 +662,7 @@ export function FriendProfileClient({
         )}
 
         {requestError && (
-          <p className="text-xs text-rose-400">{requestError}</p>
+          <p className="text-xs text-rose-700 dark:text-rose-300">{requestError}</p>
         )}
       </div>
     );
@@ -681,10 +701,10 @@ export function FriendProfileClient({
           status: onMyWatchlist ? "NONE" : "WATCHLIST",
         });
       }}
-      className={`${buttonClass} font-bold border transition flex items-center gap-1 ${
+      className={`${buttonClass} min-h-[44px] sm:min-h-0 font-bold border transition flex items-center gap-1 cursor-pointer ${
         onMyWatchlist
-          ? "bg-sky-500 text-black border-sky-400"
-          : "bg-slate-950 hover:bg-slate-800 text-slate-300 border-slate-800"
+          ? "bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/40"
+          : "bg-muted hover:bg-secondary text-foreground border-border"
       }`}
     >
       <Plus className="w-3 h-3" />
@@ -716,14 +736,14 @@ export function FriendProfileClient({
       accentColor === "emerald"
         ? "hover:border-emerald-500/50"
         : accentColor === "cyan"
-        ? "hover:border-cyan-400/50"
+        ? "hover:border-cyan-500/50"
         : "hover:border-sky-500/50";
     const titleHover =
       accentColor === "emerald"
-        ? "group-hover:text-emerald-300"
+        ? "group-hover:text-emerald-700 dark:group-hover:text-emerald-300"
         : accentColor === "cyan"
-        ? "group-hover:text-cyan-300"
-        : "group-hover:text-sky-300";
+        ? "group-hover:text-cyan-700 dark:group-hover:text-cyan-300"
+        : "group-hover:text-sky-700 dark:group-hover:text-sky-300";
 
     return (
       <div
@@ -736,11 +756,11 @@ export function FriendProfileClient({
             posterPath: item.posterPath,
           })
         }
-        className={`group cursor-pointer rounded-2xl bg-slate-900/70 border border-slate-800 ${borderHover} overflow-hidden flex flex-col justify-between transition duration-300 hover:-translate-y-1 shadow-lg ${
+        className={`group cursor-pointer rounded-2xl bg-card border border-border ${borderHover} overflow-hidden flex flex-col justify-between transition duration-300 hover:-translate-y-0.5 shadow-xs ${
           index >= 10 ? "[content-visibility:auto] [contain-intrinsic-size:auto_260px]" : ""
         }`}
       >
-        <div className="relative aspect-[2/3] w-full bg-slate-950 overflow-hidden">
+        <div className="relative aspect-[2/3] w-full bg-muted overflow-hidden">
           {item.posterPath ? (
             <Image
               src={`https://image.tmdb.org/t/p/w342${item.posterPath}`}
@@ -750,7 +770,7 @@ export function FriendProfileClient({
               className="object-cover group-hover:scale-105 transition duration-300"
             />
           ) : (
-            <div className="w-full h-full flex items-center justify-center text-slate-600">
+            <div className="w-full h-full flex items-center justify-center text-muted-foreground">
               {fallbackIcon ?? <Film className="w-8 h-8" />}
             </div>
           )}
@@ -760,15 +780,15 @@ export function FriendProfileClient({
 
         <div className="p-3 space-y-2">
           <div>
-            <div className="flex items-center justify-between gap-1 text-[11px] text-slate-400 font-semibold">
+            <div className="flex items-center justify-between gap-1 text-[11px] text-muted-foreground font-semibold tabular-nums">
               <span>{item.releaseYear || ""}</span>
               {isAdminView && item.updatedAt && (
-                <span className="text-[10px] text-slate-500 font-normal">
+                <span className="text-[10px] text-muted-foreground font-normal tabular-nums">
                   {new Date(item.updatedAt).toLocaleDateString("de-DE")}
                 </span>
               )}
             </div>
-            <h3 className={`text-xs font-bold text-white ${titleHover} transition line-clamp-1`}>
+            <h3 className={`text-xs font-bold text-foreground ${titleHover} transition line-clamp-1`}>
               {item.title}
             </h3>
           </div>
@@ -783,40 +803,35 @@ export function FriendProfileClient({
     label: string;
     count: number;
     icon: React.ComponentType<{ className?: string }>;
-    activeClass: string;
-    inactiveClass: string;
+    iconColor: string;
   }> = [
     {
       id: "watched",
       label: "Gesehen & Bewertungen",
       count: friendWatched.length,
       icon: Check,
-      activeClass: "bg-emerald-500 text-black border-b-2 border-emerald-200 shadow-lg shadow-emerald-500/20 font-black",
-      inactiveClass: "bg-slate-900/80 text-slate-400 hover:text-white border border-slate-800",
+      iconColor: "text-emerald-700 dark:text-emerald-300",
     },
     {
       id: "watching",
       label: "Schaut gerade",
       count: friendWatching.length,
       icon: Tv,
-      activeClass: "bg-cyan-400 text-black border-b-2 border-cyan-100 shadow-lg shadow-cyan-500/20 font-black",
-      inactiveClass: "bg-slate-900/80 text-cyan-300 hover:text-white border border-slate-800",
+      iconColor: "text-cyan-700 dark:text-cyan-300",
     },
     {
       id: "watchlist",
       label: "Merkliste",
       count: friendWatchlist.length,
       icon: Bookmark,
-      activeClass: "bg-sky-500 text-black border-b-2 border-sky-200 shadow-lg shadow-sky-500/20 font-black",
-      inactiveClass: "bg-slate-900/80 text-slate-400 hover:text-white border border-slate-800",
+      iconColor: "text-sky-700 dark:text-sky-300",
     },
     {
       id: "recommendations",
       label: "Tipps",
       count: friendRecommendations.length,
       icon: MessageSquare,
-      activeClass: "bg-rose-500 text-black border-b-2 border-rose-200 shadow-lg shadow-rose-500/20 font-black",
-      inactiveClass: "bg-slate-900/80 text-slate-400 hover:text-white border border-slate-800",
+      iconColor: "text-rose-700 dark:text-rose-300",
     },
     ...(isAdminView
       ? [
@@ -825,16 +840,14 @@ export function FriendProfileClient({
             label: "Kollektionen",
             count: profileCollections.length,
             icon: Layers,
-            activeClass: "bg-purple-500 text-white border-b-2 border-purple-200 shadow-lg shadow-purple-500/20 font-black",
-            inactiveClass: "bg-slate-900/80 text-purple-300 hover:text-white border border-slate-800",
+            iconColor: "text-purple-700 dark:text-purple-300",
           },
           {
             id: "network" as const,
             label: "Netzwerk",
             count: profileFriends.length,
             icon: Users,
-            activeClass: "bg-amber-500 text-black border-b-2 border-amber-200 shadow-lg shadow-amber-500/20 font-black",
-            inactiveClass: "bg-slate-900/80 text-amber-300 hover:text-white border border-slate-800",
+            iconColor: "text-primary-text",
           },
         ]
       : []),
@@ -854,7 +867,7 @@ export function FriendProfileClient({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href={mode === "admin" ? "/admin" : "/friends"}
-          className="inline-flex items-center gap-2 text-xs font-bold text-slate-400 hover:text-white transition group"
+          className="inline-flex items-center gap-2 min-h-[44px] sm:min-h-0 text-xs font-bold text-muted-foreground hover:text-foreground transition group"
         >
           <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition" />
           <span>
@@ -864,7 +877,7 @@ export function FriendProfileClient({
 
         <div className="flex flex-wrap items-center gap-2.5">
           {mode === "admin" && allAdminUsers.length > 1 && (
-            <label className="flex items-center gap-2 text-xs text-slate-400">
+            <label className="flex items-center gap-2 text-xs text-muted-foreground">
               <span className="font-semibold hidden sm:inline">Nutzer wechseln:</span>
               <select
                 aria-label="Anderes Nutzerprofil öffnen"
@@ -874,7 +887,7 @@ export function FriendProfileClient({
                     router.push(`/admin/users/${encodeURIComponent(e.target.value)}`);
                   }
                 }}
-                className="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 hover:border-amber-500/50 text-xs font-bold text-white focus:outline-none focus:border-amber-400"
+                className="min-h-[44px] sm:min-h-0 px-3 py-1.5 rounded-xl bg-input border border-border hover:border-primary/50 text-xs font-bold text-foreground focus:outline-none focus:border-primary cursor-pointer"
               >
                 {allAdminUsers.map((u) => (
                   <option key={u.id} value={u.id}>
@@ -888,7 +901,7 @@ export function FriendProfileClient({
           {mode === "friend" && isAdmin && (
             <Link
               href={`/admin/users/${encodeURIComponent(friend.id)}`}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-300 text-xs font-bold transition"
+              className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-0 px-3 py-1.5 rounded-xl bg-primary-soft hover:bg-primary/20 border border-primary/35 text-primary-text text-xs font-bold transition"
             >
               <Shield className="w-3.5 h-3.5" />
               <span>Admin-Vollansicht</span>
@@ -898,7 +911,7 @@ export function FriendProfileClient({
           {isMe && (
             <Link
               href="/profile"
-              className="px-3.5 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold"
+              className="inline-flex items-center min-h-[44px] sm:min-h-0 px-3.5 py-1.5 rounded-xl bg-primary-soft hover:bg-primary/20 border border-primary/35 text-primary-text text-xs font-bold transition"
             >
               Das bist du (Dein Profil bearbeiten)
             </Link>
@@ -908,16 +921,14 @@ export function FriendProfileClient({
 
       {/* Main Profile Header Card */}
       <div
-        className={`relative overflow-hidden p-5 sm:p-8 rounded-3xl bg-gradient-to-br ${
-          isAdminView
-            ? "from-amber-950/35 via-slate-900 to-[#0c1222] border-amber-500/30"
-            : "from-indigo-950/60 via-slate-900 to-[#0c1222] border-indigo-500/25"
-        } border shadow-2xl space-y-6`}
+        className={`relative overflow-hidden p-5 sm:p-8 rounded-3xl bg-card border ${
+          isAdminView ? "border-primary/40" : "border-border"
+        } shadow-xs space-y-6`}
       >
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
           <div className="flex items-center gap-4 sm:gap-6 min-w-0">
             {friendAvatar ? (
-              <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-3xl overflow-hidden border-2 border-amber-500/50 shadow-xl flex-shrink-0">
+              <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-3xl overflow-hidden border-2 border-primary/50 shadow-sm flex-shrink-0">
                 <Image
                   src={friendAvatar}
                   alt={friend.name}
@@ -927,50 +938,50 @@ export function FriendProfileClient({
                 />
               </div>
             ) : (
-              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-gradient-to-tr from-indigo-500 via-purple-500 to-amber-500 flex items-center justify-center text-black font-black text-3xl shadow-xl flex-shrink-0">
+              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-primary-soft border border-primary/35 flex items-center justify-center text-primary-text font-black text-3xl flex-shrink-0">
                 {friend.name.slice(0, 1)}
               </div>
             )}
 
             <div className="space-y-1.5 min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight truncate">
+                <h1 className="text-2xl sm:text-3xl font-black text-foreground tracking-tight truncate">
                   {friend.name}
                 </h1>
                 {friend.role === "ADMIN" && (
-                  <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold text-[10px] border border-amber-500/30">
+                  <span className="px-2 py-0.5 rounded-full bg-primary-soft text-primary-text font-bold text-[10px] border border-primary/35">
                     Admin
                   </span>
                 )}
                 {isAdminView && (
-                  <span className="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 font-bold text-[10px] border border-amber-500/40 flex items-center gap-1">
+                  <span className="px-2.5 py-0.5 rounded-full bg-primary-soft text-primary-text font-bold text-[10px] border border-primary/40 flex items-center gap-1">
                     <Shield className="w-3 h-3" />
                     <span>Admin-Ansicht</span>
                   </span>
                 )}
                 {adminProfile?.user.isBanned && (
-                  <span className="px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 font-bold text-[10px] border border-rose-500/40 flex items-center gap-1">
+                  <span className="px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-700 dark:text-rose-300 font-bold text-[10px] border border-rose-500/40 flex items-center gap-1">
                     <Ban className="w-3 h-3" />
                     <span>Gesperrt</span>
                   </span>
                 )}
                 {!isMe &&
                   (isFriendWithMe ? (
-                    <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 font-bold text-[10px] border border-emerald-500/30 flex items-center gap-1">
+                    <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold text-[10px] border border-emerald-500/30 flex items-center gap-1">
                       <Check className="w-3 h-3" />
                       <span>Befreundet</span>
                     </span>
                   ) : (
-                    <span className="px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 font-bold text-[10px] border border-slate-700">
+                    <span className="px-2.5 py-0.5 rounded-full bg-muted text-muted-foreground font-bold text-[10px] border border-border">
                       Nicht befreundet
                     </span>
                   ))}
               </div>
-              <p className="text-xs text-slate-400 truncate">{friend.email}</p>
+              <p className="text-xs text-muted-foreground truncate">{friend.email}</p>
 
               {adminProfile?.user.isBanned && (
-                <div className="p-2.5 rounded-xl bg-rose-950/60 border border-rose-500/35 text-xs text-rose-200 flex flex-wrap items-center gap-1.5">
-                  <Ban className="w-3.5 h-3.5 text-rose-400 flex-shrink-0" />
+                <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/35 text-xs text-rose-700 dark:text-rose-300 flex flex-wrap items-center gap-1.5">
+                  <Ban className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400 flex-shrink-0" />
                   <span>
                     Account gesperrt
                     {adminProfile.user.bannedAt
@@ -983,25 +994,27 @@ export function FriendProfileClient({
 
               {/* Admin Account Metadata */}
               {adminProfile && (
-                <div className="flex flex-wrap items-center gap-2 pt-0.5 text-[11px] text-slate-400">
+                <div className="flex flex-wrap items-center gap-2 pt-0.5 text-[11px] text-muted-foreground tabular-nums">
                   <span className="inline-flex items-center gap-1">
-                    <Calendar className="w-3 h-3 text-slate-500" />
+                    <Calendar className="w-3 h-3 text-muted-foreground" />
                     <span>
                       Dabei seit {new Date(adminProfile.user.createdAt).toLocaleDateString("de-DE")}
                     </span>
                   </span>
-                  <span className="text-slate-700">•</span>
+                  <span className="text-border-strong">•</span>
                   <span>
                     Letzte Aktivität:{" "}
-                    <strong className="text-slate-300">
+                    <strong className="text-foreground">
                       {new Date(adminProfile.user.lastActivityAt).toLocaleDateString("de-DE")}
                     </strong>
                   </span>
-                  <span className="text-slate-700">•</span>
+                  <span className="text-border-strong">•</span>
                   <span className="inline-flex items-center gap-1">
                     <Bell
                       className={`w-3 h-3 ${
-                        adminProfile.user.watchlistAlertsEnabled ? "text-emerald-400" : "text-slate-500"
+                        adminProfile.user.watchlistAlertsEnabled
+                          ? "text-emerald-600 dark:text-emerald-400"
+                          : "text-muted-foreground"
                       }`}
                     />
                     <span>
@@ -1010,12 +1023,12 @@ export function FriendProfileClient({
                   </span>
                   {adminProfile.user.invitedByUserId && (
                     <>
-                      <span className="text-slate-700">•</span>
+                      <span className="text-border-strong">•</span>
                       <span>
                         Eingeladen von:{" "}
                         <Link
                           href={`/admin/users/${encodeURIComponent(adminProfile.user.invitedByUserId)}`}
-                          className="text-amber-300 font-semibold hover:underline"
+                          className="text-primary-text font-semibold hover:underline"
                         >
                           @{adminProfile.user.invitedByName || "Mitglied"}
                         </Link>
@@ -1027,7 +1040,7 @@ export function FriendProfileClient({
 
               {/* Shared Streaming Subscriptions Banner */}
               <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                <span className="text-[11px] font-semibold text-slate-400">Streaming:</span>
+                <span className="text-[11px] font-semibold text-muted-foreground">Streaming:</span>
                 {friend.subscriptions && friend.subscriptions.length > 0 ? (
                   friend.subscriptions.map((subKey: string) => {
                     const meta = POPULAR_SUBSCRIPTIONS.find((s) => s.key === subKey) || {
@@ -1041,8 +1054,8 @@ export function FriendProfileClient({
                         key={subKey}
                         className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold border ${
                           isShared
-                            ? "bg-amber-500/20 border-amber-500/40 text-amber-300"
-                            : "bg-slate-900 border-slate-800 text-slate-400"
+                            ? "bg-primary-soft border-primary/40 text-primary-text"
+                            : "bg-muted border-border text-muted-foreground"
                         }`}
                         title={isShared ? "Gemeinsames Streaming-Abo!" : undefined}
                       >
@@ -1053,7 +1066,7 @@ export function FriendProfileClient({
                     );
                   })
                 ) : (
-                  <span className="text-[11px] text-slate-500">Keine Abos angegeben</span>
+                  <span className="text-[11px] text-muted-foreground">Keine Abos angegeben</span>
                 )}
               </div>
             </div>
@@ -1066,7 +1079,7 @@ export function FriendProfileClient({
                 href={`/recommendations?tab=ai&prompt=${encodeURIComponent(
                   `Heute will ich mit @${friend.name} einen Film schauen`
                 )}`}
-                className="px-5 py-3 rounded-2xl bg-gradient-to-r from-amber-500 via-fuchsia-500 to-purple-500 hover:from-amber-400 hover:to-purple-400 text-black font-black text-xs sm:text-sm transition shadow-lg shadow-purple-500/20 flex items-center justify-center gap-2 flex-1 sm:flex-initial"
+                className="min-h-[44px] sm:min-h-0 px-5 py-3 rounded-2xl bg-primary hover:bg-primary-hover text-primary-foreground font-black text-xs sm:text-sm transition shadow-xs flex items-center justify-center gap-2 flex-1 sm:flex-initial"
               >
                 <Wand2 className="w-4 h-4" />
                 <span>Filmabend mit @{friend.name} matchen</span>
@@ -1078,13 +1091,13 @@ export function FriendProfileClient({
                 <button
                   type="button"
                   onClick={handleUnfriend}
-                  className="px-4 py-2.5 rounded-2xl bg-slate-950/80 hover:bg-rose-950/60 border border-slate-800 hover:border-rose-500/40 text-slate-400 hover:text-rose-300 text-xs font-semibold transition flex items-center justify-center gap-1.5"
+                  className="min-h-[44px] sm:min-h-0 px-4 py-2.5 rounded-2xl bg-muted/70 hover:bg-rose-500/15 border border-border hover:border-rose-500/40 text-muted-foreground hover:text-rose-700 dark:hover:text-rose-300 text-xs font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   <span>Freundschaft beenden</span>
                 </button>
               ) : requestSent ? (
-                <span className="px-4 py-2.5 rounded-2xl bg-emerald-950/60 border border-emerald-500/40 text-emerald-300 text-xs font-bold flex items-center justify-center gap-1.5">
+                <span className="min-h-[44px] sm:min-h-0 px-4 py-2.5 rounded-2xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-700 dark:text-emerald-300 text-xs font-bold flex items-center justify-center gap-1.5">
                   <Check className="w-3.5 h-3.5" />
                   <span>Anfrage gesendet</span>
                 </span>
@@ -1092,7 +1105,7 @@ export function FriendProfileClient({
                 <button
                   type="button"
                   onClick={handleSendAnonRequest}
-                  className="px-4 py-2.5 rounded-2xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-lg shadow-indigo-500/20"
+                  className="min-h-[44px] sm:min-h-0 px-4 py-2.5 rounded-2xl bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-xs cursor-pointer"
                 >
                   <UserPlus className="w-3.5 h-3.5" />
                   <span>Freundschaftsanfrage senden</span>
@@ -1108,7 +1121,7 @@ export function FriendProfileClient({
                   type="button"
                   disabled={banBusy}
                   onClick={() => handleAdminBanChange(false)}
-                  className="px-4 py-2.5 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500 text-emerald-300 hover:text-black border border-emerald-500/40 text-xs font-bold transition flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                  className="min-h-[44px] sm:min-h-0 px-4 py-2.5 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 text-xs font-bold transition flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
                 >
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   <span>{banBusy ? "Aktualisiert..." : "Nutzer entsperren"}</span>
@@ -1118,52 +1131,56 @@ export function FriendProfileClient({
                   type="button"
                   disabled={banBusy}
                   onClick={() => setBanModalOpen(true)}
-                  className="px-4 py-2.5 rounded-2xl bg-rose-500/15 hover:bg-rose-500 text-rose-300 hover:text-white border border-rose-500/40 text-xs font-bold transition flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                  className="min-h-[44px] sm:min-h-0 px-4 py-2.5 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white border border-rose-600 text-xs font-bold transition flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
                 >
                   <Ban className="w-3.5 h-3.5" />
                   <span>Nutzer sperren</span>
                 </button>
               ))}
-            {requestError && <p className="text-[11px] text-rose-400 text-center">{requestError}</p>}
+            {requestError && (
+              <p className="text-[11px] text-rose-700 dark:text-rose-300 text-center">
+                {requestError}
+              </p>
+            )}
           </div>
         </div>
 
         {/* Quick Stats Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
-          <div className="p-4 rounded-2xl bg-slate-950/60 border border-slate-800/80 text-center space-y-1">
-            <div className="flex items-center justify-center gap-1.5 text-emerald-400">
+          <div className="p-4 rounded-2xl bg-muted/60 border border-border text-center space-y-1">
+            <div className="flex items-center justify-center gap-1.5 text-emerald-700 dark:text-emerald-300">
               <Film className="w-4 h-4" />
-              <span className="text-xl sm:text-2xl font-black">{friendWatched.length}</span>
+              <span className="text-xl sm:text-2xl font-black tabular-nums">{friendWatched.length}</span>
             </div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground tabular-nums">
               Gesehen ({ratingStats.ratedCount} ★)
             </p>
           </div>
 
-          <div className="p-4 rounded-2xl bg-slate-950/60 border border-slate-800/80 text-center space-y-1">
-            <div className="flex items-center justify-center gap-1.5 text-sky-400">
+          <div className="p-4 rounded-2xl bg-muted/60 border border-border text-center space-y-1">
+            <div className="flex items-center justify-center gap-1.5 text-sky-700 dark:text-sky-300">
               <Bookmark className="w-4 h-4" />
-              <span className="text-xl sm:text-2xl font-black">{friendWatchlist.length}</span>
+              <span className="text-xl sm:text-2xl font-black tabular-nums">{friendWatchlist.length}</span>
             </div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Merkliste</p>
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Merkliste</p>
           </div>
 
-          <div className="p-4 rounded-2xl bg-slate-950/60 border border-slate-800/80 text-center space-y-1">
-            <div className="flex items-center justify-center gap-1.5 text-rose-400">
+          <div className="p-4 rounded-2xl bg-muted/60 border border-border text-center space-y-1">
+            <div className="flex items-center justify-center gap-1.5 text-rose-700 dark:text-rose-300">
               <MessageSquare className="w-4 h-4" />
-              <span className="text-xl sm:text-2xl font-black">{friendRecommendations.length}</span>
+              <span className="text-xl sm:text-2xl font-black tabular-nums">{friendRecommendations.length}</span>
             </div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Empfehlungen</p>
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Empfehlungen</p>
           </div>
 
-          <div className="p-4 rounded-2xl bg-slate-950/60 border border-slate-800/80 text-center space-y-1">
-            <div className="flex items-center justify-center gap-1.5 text-amber-400">
-              <Star className="w-4 h-4 fill-amber-400" />
-              <span className="text-xl sm:text-2xl font-black">
+          <div className="p-4 rounded-2xl bg-muted/60 border border-border text-center space-y-1">
+            <div className="flex items-center justify-center gap-1.5 text-primary-text">
+              <Star className="w-4 h-4 fill-primary text-primary" />
+              <span className="text-xl sm:text-2xl font-black tabular-nums">
                 {ratingStats.avgRating ? `${ratingStats.avgRating} ★` : "–"}
               </span>
             </div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Ø Bewertung</p>
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Ø Bewertung</p>
           </div>
         </div>
       </div>
@@ -1180,11 +1197,11 @@ export function FriendProfileClient({
 
       {/* Currently Watching TV Series Spotlight (TV only) */}
       {friendWatching.length > 0 && (
-        <div className="p-5 sm:p-6 rounded-3xl bg-gradient-to-br from-cyan-950/35 via-slate-900/75 to-[#0d1322] border border-cyan-500/30 space-y-4 shadow-xl">
+        <div className="p-5 sm:p-6 rounded-3xl bg-card border border-cyan-500/35 space-y-4 shadow-xs">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <Tv className="w-5 h-5 text-cyan-400" />
-              <h2 className="text-base sm:text-lg font-black text-white">
+              <Tv className="w-5 h-5 text-cyan-700 dark:text-cyan-300" />
+              <h2 className="text-base sm:text-lg font-black text-foreground tabular-nums">
                 @{friend.name} schaut gerade ({friendWatching.length}{" "}
                 {friendWatching.length === 1 ? "Serie" : "Serien"})
               </h2>
@@ -1192,7 +1209,7 @@ export function FriendProfileClient({
             <button
               type="button"
               onClick={() => setActiveTab("watching")}
-              className="text-xs font-bold text-cyan-300 hover:text-cyan-200 transition cursor-pointer"
+              className="min-h-[44px] sm:min-h-0 px-2 text-xs font-bold text-cyan-700 dark:text-cyan-300 hover:underline transition cursor-pointer"
             >
               Alle ansehen →
             </button>
@@ -1210,9 +1227,9 @@ export function FriendProfileClient({
                     posterPath: item.posterPath,
                   })
                 }
-                className="group cursor-pointer flex items-center gap-3 p-3 rounded-2xl bg-slate-950/80 border border-slate-800 hover:border-cyan-400/50 transition"
+                className="group cursor-pointer flex items-center gap-3 p-3 rounded-2xl bg-muted/50 hover:bg-muted border border-border hover:border-cyan-500/45 transition"
               >
-                <div className="relative w-12 h-16 rounded-xl overflow-hidden bg-slate-900 flex-shrink-0 border border-slate-800">
+                <div className="relative w-12 h-16 rounded-xl overflow-hidden bg-muted flex-shrink-0 border border-border">
                   {item.posterPath ? (
                     <Image
                       src={`https://image.tmdb.org/t/p/w185${item.posterPath}`}
@@ -1222,22 +1239,22 @@ export function FriendProfileClient({
                       className="object-cover"
                     />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center text-slate-600">
+                    <div className="w-full h-full flex items-center justify-center text-muted-foreground">
                       <Tv className="w-5 h-5" />
                     </div>
                   )}
                 </div>
                 <div className="flex-1 min-w-0 space-y-1">
-                  <h3 className="text-xs sm:text-sm font-bold text-white group-hover:text-cyan-300 transition truncate">
+                  <h3 className="text-xs sm:text-sm font-bold text-foreground group-hover:text-cyan-700 dark:group-hover:text-cyan-300 transition truncate">
                     {item.title}
                   </h3>
-                  <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-                    <span className="px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 font-bold">
+                  <div className="flex flex-wrap items-center gap-1.5 text-[11px] tabular-nums">
+                    <span className="px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30 font-bold">
                       {formatWatchedSeasons(item.watchedSeasons, item.totalSeasons)}
                     </span>
                     {item.rating && (
-                      <span className="px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30 font-bold flex items-center gap-0.5">
-                        <Star className="w-2.5 h-2.5 fill-amber-400 text-amber-400" />
+                      <span className="px-1.5 py-0.5 rounded-md bg-primary-soft text-primary-text border border-primary/35 font-bold flex items-center gap-0.5">
+                        <Star className="w-2.5 h-2.5 fill-primary text-primary" />
                         <span>{item.rating}★</span>
                       </span>
                     )}
@@ -1312,7 +1329,7 @@ export function FriendProfileClient({
                         strokeLinecap="round"
                         strokeDasharray={ringCircumference}
                         strokeDashoffset={ringOffset}
-                        className="text-emerald-400"
+                        className="text-emerald-600 dark:text-emerald-400"
                       />
                     </svg>
                     <span className="absolute text-[11px] font-black text-foreground tabular-nums">
@@ -1323,7 +1340,7 @@ export function FriendProfileClient({
                     <p className="text-lg font-black text-foreground leading-none tabular-nums">
                       {score}%
                     </p>
-                    <p className="text-[11px] font-semibold text-emerald-400 mt-1">
+                    <p className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 mt-1">
                       {scoreLabel}
                     </p>
                   </div>
@@ -1345,7 +1362,7 @@ export function FriendProfileClient({
                     <button
                       type="button"
                       onClick={() => setShowAllAgreed((prev) => !prev)}
-                      className="text-xs font-semibold text-primary-text hover:underline cursor-pointer"
+                      className="min-h-[44px] sm:min-h-0 px-2 text-xs font-semibold text-primary-text hover:underline cursor-pointer"
                     >
                       {showAllAgreed ? "Weniger anzeigen" : `Alle ${agreedList.length} zeigen`}
                     </button>
@@ -1420,7 +1437,7 @@ export function FriendProfileClient({
         <div
           role="tablist"
           aria-label="Profil-Bereiche"
-          className="scroll-fade-x flex items-center gap-2 overflow-x-auto no-scrollbar border-b border-slate-800 pb-4"
+          className="scroll-fade-x flex flex-nowrap items-center gap-1 p-1 rounded-xl bg-muted border border-border overflow-x-auto no-scrollbar"
         >
           {tabs.map((tab) => {
             const Icon = tab.icon;
@@ -1433,11 +1450,13 @@ export function FriendProfileClient({
                 role="tab"
                 aria-selected={selected}
                 onClick={() => setActiveTab(tab.id)}
-                className={`relative flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition whitespace-nowrap flex-shrink-0 cursor-pointer ${
-                  selected ? tab.activeClass : tab.inactiveClass
+                className={`relative flex items-center gap-2 min-h-[44px] sm:min-h-0 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition whitespace-nowrap flex-shrink-0 cursor-pointer tabular-nums ${
+                  selected
+                    ? "bg-card text-foreground shadow-sm border border-border after:content-[''] after:absolute after:inset-x-2.5 after:bottom-0.5 after:h-0.5 after:rounded-full after:bg-primary"
+                    : "text-muted-foreground hover:text-foreground border border-transparent"
                 }`}
               >
-                <Icon className="w-4 h-4" />
+                <Icon className={`w-4 h-4 ${selected ? tab.iconColor : ""}`} />
                 <span>
                   {tab.label} ({tab.count})
                 </span>
@@ -1450,20 +1469,20 @@ export function FriendProfileClient({
         {(effectiveTab === "watched" || effectiveTab === "watchlist") && (
           <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
             <div className="relative flex-1 max-w-md">
-              <Search className="w-4 h-4 text-slate-500 absolute left-3 top-2.5 pointer-events-none" />
+              <Search className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="search"
                 value={searchFilter}
                 onChange={(e) => setSearchFilter(e.target.value)}
                 placeholder="Titel durchsuchen..."
-                className="w-full bg-slate-900/90 border border-slate-800 focus:border-amber-400 rounded-xl py-2 pl-9 pr-8 text-xs text-white placeholder-slate-500 focus:outline-none"
+                className="w-full min-h-[44px] sm:min-h-0 bg-input border border-border focus:border-primary rounded-xl py-2 pl-9 pr-9 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none"
               />
               {searchFilter && (
                 <button
                   type="button"
                   onClick={() => setSearchFilter("")}
                   aria-label="Suche leeren"
-                  className="absolute right-2.5 top-2.5 text-slate-400 hover:text-white"
+                  className="absolute right-1 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 p-1.5 flex items-center justify-center text-muted-foreground hover:text-foreground cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -1471,16 +1490,16 @@ export function FriendProfileClient({
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <div className="flex items-center bg-slate-900 p-1 rounded-xl border border-slate-800">
+              <div className="flex items-center bg-muted p-1 rounded-xl border border-border">
                 {(["ALL", "movie", "tv"] as const).map((t) => (
                   <button
                     key={t}
                     type="button"
                     onClick={() => setFilterType(t)}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-bold transition ${
+                    className={`min-h-[44px] sm:min-h-0 px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
                       filterType === t
-                        ? "bg-slate-800 text-white"
-                        : "text-slate-400 hover:text-white"
+                        ? "bg-card text-foreground shadow-xs border border-border"
+                        : "text-muted-foreground hover:text-foreground border border-transparent"
                     }`}
                   >
                     {t === "ALL" ? "Alle" : t === "movie" ? "Filme" : "Serien"}
@@ -1489,16 +1508,16 @@ export function FriendProfileClient({
               </div>
 
               {effectiveTab === "watched" && (
-                <div className="flex items-center bg-slate-900 p-1 rounded-xl border border-slate-800 overflow-x-auto">
+                <div className="flex items-center bg-muted p-1 rounded-xl border border-border overflow-x-auto">
                   {RATING_FILTER_OPTIONS.map(([value, label]) => (
                     <button
                       key={value}
                       type="button"
                       onClick={() => setRatingFilter(value)}
-                      className={`px-2.5 py-1 rounded-lg text-xs font-bold transition whitespace-nowrap ${
+                      className={`min-h-[44px] sm:min-h-0 px-2.5 py-1 rounded-lg text-xs font-bold transition whitespace-nowrap cursor-pointer tabular-nums ${
                         ratingFilter === value
-                          ? "bg-amber-500 text-black"
-                          : "text-slate-400 hover:text-white"
+                          ? "bg-primary text-primary-foreground"
+                          : "text-muted-foreground hover:text-foreground"
                       }`}
                     >
                       {label}
@@ -1507,13 +1526,13 @@ export function FriendProfileClient({
                 </div>
               )}
 
-              <label className="flex items-center gap-1.5 bg-slate-900 px-2.5 py-1.5 rounded-xl border border-slate-800 text-xs text-slate-400">
-                <ArrowUpDown className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />
+              <label className="min-h-[44px] sm:min-h-0 flex items-center gap-1.5 bg-input px-2.5 py-1.5 rounded-xl border border-border text-xs text-muted-foreground">
+                <ArrowUpDown className="w-3.5 h-3.5 text-muted-foreground" aria-hidden="true" />
                 <select
                   aria-label="Sortierung"
                   value={effectiveTab === "watchlist" && sortBy.startsWith("rating_") ? "recent" : sortBy}
                   onChange={(e) => setSortBy(e.target.value as SortMode)}
-                  className="bg-transparent text-xs font-bold text-white focus:outline-none"
+                  className="bg-transparent text-xs font-bold text-foreground focus:outline-none cursor-pointer"
                 >
                   {effectiveTab === "watched" && <option value="rating_desc">Beste Bewertung</option>}
                   {effectiveTab === "watched" && <option value="rating_asc">Niedrigste Bewertung</option>}
@@ -1530,10 +1549,10 @@ export function FriendProfileClient({
           <div role="tabpanel" aria-labelledby="profile-tab-watched" className="space-y-4">
             {/* Compact Interactive Star Rating Distribution */}
             {ratingStats.ratedCount > 0 && (
-              <div className="p-4 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-2.5">
+              <div className="p-4 rounded-2xl bg-card border border-border space-y-2.5 shadow-xs">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <span className="font-bold text-slate-200 flex items-center gap-1.5">
-                    <Star className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />
+                  <span className="font-bold text-foreground flex items-center gap-1.5 tabular-nums">
+                    <Star className="w-3.5 h-3.5 text-primary fill-primary" />
                     <span>
                       Bewertungsverteilung ({ratingStats.ratedCount} bewertet
                       {ratingStats.unratedCount > 0 ? `, ${ratingStats.unratedCount} ohne Sterne` : ""})
@@ -1547,7 +1566,7 @@ export function FriendProfileClient({
                         setRatingFilter("ALL");
                         setSearchFilter("");
                       }}
-                      className="text-[11px] font-bold text-amber-400 hover:underline"
+                      className="min-h-[44px] sm:min-h-0 text-[11px] font-bold text-primary-text hover:underline cursor-pointer tabular-nums"
                     >
                       Filter zurücksetzen ({filteredWatched.length}/{friendWatched.length})
                     </button>
@@ -1563,21 +1582,21 @@ export function FriendProfileClient({
                         type="button"
                         disabled={b.count === 0}
                         onClick={() => setRatingFilter(active ? "ALL" : key)}
-                        className={`flex flex-col items-center gap-1 px-2 py-1.5 rounded-xl border text-[11px] transition disabled:opacity-35 ${
+                        className={`flex flex-col items-center gap-1 px-2 py-1.5 rounded-xl border text-[11px] transition disabled:opacity-35 cursor-pointer tabular-nums ${
                           active
-                            ? "bg-amber-500 text-black border-amber-300 font-black"
-                            : "bg-slate-950/70 hover:bg-slate-800/80 border-slate-800 text-slate-300"
+                            ? "bg-primary text-primary-foreground border-primary font-black"
+                            : "bg-muted/60 hover:bg-muted border-border text-foreground"
                         }`}
                         title={`${b.count} Titel mit ${b.score} Sternen`}
                       >
                         <span className="font-bold">{b.score}★</span>
-                        <div className="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                        <div className={`w-full h-1.5 rounded-full overflow-hidden ${active ? "bg-primary-foreground/20" : "bg-muted"}`}>
                           <div
-                            className={`h-full rounded-full ${active ? "bg-black/60" : "bg-amber-400"}`}
+                            className={`h-full rounded-full ${active ? "bg-primary-foreground/80" : "bg-primary"}`}
                             style={{ width: `${b.count > 0 ? Math.max(15, b.percent) : 0}%` }}
                           />
                         </div>
-                        <span className="text-[10px] font-mono">{b.count}</span>
+                        <span className="text-[10px] font-mono tabular-nums">{b.count}</span>
                       </button>
                     );
                   })}
@@ -1586,10 +1605,10 @@ export function FriendProfileClient({
             )}
 
             {filteredWatched.length === 0 ? (
-              <div className="p-12 rounded-3xl bg-slate-900/40 border border-dashed border-slate-800 text-center space-y-2">
-                <Film className="w-8 h-8 text-slate-600 mx-auto" />
-                <p className="text-sm font-bold text-slate-300">Keine Titel für diesen Filter gefunden.</p>
-                <p className="text-xs text-slate-500">
+              <div className="p-12 rounded-3xl bg-card border border-dashed border-border text-center space-y-2">
+                <Film className="w-8 h-8 text-muted-foreground mx-auto" />
+                <p className="text-sm font-bold text-foreground">Keine Titel für diesen Filter gefunden.</p>
+                <p className="text-xs text-muted-foreground">
                   {friend.name} hat hierfür noch keine passenden Einträge gespeichert.
                 </p>
               </div>
@@ -1604,20 +1623,20 @@ export function FriendProfileClient({
                     index: idx,
                     accentColor: "emerald",
                     badge: (
-                      <div className="absolute top-2 left-2 px-2 py-0.5 rounded-lg bg-black/80 backdrop-blur-md border border-amber-500/40 text-amber-300 text-xs font-black flex items-center gap-1 shadow">
+                      <div className="absolute top-2 left-2 px-2 py-0.5 rounded-lg bg-black/80 backdrop-blur-md border border-amber-500/40 text-amber-300 text-xs font-black flex items-center gap-1 shadow tabular-nums">
                         <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
                         <span>{item.rating ? `${item.rating}★` : "Gesehen"}</span>
                       </div>
                     ),
                     topRightBadge: (
-                      <div className="absolute top-2 right-2 px-1.5 py-0.5 rounded-md bg-slate-950/80 text-[10px] text-slate-300 font-bold uppercase tracking-wider">
+                      <div className="absolute top-2 right-2 px-1.5 py-0.5 rounded-md bg-black/80 text-[10px] text-white font-bold uppercase tracking-wider">
                         {item.mediaType === "movie" ? "Film" : "Serie"}
                       </div>
                     ),
                     footerContent: (
-                      <div className="pt-1 border-t border-slate-800/80 flex items-center justify-between text-[11px]">
+                      <div className="pt-1 border-t border-border flex items-center justify-between text-[11px]">
                         {myWatched ? (
-                          <span className="text-emerald-400 font-semibold flex items-center gap-1">
+                          <span className="text-emerald-700 dark:text-emerald-300 font-semibold flex items-center gap-1 tabular-nums">
                             <Check className="w-3 h-3 stroke-[3]" />
                             <span>Du: {myWatched.rating ? `${myWatched.rating}★` : "Gesehen"}</span>
                           </span>
@@ -1642,12 +1661,12 @@ export function FriendProfileClient({
         {effectiveTab === "watching" && (
           <div role="tabpanel" aria-labelledby="profile-tab-watching" className="space-y-4">
             {friendWatching.length === 0 ? (
-              <div className="p-12 rounded-3xl bg-slate-900/40 border border-dashed border-slate-800 text-center space-y-2">
-                <Tv className="w-8 h-8 text-slate-600 mx-auto" />
-                <p className="text-sm font-bold text-slate-300">
+              <div className="p-12 rounded-3xl bg-card border border-dashed border-border text-center space-y-2">
+                <Tv className="w-8 h-8 text-muted-foreground mx-auto" />
+                <p className="text-sm font-bold text-foreground">
                   Aktuell keine Serien im Status &bdquo;Schaue ich gerade&ldquo;.
                 </p>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-muted-foreground">
                   Sobald {friend.name} eine laufende Serie markiert, erscheint sie hier inkl. aktuellem Staffel-Stand.
                 </p>
               </div>
@@ -1661,13 +1680,13 @@ export function FriendProfileClient({
                     mediaTypeOverride: "tv",
                     fallbackIcon: <Tv className="w-8 h-8" />,
                     badge: (
-                      <div className="absolute top-2 left-2 px-2 py-0.5 rounded-lg bg-cyan-400/95 text-black text-[10px] font-black shadow flex items-center gap-1">
+                      <div className="absolute top-2 left-2 px-2 py-0.5 rounded-lg bg-black/80 backdrop-blur-md border border-cyan-400/40 text-cyan-300 text-[10px] font-black shadow flex items-center gap-1 tabular-nums">
                         <Tv className="w-3 h-3" />
                         <span>{formatWatchedSeasons(item.watchedSeasons, item.totalSeasons)}</span>
                       </div>
                     ),
                     topRightBadge: item.rating ? (
-                      <div className="absolute top-2 right-2 px-2 py-0.5 rounded-lg bg-black/80 border border-amber-500/40 text-amber-300 text-xs font-black flex items-center gap-1 shadow">
+                      <div className="absolute top-2 right-2 px-2 py-0.5 rounded-lg bg-black/80 border border-amber-500/40 text-amber-300 text-xs font-black flex items-center gap-1 shadow tabular-nums">
                         <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
                         <span>{item.rating}★</span>
                       </div>
@@ -1690,10 +1709,10 @@ export function FriendProfileClient({
         {effectiveTab === "watchlist" && (
           <div role="tabpanel" aria-labelledby="profile-tab-watchlist" className="space-y-4">
             {filteredWatchlist.length === 0 ? (
-              <div className="p-12 rounded-3xl bg-slate-900/40 border border-dashed border-slate-800 text-center space-y-2">
-                <Bookmark className="w-8 h-8 text-slate-600 mx-auto" />
-                <p className="text-sm font-bold text-slate-300">Merkliste ist aktuell leer.</p>
-                <p className="text-xs text-slate-500">
+              <div className="p-12 rounded-3xl bg-card border border-dashed border-border text-center space-y-2">
+                <Bookmark className="w-8 h-8 text-muted-foreground mx-auto" />
+                <p className="text-sm font-bold text-foreground">Merkliste ist aktuell leer.</p>
+                <p className="text-xs text-muted-foreground">
                   {friend.name} hat aktuell keine passenden ungesehenen Titel auf der Watchlist.
                 </p>
               </div>
@@ -1708,15 +1727,15 @@ export function FriendProfileClient({
                     index: idx,
                     accentColor: "sky",
                     badge: (
-                      <div className="absolute top-2 left-2 px-2 py-0.5 rounded-lg bg-sky-500/90 text-black text-[10px] font-black shadow flex items-center gap-1">
-                        <Bookmark className="w-3 h-3 fill-black" />
+                      <div className="absolute top-2 left-2 px-2 py-0.5 rounded-lg bg-black/80 backdrop-blur-md border border-sky-400/40 text-sky-300 text-[10px] font-black shadow flex items-center gap-1">
+                        <Bookmark className="w-3 h-3 fill-sky-300" />
                         <span>Will @{friend.name} schauen</span>
                       </div>
                     ),
                     footerContent: (
-                      <div className="pt-1 border-t border-slate-800/80 flex items-center justify-between text-[11px]">
+                      <div className="pt-1 border-t border-border flex items-center justify-between text-[11px]">
                         {isWatchedByMe ? (
-                          <span className="text-emerald-400 font-semibold flex items-center gap-1">
+                          <span className="text-emerald-700 dark:text-emerald-300 font-semibold flex items-center gap-1">
                             <Check className="w-3 h-3 stroke-[3]" />
                             <span>Du hast ihn schon gesehen</span>
                           </span>
@@ -1741,10 +1760,10 @@ export function FriendProfileClient({
         {effectiveTab === "recommendations" && (
           <div role="tabpanel" aria-labelledby="profile-tab-recommendations" className="space-y-4">
             {friendRecommendations.length === 0 ? (
-              <div className="p-12 rounded-3xl bg-slate-900/40 border border-dashed border-slate-800 text-center space-y-2">
-                <MessageSquare className="w-8 h-8 text-slate-600 mx-auto" />
-                <p className="text-sm font-bold text-slate-300">Noch keine Tipps veröffentlicht.</p>
-                <p className="text-xs text-slate-500">
+              <div className="p-12 rounded-3xl bg-card border border-dashed border-border text-center space-y-2">
+                <MessageSquare className="w-8 h-8 text-muted-foreground mx-auto" />
+                <p className="text-sm font-bold text-foreground">Noch keine Tipps veröffentlicht.</p>
+                <p className="text-xs text-muted-foreground">
                   @{friend.name} hat noch keine Filmempfehlungen für den Freundeskreis gepostet.
                 </p>
               </div>
@@ -1761,11 +1780,11 @@ export function FriendProfileClient({
                         posterPath: rec.posterPath,
                       })
                     }
-                    className="p-5 rounded-3xl bg-slate-900/70 border border-slate-800 hover:border-rose-500/40 cursor-pointer transition shadow-lg space-y-3.5 group"
+                    className="p-5 rounded-3xl bg-card border border-border hover:border-rose-500/40 cursor-pointer transition shadow-xs space-y-3.5 group"
                   >
                     <div className="flex gap-4">
                       {rec.posterPath ? (
-                        <div className="relative w-16 aspect-[2/3] rounded-xl overflow-hidden bg-slate-950 flex-shrink-0 border border-slate-800">
+                        <div className="relative w-16 aspect-[2/3] rounded-xl overflow-hidden bg-muted flex-shrink-0 border border-border">
                           <Image
                             src={`https://image.tmdb.org/t/p/w185${rec.posterPath}`}
                             alt={rec.title}
@@ -1775,31 +1794,31 @@ export function FriendProfileClient({
                           />
                         </div>
                       ) : (
-                        <div className="w-16 aspect-[2/3] rounded-xl bg-slate-950 flex items-center justify-center text-slate-600 flex-shrink-0">
+                        <div className="w-16 aspect-[2/3] rounded-xl bg-muted border border-border flex items-center justify-center text-muted-foreground flex-shrink-0">
                           <Film className="w-6 h-6" />
                         </div>
                       )}
 
                       <div className="flex-1 min-w-0 space-y-1">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-[11px] text-slate-400 font-semibold">
+                          <span className="text-[11px] text-muted-foreground font-semibold tabular-nums">
                             {rec.releaseYear || ""} • {rec.mediaType === "movie" ? "Film" : "Serie"}
                             {isAdminView && rec.createdAt
                               ? ` • ${new Date(rec.createdAt).toLocaleDateString("de-DE")}`
                               : ""}
                           </span>
-                          <span className="px-2 py-0.5 rounded-lg bg-amber-500/20 text-amber-300 font-black text-xs border border-amber-500/30 flex items-center gap-1">
-                            <Star className="w-3 h-3 fill-amber-400" />
+                          <span className="px-2 py-0.5 rounded-lg bg-primary-soft text-primary-text font-black text-xs border border-primary/35 flex items-center gap-1 tabular-nums">
+                            <Star className="w-3 h-3 fill-primary text-primary" />
                             <span>{rec.rating}/10★</span>
                           </span>
                         </div>
 
-                        <h3 className="text-base font-bold text-white group-hover:text-rose-300 transition truncate">
+                        <h3 className="text-base font-bold text-foreground group-hover:text-rose-700 dark:group-hover:text-rose-300 transition truncate">
                           {rec.title}
                         </h3>
 
                         {rec.comment ? (
-                          <p className="text-xs text-slate-300 italic line-clamp-3">
+                          <p className="text-xs text-muted-foreground italic line-clamp-3">
                             &ldquo;{rec.comment}&rdquo;
                           </p>
                         ) : null}
@@ -1808,8 +1827,8 @@ export function FriendProfileClient({
 
                     <div className="flex flex-wrap items-center gap-2">
                       {rec.targetNames && rec.targetNames.length > 0 ? (
-                        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-purple-500/15 border border-purple-500/30 text-[10px] text-purple-300 font-bold w-fit">
-                          <Sparkles className="w-3 h-3 text-purple-400" />
+                        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-purple-500/15 border border-purple-500/30 text-[10px] text-purple-700 dark:text-purple-300 font-bold w-fit">
+                          <Sparkles className="w-3 h-3" />
                           <span>
                             {isAdminView || rec.targetNames.some((t) => t.startsWith("@"))
                               ? `Für ${rec.targetNames.join(", ")} empfohlen`
@@ -1817,13 +1836,13 @@ export function FriendProfileClient({
                           </span>
                         </div>
                       ) : isAdminView ? (
-                        <span className="px-2 py-0.5 rounded-lg bg-slate-950 border border-slate-800 text-[10px] text-slate-400 font-semibold">
+                        <span className="px-2 py-0.5 rounded-lg bg-muted border border-border text-[10px] text-muted-foreground font-semibold">
                           An alle Freunde
                         </span>
                       ) : null}
 
                       {isAdminView && (
-                        <span className="text-[10px] text-slate-500 font-semibold">
+                        <span className="text-[10px] text-muted-foreground font-semibold tabular-nums">
                           👍 {rec.upvoterIds.length} · 💬 {rec.replies?.length || 0}
                         </span>
                       )}
@@ -1834,7 +1853,7 @@ export function FriendProfileClient({
                         {rec.tags.map((tag, idx) => (
                           <span
                             key={idx}
-                            className="px-2 py-0.5 rounded-md bg-slate-950 border border-slate-800 text-[10px] text-slate-300 font-semibold"
+                            className="px-2 py-0.5 rounded-md bg-muted border border-border text-[10px] text-foreground font-semibold"
                           >
                             {tag}
                           </span>
@@ -1852,10 +1871,10 @@ export function FriendProfileClient({
         {effectiveTab === "collections" && isAdminView && (
           <div role="tabpanel" aria-labelledby="profile-tab-collections" className="space-y-4">
             {profileCollections.length === 0 ? (
-              <div className="p-12 rounded-3xl bg-slate-900/40 border border-dashed border-slate-800 text-center space-y-2">
-                <Layers className="w-8 h-8 text-slate-600 mx-auto" />
-                <p className="text-sm font-bold text-slate-300">Keine eigenen Kollektionen.</p>
-                <p className="text-xs text-slate-500">
+              <div className="p-12 rounded-3xl bg-card border border-dashed border-border text-center space-y-2">
+                <Layers className="w-8 h-8 text-muted-foreground mx-auto" />
+                <p className="text-sm font-bold text-foreground">Keine eigenen Kollektionen.</p>
+                <p className="text-xs text-muted-foreground">
                   {friend.name} hat noch keine eigenen Film-Kollektionen angelegt.
                 </p>
               </div>
@@ -1868,12 +1887,12 @@ export function FriendProfileClient({
                   return (
                     <div
                       key={col.id}
-                      className="p-5 rounded-3xl bg-slate-900/70 border border-slate-800 space-y-3 shadow-lg"
+                      className="p-5 rounded-3xl bg-card border border-border space-y-3 shadow-xs"
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="space-y-1 min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
-                            <h3 className="text-base font-black text-white truncate">
+                            <h3 className="text-base font-black text-foreground truncate">
                               {col.emoji} {col.name}
                             </h3>
                             <span
@@ -1884,12 +1903,12 @@ export function FriendProfileClient({
                             </span>
                           </div>
                           {col.description && (
-                            <p className="text-xs text-slate-400 line-clamp-2">{col.description}</p>
+                            <p className="text-xs text-muted-foreground line-clamp-2">{col.description}</p>
                           )}
                         </div>
                         <Link
                           href={`/collections/${col.id}`}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-[11px] font-bold text-amber-300 flex-shrink-0"
+                          className="inline-flex items-center gap-1 min-h-[44px] sm:min-h-0 px-2.5 py-1 rounded-lg bg-muted hover:bg-secondary border border-border text-[11px] font-bold text-primary-text flex-shrink-0"
                         >
                           <span>Öffnen</span>
                           <ExternalLink className="w-3 h-3" />
@@ -1909,7 +1928,7 @@ export function FriendProfileClient({
                                 posterPath: m.posterPath,
                               })
                             }
-                            className="px-2.5 py-1 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 hover:border-purple-500/40 text-[11px] text-slate-200 font-semibold transition cursor-pointer"
+                            className="min-h-[44px] sm:min-h-0 px-2.5 py-1 rounded-lg bg-muted/70 hover:bg-muted border border-border hover:border-primary/40 text-[11px] text-foreground font-semibold transition cursor-pointer tabular-nums"
                           >
                             {m.title} {m.releaseYear ? `(${m.releaseYear})` : ""}
                           </button>
@@ -1927,12 +1946,12 @@ export function FriendProfileClient({
         {effectiveTab === "network" && isAdminView && (
           <div role="tabpanel" aria-labelledby="profile-tab-network" className="space-y-6">
             <div className="space-y-3">
-              <h3 className="text-sm font-black text-white uppercase tracking-wider flex items-center gap-2">
-                <Users className="w-4 h-4 text-amber-400" />
+              <h3 className="text-sm font-black text-foreground uppercase tracking-wider flex items-center gap-2 tabular-nums">
+                <Users className="w-4 h-4 text-primary-text" />
                 <span>Befreundete Nutzer ({profileFriends.length})</span>
               </h3>
               {profileFriends.length === 0 ? (
-                <div className="p-8 rounded-2xl bg-slate-900/40 border border-dashed border-slate-800 text-center text-xs text-slate-500">
+                <div className="p-8 rounded-2xl bg-card border border-dashed border-border text-center text-xs text-muted-foreground">
                   {friend.name} hat aktuell noch keine bestätigten Freunde.
                 </div>
               ) : (
@@ -1941,24 +1960,24 @@ export function FriendProfileClient({
                     <Link
                       key={pf.id}
                       href={`/admin/users/${encodeURIComponent(pf.id)}`}
-                      className="flex items-center gap-3 p-3.5 rounded-2xl bg-slate-900/70 hover:bg-slate-800/80 border border-slate-800 hover:border-amber-500/40 transition group"
+                      className="flex items-center gap-3 p-3.5 rounded-2xl bg-card hover:bg-muted border border-border hover:border-primary/40 transition group shadow-xs"
                     >
                       {pf.image ? (
-                        <div className="relative w-10 h-10 rounded-xl overflow-hidden border border-slate-700 flex-shrink-0">
+                        <div className="relative w-10 h-10 rounded-xl overflow-hidden border border-border flex-shrink-0">
                           <Image src={pf.image} alt={pf.name} fill sizes="40px" className="object-cover" />
                         </div>
                       ) : (
-                        <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-500 to-amber-500 flex items-center justify-center text-black font-black text-sm flex-shrink-0">
+                        <div className="w-10 h-10 rounded-xl bg-primary-soft border border-primary/30 flex items-center justify-center text-primary-text font-black text-sm flex-shrink-0">
                           {pf.name.slice(0, 1)}
                         </div>
                       )}
                       <div className="min-w-0 flex-1">
-                        <p className="text-xs font-bold text-white group-hover:text-amber-300 truncate">
+                        <p className="text-xs font-bold text-foreground group-hover:text-primary-text truncate">
                           {pf.name}
                         </p>
-                        <p className="text-[11px] text-slate-400 truncate">{pf.email}</p>
+                        <p className="text-[11px] text-muted-foreground truncate">{pf.email}</p>
                       </div>
-                      <ExternalLink className="w-3.5 h-3.5 text-slate-500 group-hover:text-amber-400 flex-shrink-0" />
+                      <ExternalLink className="w-3.5 h-3.5 text-muted-foreground group-hover:text-primary-text flex-shrink-0" />
                     </Link>
                   ))}
                 </div>
@@ -1967,8 +1986,8 @@ export function FriendProfileClient({
 
             {adminProfile?.invitedUsers && adminProfile.invitedUsers.length > 0 && (
               <div className="space-y-3">
-                <h3 className="text-sm font-black text-white uppercase tracking-wider flex items-center gap-2">
-                  <UserPlus className="w-4 h-4 text-amber-400" />
+                <h3 className="text-sm font-black text-foreground uppercase tracking-wider flex items-center gap-2 tabular-nums">
+                  <UserPlus className="w-4 h-4 text-primary-text" />
                   <span>Von {friend.name} eingeladene Nutzer ({adminProfile.invitedUsers.length})</span>
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
@@ -1976,25 +1995,25 @@ export function FriendProfileClient({
                     <Link
                       key={iu.id}
                       href={`/admin/users/${encodeURIComponent(iu.id)}`}
-                      className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-900/70 hover:bg-slate-800/80 border border-slate-800 hover:border-amber-500/40 transition group"
+                      className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-card hover:bg-muted border border-border hover:border-primary/40 transition group shadow-xs"
                     >
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
-                          <p className="text-xs font-bold text-white group-hover:text-amber-300 truncate">
+                          <p className="text-xs font-bold text-foreground group-hover:text-primary-text truncate">
                             {iu.name}
                           </p>
                           {iu.isBanned && (
-                            <span className="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[9px] font-bold">
+                            <span className="px-1.5 py-0.5 rounded bg-rose-500/15 border border-rose-500/35 text-rose-700 dark:text-rose-300 text-[9px] font-bold">
                               GESPERRT
                             </span>
                           )}
                         </div>
-                        <p className="text-[11px] text-slate-400 truncate">{iu.email}</p>
-                        <p className="text-[10px] text-slate-500">
+                        <p className="text-[11px] text-muted-foreground truncate">{iu.email}</p>
+                        <p className="text-[10px] text-muted-foreground tabular-nums">
                           Registriert am {new Date(iu.createdAt).toLocaleDateString("de-DE")}
                         </p>
                       </div>
-                      <ExternalLink className="w-3.5 h-3.5 text-slate-500 group-hover:text-amber-400 flex-shrink-0" />
+                      <ExternalLink className="w-3.5 h-3.5 text-muted-foreground group-hover:text-primary-text flex-shrink-0" />
                     </Link>
                   ))}
                 </div>
@@ -2003,21 +2022,21 @@ export function FriendProfileClient({
 
             {profileFriendGroups.length > 0 && (
               <div className="space-y-3">
-                <h3 className="text-sm font-black text-white uppercase tracking-wider">
+                <h3 className="text-sm font-black text-foreground uppercase tracking-wider tabular-nums">
                   CineCrews / Gruppen ({profileFriendGroups.length})
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                   {profileFriendGroups.map((grp) => (
                     <div
                       key={grp.id}
-                      className="p-4 rounded-2xl bg-slate-900/70 border border-slate-800 space-y-2"
+                      className="p-4 rounded-2xl bg-card border border-border space-y-2 shadow-xs"
                     >
                       <div className="flex items-center gap-2">
                         <span className="text-xl">{grp.emoji}</span>
                         <div>
-                          <p className="text-sm font-bold text-white">{grp.name}</p>
+                          <p className="text-sm font-bold text-foreground">{grp.name}</p>
                           {grp.ownerName && (
-                            <p className="text-[10px] text-slate-500">Erstellt von {grp.ownerName}</p>
+                            <p className="text-[10px] text-muted-foreground">Erstellt von {grp.ownerName}</p>
                           )}
                         </div>
                       </div>
@@ -2025,7 +2044,7 @@ export function FriendProfileClient({
                         {grp.memberNames.map((m) => (
                           <span
                             key={m}
-                            className="px-2 py-0.5 rounded-md bg-slate-950 border border-slate-800 text-[10px] text-slate-300 font-semibold"
+                            className="px-2 py-0.5 rounded-md bg-muted border border-border text-[10px] text-foreground font-semibold"
                           >
                             @{m}
                           </span>

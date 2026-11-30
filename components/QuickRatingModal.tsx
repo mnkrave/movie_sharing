@@ -132,13 +132,13 @@ export function QuickRatingModal({
       onClose={onClose}
       ariaLabel={`${target.title} bewerten`}
       maxWidthClass="max-w-sm"
-      panelClassName="bg-[#0b101d] border-0 sm:border sm:border-slate-800 max-h-[90dvh]"
+      panelClassName="bg-card border-0 sm:border sm:border-border max-h-[90dvh] text-foreground"
     >
         <div className="overflow-y-auto overscroll-contain p-5 sm:p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:pb-6 relative text-center">
           <button
             type="button"
             onClick={onClose}
-            className="absolute top-3 right-3 sm:top-4 sm:right-4 min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center text-slate-400 hover:text-white p-2 sm:p-1.5 rounded-lg hover:bg-slate-800 transition"
+            className="absolute top-3 right-3 sm:top-4 sm:right-4 min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center text-muted-foreground hover:text-foreground p-2 sm:p-1.5 rounded-lg hover:bg-muted transition cursor-pointer"
             aria-label="Schließen"
           >
             <X className="w-4 h-4" />
@@ -146,7 +146,7 @@ export function QuickRatingModal({
 
         {/* Thumbnail & Title */}
         <div className="flex items-center gap-3.5 text-left mb-3">
-          <div className="w-12 h-16 rounded-xl overflow-hidden bg-slate-900 border border-slate-700/60 relative flex-shrink-0 shadow">
+          <div className="w-12 h-16 rounded-xl overflow-hidden bg-muted border border-border relative flex-shrink-0 shadow-xs">
             {target.posterPath ? (
               <Image
                 src={`https://image.tmdb.org/t/p/w185${target.posterPath}`}
@@ -156,20 +156,20 @@ export function QuickRatingModal({
                 sizes="48px"
               />
             ) : (
-              <div className="w-full h-full flex items-center justify-center text-slate-600">
+              <div className="w-full h-full flex items-center justify-center text-muted-foreground">
                 {target.mediaType === "tv" ? <Tv className="w-5 h-5" /> : <Film className="w-5 h-5" />}
               </div>
             )}
           </div>
-          <div className="flex-1 min-w-0">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-amber-400">
+          <div className="flex-1 min-w-0 pr-8">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-primary-text">
               {target.mediaType === "tv" ? "Serie bewerten" : "Film bewerten"}
             </span>
-            <h3 className="text-base font-extrabold text-white truncate leading-snug">
+            <h3 className="text-base font-extrabold text-foreground truncate leading-snug">
               {target.title}
             </h3>
             {target.releaseYear && (
-              <p className="text-xs text-slate-400">{target.releaseYear}</p>
+              <p className="text-xs text-muted-foreground tabular-nums">{target.releaseYear}</p>
             )}
           </div>
         </div>
@@ -201,11 +201,11 @@ export function QuickRatingModal({
 
         {/* Score indicator */}
         <div className="py-1 mb-1">
-          <div className="flex items-center justify-center gap-1.5 text-3xl font-black text-amber-400 font-mono">
-            <Star className="w-7 h-7 fill-amber-400" />
+          <div className="flex items-center justify-center gap-1.5 text-3xl font-black text-primary-text font-mono tabular-nums">
+            <Star className="w-7 h-7 fill-primary text-primary" />
             <span>{activeRating}/10</span>
           </div>
-          <p className="text-xs font-semibold text-slate-300 mt-1 h-4">
+          <p className="text-xs font-semibold text-muted-foreground mt-1 h-4">
             {getRatingLabel(activeRating)}
           </p>
         </div>
@@ -221,15 +221,15 @@ export function QuickRatingModal({
                 onMouseEnter={() => setHoveredNumber(num)}
                 onMouseLeave={() => setHoveredNumber(null)}
                 onClick={() => handleSave(num)}
-                className={`min-h-[44px] sm:min-h-0 py-2.5 rounded-xl text-sm font-black transition transform active:scale-95 ${
+                className={`min-h-[44px] sm:min-h-0 py-2.5 rounded-xl text-sm font-black tabular-nums transition transform active:scale-95 cursor-pointer ${
                   num === 10
-                    ? "bg-gradient-to-tr from-amber-500 to-emerald-400 text-black hover:scale-105 shadow-md shadow-emerald-500/20"
+                    ? "bg-emerald-600 hover:bg-emerald-500 text-white"
                     : num >= 8
-                    ? "bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500 hover:text-black"
+                    ? "bg-primary-soft text-primary-text border border-primary/35 hover:bg-primary hover:text-primary-foreground"
                     : num >= 5
-                    ? "bg-slate-800 text-slate-200 hover:bg-slate-700"
-                    : "bg-slate-900 text-slate-400 hover:bg-slate-800"
-                } ${isCurrent ? "ring-2 ring-amber-400" : ""}`}
+                    ? "bg-muted text-foreground hover:bg-secondary border border-border"
+                    : "bg-secondary text-muted-foreground hover:bg-muted hover:text-foreground border border-border"
+                } ${isCurrent ? "ring-2 ring-primary" : ""}`}
               >
                 {num}
               </button>
@@ -238,11 +238,11 @@ export function QuickRatingModal({
         </div>
 
         {/* Action Buttons */}
-        <div className="flex flex-col gap-2 pt-3 border-t border-slate-800/80 text-xs">
+        <div className="flex flex-col gap-2 pt-3 border-t border-border text-xs">
           <button
             type="button"
             onClick={() => handleSave(undefined)}
-            className="w-full py-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-900 transition font-medium"
+            className="w-full min-h-[44px] sm:min-h-0 py-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted transition font-medium cursor-pointer"
           >
             {selectedStatus === "WATCHING" && target.mediaType === "tv"
               ? "Ohne Note als 'Schaue ich gerade' speichern"
@@ -253,7 +253,7 @@ export function QuickRatingModal({
             <button
               type="button"
               onClick={onRemoveWatched}
-              className="w-full min-h-[44px] sm:min-h-0 py-2 sm:py-1.5 text-rose-400 hover:text-rose-300 hover:bg-rose-950/20 rounded-xl transition flex items-center justify-center gap-1.5 font-medium"
+              className="w-full min-h-[44px] sm:min-h-0 py-2 sm:py-1.5 text-rose-700 dark:text-rose-300 hover:bg-rose-500/10 rounded-xl transition flex items-center justify-center gap-1.5 font-medium cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" />
               <span>

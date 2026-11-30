@@ -36,7 +36,7 @@ export default async function PersonPage({ params }: PageProps) {
   if (!person) notFound();
 
   return (
-    <div className="legacy-dark-surface min-h-[calc(100dvh-4rem)]">
+    <div className="min-h-[calc(100dvh-4rem)] bg-background text-foreground">
       <PersonProfileClient initialPerson={person} personId={personId} />
     </div>
   );
