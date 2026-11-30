@@ -7,6 +7,7 @@ import { useMedia } from "./MediaContext";
 import type { AppCustomCollection, AppCustomCollectionMovie } from "@/lib/store";
 import { SUPER_ADMIN_EMAIL } from "@/lib/constants";
 import { BottomSheetDialog } from "./BottomSheetDialog";
+import { EmojiPicker } from "./EmojiPicker";
 import {
   X,
   Plus,
@@ -402,27 +403,12 @@ export function CustomCollectionModal({
             </div>
 
             {/* Emoji Selector */}
-            <div>
-              <label className="block text-xs font-bold text-foreground mb-1.5">
-                Icon wählen
-              </label>
-              <div className="flex flex-wrap gap-1.5">
-                {COLLECTION_EMOJIS.map((em) => (
-                  <button
-                    key={em}
-                    type="button"
-                    onClick={() => setEmoji(em)}
-                    className={`min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 sm:w-9 sm:h-9 rounded-xl text-base flex items-center justify-center border transition cursor-pointer ${
-                      emoji === em
-                        ? "bg-primary-soft border-primary scale-105"
-                        : "bg-muted border-border hover:border-border-strong"
-                    }`}
-                  >
-                    {em}
-                  </button>
-                ))}
-              </div>
-            </div>
+            <EmojiPicker
+              label="Icon wählen"
+              value={emoji}
+              onChange={setEmoji}
+              presets={COLLECTION_EMOJIS}
+            />
 
             {/* Description */}
             <div>
