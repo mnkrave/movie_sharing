@@ -198,7 +198,7 @@ export function BottomSheetDialog({
               onClick={() => dialogRef.current?.close("handle")}
               aria-hidden="true"
             >
-              <div className="w-12 h-1.5 bg-slate-600/80 rounded-full" />
+              <div className="w-12 h-1.5 bg-border-strong rounded-full" />
             </div>
           )}
           {children}

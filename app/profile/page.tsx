@@ -973,7 +973,7 @@ function ProfileContent() {
             </div>
           ) : (
             <section className="space-y-5">
-              <div className="legacy-dark-surface rounded-3xl overflow-hidden">
+              <div className="rounded-3xl overflow-hidden">
                 <StreamingHistoryImporter />
               </div>
 
@@ -1299,7 +1299,7 @@ function ProfileContent() {
                   </div>
 
                   {loadingMeta && genreStats.length === 0 ? (
-                    <div className="py-10 text-center text-xs text-muted-foreground animate-pulse">
+                    <div className="py-10 text-center text-xs text-muted-foreground">
                       Analysiere Genres…
                     </div>
                   ) : genreStats.length > 0 ? (
@@ -1587,7 +1587,7 @@ export default function ProfilePage() {
   return (
     <Suspense
       fallback={
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center text-muted-foreground animate-pulse">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center text-muted-foreground">
           Lade Profil…
         </div>
       }

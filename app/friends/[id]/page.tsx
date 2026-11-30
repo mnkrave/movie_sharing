@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function FriendProfilePage({ params }: PageProps) {
   const { id } = await params;
   return (
-    <div className="legacy-dark-surface min-h-[calc(100dvh-4rem)]">
+    <div className="min-h-[calc(100dvh-4rem)]">
       <FriendProfileClient friendIdParam={id} />
     </div>
   );

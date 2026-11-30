@@ -780,7 +780,7 @@ function FriendsContent() {
 
                 {/* Search Results */}
                 {isSearching && (
-                  <div className="p-6 rounded-xl bg-card border border-border text-xs text-muted-foreground animate-pulse">
+                  <div className="p-6 rounded-xl bg-card border border-border text-xs text-muted-foreground">
                     Suche nach Nutzern…
                   </div>
                 )}
@@ -908,30 +908,30 @@ function FriendsContent() {
           </div>
         )}
 
-        {/* Edit Group Modal (uses existing BottomSheetDialog dark surface) */}
+        {/* Edit Group Modal */}
         {editingGroup && (
           <BottomSheetDialog
             isOpen={Boolean(editingGroup)}
             onClose={() => setEditingGroup(null)}
             ariaLabel="Gruppe bearbeiten"
             maxWidthClass="max-w-lg"
-            panelClassName="bg-slate-950 border border-slate-800 sm:rounded-3xl p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-6 shadow-2xl space-y-5 text-white max-h-[90dvh] overflow-y-auto overscroll-contain"
+            panelClassName="bg-card border border-border sm:rounded-3xl p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-6 shadow-2xl space-y-5 text-foreground max-h-[90dvh] overflow-y-auto overscroll-contain"
           >
-            <div className="flex items-center justify-between pb-3 border-b border-slate-800/80">
+            <div className="flex items-center justify-between pb-3 border-b border-border">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center border border-amber-500/30">
+                <div className="w-9 h-9 rounded-xl bg-primary-soft text-primary-text flex items-center justify-center border border-primary/30">
                   <Pencil className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-base font-black text-white">CineCrew bearbeiten</h3>
-                  <p className="text-xs text-slate-400">Passe Name, Icon und Mitglieder an</p>
+                  <h3 className="text-base font-black text-foreground">CineCrew bearbeiten</h3>
+                  <p className="text-xs text-muted-foreground">Passe Name, Icon und Mitglieder an</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setEditingGroup(null)}
                 aria-label="Schließen"
-                className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition"
+                className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center text-muted-foreground hover:text-foreground p-1 rounded-lg hover:bg-muted transition cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -972,7 +972,7 @@ export default function FriendsPage() {
   return (
     <Suspense
       fallback={
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center text-muted-foreground animate-pulse">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center text-muted-foreground">
           Lade Freunde…
         </div>
       }

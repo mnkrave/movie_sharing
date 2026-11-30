@@ -64,16 +64,12 @@ export function CineCrewForm({
     }
   }, [mode, currentUserName]);
 
-  const isDarkSheet = surface === "dark-sheet";
-  const labelCls = isDarkSheet
-    ? "block text-xs font-bold text-slate-300 mb-1.5"
-    : "block text-xs font-bold text-foreground mb-1.5";
-  const inputCls = isDarkSheet
-    ? "w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-400"
-    : "w-full px-3.5 py-2 rounded-xl bg-input border border-border text-sm text-foreground focus:outline-none focus:border-primary";
-  const customInputCls = isDarkSheet
-    ? "flex-1 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400"
-    : "flex-1 px-3 py-1.5 rounded-xl bg-input border border-border text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary";
+  const isSheetLayout = surface === "dark-sheet";
+  const labelCls = "block text-xs font-bold text-foreground mb-1.5";
+  const inputCls =
+    "w-full px-3.5 py-2 rounded-xl bg-input border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary";
+  const customInputCls =
+    "flex-1 px-3 py-1.5 rounded-xl bg-input border border-border text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary";
 
   const toggleMember = (memberName: string) => {
     const isTargetMe = isSamePerson(memberName, selfName);
@@ -109,21 +105,16 @@ export function CineCrewForm({
   };
 
   const memberChipClass = (active: boolean) => {
-    if (isDarkSheet) {
-      return active
-        ? "bg-emerald-500 text-black border-emerald-400"
-        : "bg-slate-900 text-slate-300 border-slate-800";
-    }
     return active
       ? "bg-primary text-primary-foreground border-primary"
-      : "bg-muted text-foreground border-border";
+      : "bg-muted text-foreground border-border hover:border-border-strong";
   };
 
   return (
     <form
       onSubmit={handleFormSubmit}
       className={
-        isDarkSheet
+        isSheetLayout
           ? "space-y-4"
           : "p-5 rounded-2xl bg-card border border-primary/40 space-y-4 animate-in fade-in"
       }
@@ -150,16 +141,10 @@ export function CineCrewForm({
                 key={em}
                 type="button"
                 onClick={() => setEmoji(em)}
-                className={`${
-                  isDarkSheet ? "w-8 h-8" : "w-9 h-9"
-                } rounded-xl text-base flex items-center justify-center border transition cursor-pointer ${
+                className={`min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 sm:w-9 sm:h-9 rounded-xl text-base flex items-center justify-center border transition cursor-pointer ${
                   emoji === em
-                    ? isDarkSheet
-                      ? "bg-amber-500/20 border-amber-400 scale-105"
-                      : "bg-primary-soft border-primary"
-                    : isDarkSheet
-                    ? "bg-slate-900 border-slate-800 hover:border-slate-700"
-                    : "bg-muted border-border"
+                    ? "bg-primary-soft border-primary"
+                    : "bg-muted border-border hover:border-border-strong"
                 }`}
               >
                 {em}
@@ -171,14 +156,15 @@ export function CineCrewForm({
 
       <div className="space-y-2">
         <label className={labelCls}>
-          Mitglieder ({selectedMembers.length} {mode === "create" ? "gewählt" : "ausgewählt"})
+          Mitglieder (<span className="tabular-nums">{selectedMembers.length}</span>{" "}
+          {mode === "create" ? "gewählt" : "ausgewählt"})
         </label>
         <div className="flex flex-wrap gap-1.5">
           {selfName && (
             <button
               type="button"
               onClick={() => toggleMember(selfName)}
-              className={`px-2.5 py-1 rounded-lg text-xs font-semibold border transition cursor-pointer ${memberChipClass(
+              className={`min-h-[44px] sm:min-h-0 px-2.5 py-1 rounded-lg text-xs font-semibold border transition cursor-pointer ${memberChipClass(
                 selectedMembers.some((m) => isSamePerson(m, selfName))
               )}`}
             >
@@ -196,7 +182,7 @@ export function CineCrewForm({
                   key={f.id}
                   type="button"
                   onClick={() => toggleMember(f.name)}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold border transition cursor-pointer ${memberChipClass(
+                  className={`min-h-[44px] sm:min-h-0 px-2.5 py-1 rounded-lg text-xs font-semibold border transition cursor-pointer ${memberChipClass(
                     active
                   )}`}
                 >
@@ -228,11 +214,7 @@ export function CineCrewForm({
             type="button"
             onClick={handleAddCustomMember}
             disabled={!customInput.trim()}
-            className={
-              isDarkSheet
-                ? "px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-xs font-bold text-white transition cursor-pointer"
-                : "px-3 py-1.5 rounded-xl bg-muted hover:bg-muted/80 disabled:opacity-40 text-xs font-bold text-foreground border border-border transition cursor-pointer"
-            }
+            className="min-h-[44px] sm:min-h-0 px-3 py-1.5 rounded-xl bg-muted hover:bg-secondary disabled:opacity-40 text-xs font-bold text-foreground border border-border transition cursor-pointer"
           >
             Hinzufügen
           </button>
@@ -242,7 +224,7 @@ export function CineCrewForm({
       <div
         className={
           mode === "edit"
-            ? "flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-slate-800/80"
+            ? "flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-border"
             : "flex justify-end gap-2"
         }
       >
@@ -250,7 +232,7 @@ export function CineCrewForm({
           <button
             type="button"
             onClick={onDelete}
-            className="w-full sm:w-auto justify-center px-3 py-2 rounded-xl text-xs font-bold text-rose-400 hover:bg-rose-500/10 border border-rose-500/20 transition flex items-center gap-1 cursor-pointer"
+            className="w-full sm:w-auto min-h-[44px] sm:min-h-0 justify-center px-3 py-2 rounded-xl text-xs font-bold text-rose-700 dark:text-rose-300 hover:bg-rose-500/10 border border-rose-500/30 transition flex items-center gap-1 cursor-pointer"
           >
             <Trash2 className="w-3.5 h-3.5" />
             <span>Gruppe löschen</span>
@@ -261,22 +243,14 @@ export function CineCrewForm({
           <button
             type="button"
             onClick={onCancel}
-            className={
-              isDarkSheet
-                ? "px-4 py-2 rounded-xl text-xs text-slate-400 hover:text-white transition cursor-pointer"
-                : "px-4 py-2 rounded-xl text-xs text-muted-foreground hover:text-foreground cursor-pointer"
-            }
+            className="min-h-[44px] sm:min-h-0 px-4 py-2 rounded-xl text-xs text-muted-foreground hover:text-foreground transition cursor-pointer"
           >
             Abbrechen
           </button>
           <button
             type="submit"
             disabled={!name.trim() || selectedMembers.length === 0}
-            className={
-              isDarkSheet
-                ? "px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-40 text-black font-bold text-xs transition cursor-pointer"
-                : "px-5 py-2 rounded-xl bg-primary hover:bg-primary-hover disabled:opacity-40 text-primary-foreground font-bold text-xs cursor-pointer"
-            }
+            className="min-h-[44px] sm:min-h-0 px-5 py-2 rounded-xl bg-primary hover:bg-primary-hover disabled:opacity-40 text-primary-foreground font-bold text-xs transition cursor-pointer"
           >
             {mode === "create" ? "Gruppe speichern" : "Speichern"}
           </button>

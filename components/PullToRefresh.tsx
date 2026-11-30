@@ -149,17 +149,17 @@ export function PullToRefresh({
           className="fixed md:hidden top-[calc(4.5rem+env(safe-area-inset-top))] inset-x-0 z-30 flex items-center justify-center pointer-events-none select-none"
           aria-hidden="true"
         >
-          <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900/95 border border-slate-700/90 backdrop-blur-md shadow-xl text-xs font-semibold">
+          <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-card/95 border border-border-strong backdrop-blur-md shadow-xl text-xs font-semibold">
             {isRefreshing ? (
               justCompleted ? (
                 <>
-                  <Check className="w-4 h-4 text-emerald-400 stroke-[2.5]" />
-                  <span className="text-emerald-300 font-bold">Aktualisiert ✓</span>
+                  <Check className="w-4 h-4 text-emerald-700 dark:text-emerald-300 stroke-[2.5]" />
+                  <span className="text-emerald-700 dark:text-emerald-300 font-bold">Aktualisiert ✓</span>
                 </>
               ) : (
                 <>
-                  <Loader2 className="w-4 h-4 text-amber-400 animate-spin" />
-                  <span className="text-slate-300 font-medium">{refreshingText}</span>
+                  <Loader2 className="w-4 h-4 text-primary-text animate-spin" />
+                  <span className="text-foreground font-medium">{refreshingText}</span>
                 </>
               )
             ) : (
@@ -170,10 +170,10 @@ export function PullToRefresh({
                     transition: "transform 0.15s ease-out",
                   }}
                   className={`w-4 h-4 ${
-                    isReady ? "text-amber-400 stroke-[2.5]" : "text-slate-400"
+                    isReady ? "text-primary-text stroke-[2.5]" : "text-muted-foreground"
                   }`}
                 />
-                <span className={isReady ? "text-amber-300 font-bold" : "text-slate-400"}>
+                <span className={isReady ? "text-primary-text font-bold" : "text-muted-foreground"}>
                   {isReady ? releaseText : pullingText}
                 </span>
               </>

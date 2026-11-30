@@ -18,11 +18,11 @@ export default async function AdminUserProfilePage({ params }: PageProps) {
   if (!admin) {
     return (
       <div className="max-w-md mx-auto px-4 py-20 text-center space-y-4">
-        <div className="w-16 h-16 rounded-3xl bg-rose-500/10 border border-rose-500/30 text-rose-400 flex items-center justify-center mx-auto">
+        <div className="w-16 h-16 rounded-3xl bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300 flex items-center justify-center mx-auto">
           <Shield className="w-8 h-8" />
         </div>
-        <h2 className="text-2xl font-black text-white">Zugriff verweigert</h2>
-        <p className="text-sm text-slate-400">
+        <h2 className="text-2xl font-black text-foreground">Zugriff verweigert</h2>
+        <p className="text-sm text-muted-foreground">
           Dieser Bereich ist exklusiv für Admins reserviert.
         </p>
       </div>

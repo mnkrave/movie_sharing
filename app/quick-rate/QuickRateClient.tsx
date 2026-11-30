@@ -258,42 +258,42 @@ export function QuickRateClient({ initialItems }: QuickRateClientProps) {
   return (
     <div className="space-y-6 pb-8 md:pb-20">
       {/* Header & 250 Goal Progress Card */}
-      <div className="p-5 sm:p-7 rounded-3xl bg-gradient-to-br from-amber-500/15 via-slate-900 to-[#0b101d] border border-amber-500/30 shadow-2xl space-y-4">
+      <div className="p-5 sm:p-7 rounded-3xl bg-card border border-border shadow-sm space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold border border-amber-500/40">
-              <Zap className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />
-              <span>Speed-Bewerten & Geschmacks-Boost</span>
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-soft text-primary-text text-xs font-bold border border-primary/25">
+              <Zap className="w-3.5 h-3.5 text-primary-text fill-current" />
+              <span>Speed-Bewerten &amp; Geschmacks-Boost</span>
             </div>
-            <h1 className="text-2xl sm:text-4xl font-black text-white tracking-tight">
-              Bewerte die bekanntesten Filme & Serien in Sekunden
+            <h1 className="text-2xl sm:text-4xl font-black text-foreground tracking-tight">
+              Bewerte die bekanntesten Filme &amp; Serien in Sekunden
             </h1>
-            <p className="text-xs sm:text-sm text-slate-300 max-w-2xl">
-              Klicke direkt auf <strong className="text-amber-300">1–10 ★</strong>, wenn du einen
+            <p className="text-xs sm:text-sm text-muted-foreground max-w-2xl">
+              Klicke direkt auf <strong className="text-primary-text">1–10 ★</strong>, wenn du einen
               Titel gesehen hast, wische nach links (bzw. klicke auf{" "}
-              <strong className="text-slate-200">Nicht gesehen</strong>) zum Überspringen oder tippe
-              auf das Poster für <strong className="text-white">Details, Trailer & Empfehlen</strong>.
+              <strong className="text-foreground">Nicht gesehen</strong>) zum Überspringen oder tippe
+              auf das Poster für <strong className="text-foreground">Details, Trailer &amp; Empfehlen</strong>.
             </p>
           </div>
 
           {/* 250 Club Progress Box */}
-          <div className="p-4 rounded-2xl bg-slate-950/90 border border-slate-800 w-full sm:w-auto sm:min-w-[300px] space-y-2.5 self-start lg:self-center">
+          <div className="p-4 rounded-2xl bg-secondary border border-border w-full sm:w-auto sm:min-w-[300px] space-y-2.5 self-start lg:self-center">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-bold text-slate-300 flex items-center gap-1.5">
-                <Trophy className="w-4 h-4 text-amber-400" />
+              <span className="font-bold text-foreground flex items-center gap-1.5">
+                <Trophy className="w-4 h-4 text-primary-text" />
                 <span>Dein 250-Club Fortschritt</span>
               </span>
-              <span className="font-black text-amber-400 font-mono text-sm">
+              <span className="font-black text-primary-text font-mono tabular-nums text-sm">
                 {watchedCount} / {GOAL_COUNT}
               </span>
             </div>
-            <div className="w-full h-2.5 rounded-full bg-slate-900 overflow-hidden border border-slate-800 p-0.5">
+            <div className="w-full h-2.5 rounded-full bg-muted overflow-hidden border border-border p-0.5">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-amber-500 via-amber-400 to-emerald-400 transition-all duration-500"
+                className="h-full rounded-full bg-primary transition-all duration-500"
                 style={{ width: `${Math.max(progressPct, 4)}%` }}
               />
             </div>
-            <div className="flex items-center justify-between text-[11px] text-slate-400">
+            <div className="flex items-center justify-between text-[11px] text-muted-foreground tabular-nums">
               <span>
                 {watchedCount >= GOAL_COUNT
                   ? "🎉 250er-Ziel erreicht! Dein KI-Profil ist maximal kalibriert."
@@ -301,7 +301,7 @@ export function QuickRateClient({ initialItems }: QuickRateClientProps) {
               </span>
               <Link
                 href="/profile?tab=hall-of-fame"
-                className="text-amber-400 hover:text-amber-300 font-bold underline underline-offset-2 ml-2 flex-shrink-0"
+                className="text-primary-text hover:underline font-bold ml-2 flex-shrink-0"
               >
                 Hall of Fame
               </Link>
@@ -310,9 +310,9 @@ export function QuickRateClient({ initialItems }: QuickRateClientProps) {
         </div>
 
         {/* Filter Bar + View Mode Switch + Undo */}
-        <div className="pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-3">
+        <div className="pt-3 border-t border-border flex flex-wrap items-center justify-between gap-3">
           {/* Media Type Filter */}
-          <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-950/90 border border-slate-800">
+          <div className="flex items-center gap-1 p-1 rounded-xl bg-muted border border-border">
             {[
               { key: "ALL", label: "Alle Klassiker", icon: Sparkles },
               { key: "movie", label: "Filme", icon: Film },
@@ -324,10 +324,10 @@ export function QuickRateClient({ initialItems }: QuickRateClientProps) {
                   key={tab.key}
                   type="button"
                   onClick={() => setMediaFilter(tab.key as any)}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+                  className={`flex items-center gap-1.5 min-h-[44px] md:min-h-0 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
                     mediaFilter === tab.key
-                      ? "bg-amber-500 text-black"
-                      : "text-slate-400 hover:text-white"
+                      ? "bg-primary text-primary-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5" />
@@ -340,20 +340,21 @@ export function QuickRateClient({ initialItems }: QuickRateClientProps) {
           {/* Search & Decade Filter */}
           <div className="flex flex-col sm:flex-row flex-1 items-stretch sm:items-center gap-2 w-full sm:w-auto sm:min-w-[220px] max-w-md">
             <div className="relative flex-1">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-3.5 h-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="search"
                 enterKeyHint="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Titel in der Liste filtern..."
-                className="w-full min-h-[42px] sm:min-h-0 bg-slate-950/90 border border-slate-800 focus:border-amber-400 rounded-xl pl-8 pr-8 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none"
+                className="w-full min-h-[44px] md:min-h-0 bg-input border border-border focus:border-primary/60 rounded-xl pl-8 pr-9 py-1.5 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery("")}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                  aria-label="Suche leeren"
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 flex items-center justify-center text-muted-foreground hover:text-foreground cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -363,7 +364,8 @@ export function QuickRateClient({ initialItems }: QuickRateClientProps) {
             <select
               value={selectedDecade}
               onChange={(e) => setSelectedDecade(e.target.value)}
-              className="bg-slate-950/90 border border-slate-800 focus:border-amber-400 rounded-xl px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none"
+              aria-label="Jahrzehnt filtern"
+              className="min-h-[44px] md:min-h-0 bg-input border border-border focus:border-primary/60 rounded-xl px-2.5 py-1.5 text-xs text-foreground focus:outline-none cursor-pointer tabular-nums"
             >
               <option value="ALL">Alle Jahrzehnte</option>
               <option value="2020s">2020er</option>
@@ -375,12 +377,12 @@ export function QuickRateClient({ initialItems }: QuickRateClientProps) {
           </div>
 
           {/* Right actions: Undo + Skipped reset + Swipe/Grid toggle */}
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {lastAction && (
               <button
                 type="button"
                 onClick={handleUndo}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-bold border border-amber-500/30 transition cursor-pointer"
+                className="flex items-center gap-1.5 min-h-[44px] md:min-h-0 px-3 py-1.5 rounded-xl bg-secondary hover:bg-muted text-primary-text text-xs font-bold border border-primary/30 transition cursor-pointer"
                 title={`Letzte Aktion für "${lastAction.item.title}" rückgängig machen`}
               >
                 <RotateCcw className="w-3.5 h-3.5" />
@@ -392,21 +394,21 @@ export function QuickRateClient({ initialItems }: QuickRateClientProps) {
               <button
                 type="button"
                 onClick={() => saveSkippedKeys([])}
-                className="px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-slate-700 text-slate-400 hover:text-white text-[11px] font-semibold transition cursor-pointer"
+                className="min-h-[44px] md:min-h-0 px-2.5 py-1.5 rounded-xl bg-secondary border border-border hover:border-border-strong text-muted-foreground hover:text-foreground text-[11px] font-semibold transition cursor-pointer tabular-nums"
               >
                 {skippedKeys.length} Übersprungene einblenden
               </button>
             )}
 
             {/* Mode Switcher (Auto = Swipe on Mobile / Grid on Desktop) */}
-            <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-950/90 border border-slate-800">
+            <div className="flex items-center gap-1 p-1 rounded-xl bg-muted border border-border">
               <button
                 type="button"
                 onClick={() => setViewMode("swipe")}
-                className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
+                className={`flex items-center gap-1 min-h-[44px] md:min-h-0 px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
                   viewMode === "swipe"
-                    ? "bg-amber-500 text-black"
-                    : "text-slate-400 hover:text-white"
+                    ? "bg-primary text-primary-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
                 }`}
                 title="Karten-Swipe-Modus (Ideal fürs Handy)"
               >
@@ -416,10 +418,10 @@ export function QuickRateClient({ initialItems }: QuickRateClientProps) {
               <button
                 type="button"
                 onClick={() => setViewMode("grid")}
-                className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
+                className={`flex items-center gap-1 min-h-[44px] md:min-h-0 px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
                   viewMode === "grid"
-                    ? "bg-amber-500 text-black"
-                    : "text-slate-400 hover:text-white"
+                    ? "bg-primary text-primary-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
                 }`}
                 title="Grid-Ansicht (Ideal für PC/Desktop)"
               >
@@ -435,10 +437,10 @@ export function QuickRateClient({ initialItems }: QuickRateClientProps) {
           <button
             type="button"
             onClick={() => setSelectedGenre("ALL")}
-            className={`px-3 py-1 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer ${
+            className={`min-h-[44px] md:min-h-0 px-3 py-1 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer tabular-nums ${
               selectedGenre === "ALL"
-                ? "bg-amber-500 text-black"
-                : "bg-slate-950/80 border border-slate-800 text-slate-400 hover:text-white"
+                ? "bg-primary text-primary-foreground shadow-sm"
+                : "bg-muted border border-border text-muted-foreground hover:text-foreground"
             }`}
           >
             Alle Genres ({candidateItems.length})
@@ -448,10 +450,10 @@ export function QuickRateClient({ initialItems }: QuickRateClientProps) {
               key={g.id}
               type="button"
               onClick={() => setSelectedGenre((prev) => (prev === g.id ? "ALL" : g.id))}
-              className={`px-2.5 py-1 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer ${
+              className={`min-h-[44px] md:min-h-0 px-2.5 py-1 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer ${
                 selectedGenre === g.id
-                  ? "bg-amber-500/20 text-amber-300 border border-amber-500/50 font-bold"
-                  : "bg-slate-950/70 border border-slate-800 text-slate-400 hover:text-white"
+                  ? "bg-primary-soft text-primary-text border border-primary/40 font-bold"
+                  : "bg-muted/70 border border-border text-muted-foreground hover:text-foreground"
               }`}
             >
               {g.label}
@@ -464,20 +466,20 @@ export function QuickRateClient({ initialItems }: QuickRateClientProps) {
       <StreamingHistoryImporter />
 
       {candidateItems.length === 0 ? (
-        <div className="p-12 rounded-3xl bg-slate-900/50 border border-slate-800 text-center space-y-4">
-          <Sparkles className="w-10 h-10 text-amber-400 mx-auto" />
-          <h2 className="text-xl font-black text-white">
+        <div className="p-12 rounded-3xl bg-card border border-border text-center space-y-4 shadow-sm">
+          <Sparkles className="w-10 h-10 text-primary-text mx-auto" />
+          <h2 className="text-xl font-black text-foreground">
             Keine unbewerteten Titel für diesen Filter übrig!
           </h2>
-          <p className="text-xs sm:text-sm text-slate-400 max-w-md mx-auto">
+          <p className="text-xs sm:text-sm text-muted-foreground max-w-md mx-auto">
             Du hast bereits alle geladenen Klassiker in dieser Ansicht bewertet oder übersprungen.
           </p>
-          <div className="flex items-center justify-center gap-3">
+          <div className="flex flex-wrap items-center justify-center gap-3">
             {skippedKeys.length > 0 && (
               <button
                 type="button"
                 onClick={() => saveSkippedKeys([])}
-                className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs transition cursor-pointer"
+                className="min-h-[44px] md:min-h-0 px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground font-bold text-xs transition cursor-pointer tabular-nums"
               >
                 Übersprungene Titel zurückholen ({skippedKeys.length})
               </button>
@@ -490,7 +492,7 @@ export function QuickRateClient({ initialItems }: QuickRateClientProps) {
                 setSelectedDecade("ALL");
                 setSearchQuery("");
               }}
-              className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs transition cursor-pointer"
+              className="min-h-[44px] md:min-h-0 px-4 py-2 rounded-xl bg-secondary hover:bg-muted text-foreground border border-border font-bold text-xs transition cursor-pointer"
             >
               Filter zurücksetzen
             </button>
@@ -513,7 +515,7 @@ export function QuickRateClient({ initialItems }: QuickRateClientProps) {
                 <div className="relative">
                   {/* Background next card preview */}
                   {nextSwipePreview && (
-                    <div className="absolute inset-x-4 -bottom-3 h-full rounded-3xl bg-slate-900/60 border border-slate-800/80 scale-[0.96] opacity-50 pointer-events-none" />
+                    <div className="absolute inset-x-4 -bottom-3 h-full rounded-3xl bg-card border border-border scale-[0.96] opacity-60 pointer-events-none" />
                   )}
 
                   {/* Active Swipe Card */}
@@ -528,18 +530,18 @@ export function QuickRateClient({ initialItems }: QuickRateClientProps) {
                           ? `translateX(${touchDeltaX}px) rotate(${touchDeltaX * 0.03}deg)`
                           : undefined,
                     }}
-                    className={`relative rounded-3xl bg-[#0d1322] border border-slate-800 shadow-2xl overflow-hidden touch-pan-y select-none ${
+                    className={`relative rounded-3xl bg-card border border-border shadow-lg overflow-hidden touch-pan-y select-none ${
                       touchAxis === "x" ? "transition-none" : "transition-transform duration-200"
                     }`}
                   >
                     {/* Swipe direction hint badges */}
                     {touchDeltaX < -45 && (
-                      <div className="absolute top-5 right-5 z-30 px-3 py-1.5 rounded-xl bg-rose-500/90 text-white font-black text-xs uppercase tracking-wider shadow-lg">
+                      <div className="absolute top-5 right-5 z-30 px-3 py-1.5 rounded-xl bg-rose-600/95 text-white font-black text-xs uppercase tracking-wider shadow-md">
                         ✕ Nicht gesehen
                       </div>
                     )}
                     {touchDeltaX > 45 && (
-                      <div className="absolute top-5 left-5 z-30 px-3 py-1.5 rounded-xl bg-sky-500/90 text-black font-black text-xs uppercase tracking-wider shadow-lg">
+                      <div className="absolute top-5 left-5 z-30 px-3 py-1.5 rounded-xl bg-sky-500/95 text-slate-950 font-black text-xs uppercase tracking-wider shadow-md">
                         + Watchlist
                       </div>
                     )}
@@ -547,7 +549,7 @@ export function QuickRateClient({ initialItems }: QuickRateClientProps) {
                     {/* Poster Area - Tap opens full MediaModal (Details, Trailer, Recommend) */}
                     <div
                       onClick={() => handleOpenDetails(currentSwipeItem)}
-                      className="relative aspect-[2/3] max-h-[52dvh] w-full bg-slate-950 cursor-pointer group mx-auto"
+                      className="relative aspect-[2/3] max-h-[52dvh] w-full bg-black cursor-pointer group mx-auto"
                     >
                       {currentSwipeItem.posterPath && (
                         <Image
@@ -559,15 +561,15 @@ export function QuickRateClient({ initialItems }: QuickRateClientProps) {
                           className="object-cover"
                         />
                       )}
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#0d1322] via-[#0d1322]/25 to-transparent" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/45 to-transparent" />
 
                       {/* Top Badges */}
                       <div className="absolute top-3 inset-x-3 flex items-center justify-between gap-2">
                         <span
-                          className={`px-2.5 py-1 rounded-xl text-[11px] font-extrabold uppercase tracking-wider backdrop-blur-md border ${
+                          className={`px-2.5 py-1 rounded-xl text-[11px] font-extrabold uppercase tracking-wider backdrop-blur-md border tabular-nums ${
                             currentSwipeItem.mediaType === "tv"
-                              ? "bg-cyan-500/20 text-cyan-300 border-cyan-500/40"
-                              : "bg-amber-500/20 text-amber-300 border-amber-500/40"
+                              ? "bg-black/75 text-cyan-300 border-cyan-400/40"
+                              : "bg-black/75 text-amber-300 border-amber-400/40"
                           }`}
                         >
                           {currentSwipeItem.mediaType === "tv" ? "📺 Serie" : "🎬 Film"} •{" "}
@@ -580,7 +582,7 @@ export function QuickRateClient({ initialItems }: QuickRateClientProps) {
                             e.stopPropagation();
                             handleOpenDetails(currentSwipeItem);
                           }}
-                          className="flex items-center gap-1.5 min-h-[38px] sm:min-h-0 px-3 py-1.5 rounded-xl bg-black/75 hover:bg-black text-white text-xs font-bold border border-white/15 backdrop-blur-md transition cursor-pointer"
+                          className="flex items-center gap-1.5 min-h-[44px] md:min-h-0 px-3 py-1.5 rounded-xl bg-black/75 hover:bg-black text-white text-xs font-bold border border-white/15 backdrop-blur-md transition cursor-pointer"
                         >
                           <Info className="w-3.5 h-3.5 text-amber-400" />
                           <span className="sm:hidden">Details</span>
@@ -599,13 +601,13 @@ export function QuickRateClient({ initialItems }: QuickRateClientProps) {
                             .map((g) => (
                               <span
                                 key={g.id}
-                                className="px-2 py-0.5 rounded-lg bg-slate-900/85 border border-slate-700/80 text-[10px] font-semibold text-slate-300"
+                                className="px-2 py-0.5 rounded-lg bg-black/70 border border-white/15 text-[10px] font-semibold text-slate-200"
                               >
                                 {g.emoji} {g.name}
                               </span>
                             ))}
                           {currentSwipeItem.voteAverage > 0 && (
-                            <span className="px-2 py-0.5 rounded-lg bg-amber-500/20 border border-amber-500/40 text-[10px] font-bold text-amber-300">
+                            <span className="px-2 py-0.5 rounded-lg bg-black/70 border border-amber-400/40 text-[10px] font-bold text-amber-300 tabular-nums">
                               TMDB {currentSwipeItem.voteAverage} ★
                             </span>
                           )}
@@ -614,7 +616,7 @@ export function QuickRateClient({ initialItems }: QuickRateClientProps) {
                           {currentSwipeItem.title}
                         </h2>
                         {currentSwipeItem.overview && (
-                          <p className="text-xs text-slate-300 line-clamp-2 leading-relaxed">
+                          <p className="text-xs text-slate-200 line-clamp-2 leading-relaxed">
                             {currentSwipeItem.overview}
                           </p>
                         )}
@@ -622,10 +624,10 @@ export function QuickRateClient({ initialItems }: QuickRateClientProps) {
                     </div>
 
                     {/* 1-10 Instant Star Tap Grid */}
-                    <div className="p-4 space-y-3 bg-[#0d1322]">
-                      <div className="flex items-center justify-between text-[11px] text-slate-400">
-                        <span className="font-bold text-amber-400 flex items-center gap-1">
-                          <Star className="w-3.5 h-3.5 fill-amber-400" />
+                    <div className="p-4 space-y-3 bg-card">
+                      <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+                        <span className="font-bold text-primary-text flex items-center gap-1">
+                          <Star className="w-3.5 h-3.5 fill-current" />
                           <span>Gesehen? Tippe direkt auf deine Note (1–10 ★):</span>
                         </span>
                         {currentSwipeItem.mediaType === "tv" && (
@@ -640,7 +642,7 @@ export function QuickRateClient({ initialItems }: QuickRateClientProps) {
                                 releaseYear: currentSwipeItem.releaseYear,
                               })
                             }
-                            className="text-cyan-400 hover:underline font-semibold"
+                            className="min-h-[44px] md:min-h-0 inline-flex items-center px-1 text-cyan-700 dark:text-cyan-400 hover:underline font-semibold cursor-pointer"
                           >
                             Staffeln wählen
                           </button>
@@ -653,12 +655,12 @@ export function QuickRateClient({ initialItems }: QuickRateClientProps) {
                             key={score}
                             type="button"
                             onClick={() => handleInstantRate(currentSwipeItem, score)}
-                            className={`min-h-[44px] py-2.5 rounded-xl font-black text-xs border transition active:scale-95 cursor-pointer flex items-center justify-center gap-0.5 ${
+                            className={`min-h-[44px] py-2.5 rounded-xl font-black text-xs border transition active:scale-95 cursor-pointer flex items-center justify-center gap-0.5 tabular-nums ${
                               score >= 9
-                                ? "bg-emerald-500/15 hover:bg-emerald-500 hover:text-black text-emerald-300 border-emerald-500/35"
+                                ? "bg-emerald-500/12 hover:bg-emerald-500 hover:text-slate-950 text-emerald-700 dark:text-emerald-300 border-emerald-500/35"
                                 : score >= 7
-                                ? "bg-amber-500/15 hover:bg-amber-500 hover:text-black text-amber-300 border-amber-500/35"
-                                : "bg-slate-900 hover:bg-slate-700 text-slate-300 border-slate-800"
+                                ? "bg-primary-soft hover:bg-primary hover:text-primary-foreground text-primary-text border-primary/35"
+                                : "bg-muted hover:bg-secondary text-foreground border-border hover:border-border-strong"
                             }`}
                           >
                             <span>{score}</span>
@@ -672,9 +674,9 @@ export function QuickRateClient({ initialItems }: QuickRateClientProps) {
                         <button
                           type="button"
                           onClick={() => handleSkipItem(currentSwipeItem)}
-                          className="min-h-[44px] flex items-center justify-center gap-1.5 py-2.5 px-2 sm:px-3 rounded-xl bg-slate-900 hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 border border-slate-800 hover:border-rose-500/40 text-xs font-bold transition cursor-pointer"
+                          className="min-h-[44px] flex items-center justify-center gap-1.5 py-2.5 px-2 sm:px-3 rounded-xl bg-muted hover:bg-rose-500/15 text-foreground hover:text-rose-700 dark:hover:text-rose-300 border border-border hover:border-rose-500/40 text-xs font-bold transition cursor-pointer"
                         >
-                          <X className="w-4 h-4 text-rose-400 flex-shrink-0" />
+                          <X className="w-4 h-4 text-rose-600 dark:text-rose-400 flex-shrink-0" />
                           <span className="truncate sm:hidden">Überspr.</span>
                           <span className="hidden sm:inline">Nicht gesehen</span>
                         </button>
@@ -682,19 +684,19 @@ export function QuickRateClient({ initialItems }: QuickRateClientProps) {
                         <button
                           type="button"
                           onClick={() => handleOpenDetails(currentSwipeItem)}
-                          className="min-h-[44px] flex items-center justify-center gap-1.5 py-2.5 px-2 sm:px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-800 text-xs font-bold transition cursor-pointer"
+                          className="min-h-[44px] flex items-center justify-center gap-1.5 py-2.5 px-2 sm:px-3 rounded-xl bg-muted hover:bg-secondary text-foreground border border-border hover:border-border-strong text-xs font-bold transition cursor-pointer"
                         >
-                          <Info className="w-4 h-4 text-amber-400 flex-shrink-0" />
+                          <Info className="w-4 h-4 text-primary-text flex-shrink-0" />
                           <span className="truncate sm:hidden">Details</span>
-                          <span className="hidden sm:inline">Details & Trailer</span>
+                          <span className="hidden sm:inline">Details &amp; Trailer</span>
                         </button>
 
                         <button
                           type="button"
                           onClick={() => handleInstantWatchlist(currentSwipeItem)}
-                          className="min-h-[44px] flex items-center justify-center gap-1.5 py-2.5 px-2 sm:px-3 rounded-xl bg-slate-900 hover:bg-sky-500/20 text-slate-300 hover:text-sky-300 border border-slate-800 hover:border-sky-500/40 text-xs font-bold transition cursor-pointer"
+                          className="min-h-[44px] flex items-center justify-center gap-1.5 py-2.5 px-2 sm:px-3 rounded-xl bg-muted hover:bg-sky-500/15 text-foreground hover:text-sky-700 dark:hover:text-sky-300 border border-border hover:border-sky-500/40 text-xs font-bold transition cursor-pointer"
                         >
-                          <Plus className="w-4 h-4 text-sky-400 flex-shrink-0" />
+                          <Plus className="w-4 h-4 text-sky-600 dark:text-sky-400 flex-shrink-0" />
                           <span className="truncate">Watchlist</span>
                         </button>
                       </div>
@@ -702,10 +704,10 @@ export function QuickRateClient({ initialItems }: QuickRateClientProps) {
                   </div>
                 </div>
 
-                <p className="text-center text-[11px] text-slate-500">
+                <p className="text-center text-[11px] text-muted-foreground">
                   Tipp: Auf dem Handy kannst du die Karte auch einfach{" "}
-                  <strong className="text-slate-400">nach links wischen</strong> (Nicht gesehen)
-                  oder <strong className="text-slate-400">nach rechts wischen</strong> (+ Watchlist).
+                  <strong className="text-foreground">nach links wischen</strong> (Nicht gesehen)
+                  oder <strong className="text-foreground">nach rechts wischen</strong> (+ Watchlist).
                 </p>
               </div>
             )}
@@ -728,10 +730,10 @@ export function QuickRateClient({ initialItems }: QuickRateClientProps) {
                   <div
                     key={`${item.mediaType}_${item.id}`}
                     onClick={() => handleOpenDetails(item)}
-                    className="group relative rounded-2xl bg-[#0d121f] border border-slate-800/90 hover:border-amber-500/60 overflow-hidden shadow-lg transition-all duration-200 flex flex-col cursor-pointer"
+                    className="group relative rounded-2xl bg-card border border-border hover:border-primary/60 overflow-hidden shadow-sm transition-all duration-200 flex flex-col cursor-pointer"
                   >
                     {/* Poster */}
-                    <div className="relative aspect-[2/3] w-full bg-slate-950 overflow-hidden">
+                    <div className="relative aspect-[2/3] w-full bg-muted overflow-hidden">
                       {item.posterPath && (
                         <Image
                           src={`https://image.tmdb.org/t/p/w500${item.posterPath}`}
@@ -745,10 +747,10 @@ export function QuickRateClient({ initialItems }: QuickRateClientProps) {
                       {/* Top row: Type badge + Skip button */}
                       <div className="absolute top-2 inset-x-2 flex items-center justify-between z-20">
                         <span
-                          className={`px-2 py-0.5 rounded-lg text-[10px] font-bold backdrop-blur-md border ${
+                          className={`px-2 py-0.5 rounded-lg text-[10px] font-bold backdrop-blur-md border tabular-nums ${
                             item.mediaType === "tv"
-                              ? "bg-cyan-950/85 text-cyan-300 border-cyan-500/30"
-                              : "bg-slate-950/85 text-amber-300 border-amber-500/30"
+                              ? "bg-black/75 text-cyan-300 border-cyan-400/35"
+                              : "bg-black/75 text-amber-300 border-amber-400/35"
                           }`}
                         >
                           {item.mediaType === "tv" ? "Serie" : "Film"} • {item.releaseYear}
@@ -761,14 +763,15 @@ export function QuickRateClient({ initialItems }: QuickRateClientProps) {
                             handleSkipItem(item);
                           }}
                           title="Nicht gesehen / Ausblenden"
-                          className="p-1.5 rounded-lg bg-black/75 hover:bg-rose-500 text-slate-300 hover:text-white border border-white/10 transition cursor-pointer"
+                          aria-label="Nicht gesehen / Ausblenden"
+                          className="min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 flex items-center justify-center p-1.5 rounded-lg bg-black/75 hover:bg-rose-600 text-slate-200 hover:text-white border border-white/15 transition cursor-pointer"
                         >
                           <X className="w-3.5 h-3.5" />
                         </button>
                       </div>
 
                       {/* Desktop Hover Overlay: 1-10 Quick Rating + Watchlist + Details/Trailer (hover-only to prevent iOS double-tap) */}
-                      <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/90 to-slate-950/60 opacity-0 group-hover:opacity-100 transition-opacity duration-200 hidden [@media(hover:hover)]:flex flex-col justify-end p-3 z-10">
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/85 to-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-200 hidden [@media(hover:hover)]:flex flex-col justify-end p-3 z-10">
                         <div className="space-y-2" onClick={(e) => e.stopPropagation()}>
                           <p className="text-[11px] font-bold text-amber-300 text-center">
                             Schnell bewerten (1–10 ★):
@@ -779,12 +782,12 @@ export function QuickRateClient({ initialItems }: QuickRateClientProps) {
                                 key={score}
                                 type="button"
                                 onClick={() => handleInstantRate(item, score)}
-                                className={`py-1.5 rounded-lg font-black text-[11px] border transition cursor-pointer ${
+                                className={`py-1.5 rounded-lg font-black text-[11px] border transition cursor-pointer tabular-nums ${
                                   score >= 9
-                                    ? "bg-emerald-500/20 hover:bg-emerald-400 hover:text-black text-emerald-300 border-emerald-500/40"
+                                    ? "bg-emerald-500/25 hover:bg-emerald-400 hover:text-black text-emerald-200 border-emerald-400/40"
                                     : score >= 7
-                                    ? "bg-amber-500/20 hover:bg-amber-400 hover:text-black text-amber-300 border-amber-500/40"
-                                    : "bg-slate-900/90 hover:bg-slate-700 text-slate-200 border-slate-700"
+                                    ? "bg-amber-500/25 hover:bg-amber-400 hover:text-black text-amber-200 border-amber-400/40"
+                                    : "bg-white/15 hover:bg-white/30 text-white border-white/20"
                                 }`}
                               >
                                 {score}★
@@ -796,7 +799,7 @@ export function QuickRateClient({ initialItems }: QuickRateClientProps) {
                             <button
                               type="button"
                               onClick={() => handleInstantWatchlist(item)}
-                              className="flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg bg-sky-500/20 hover:bg-sky-500 hover:text-black text-sky-300 border border-sky-500/40 text-[11px] font-bold transition cursor-pointer"
+                              className="flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg bg-sky-500/25 hover:bg-sky-400 hover:text-black text-sky-200 border border-sky-400/40 text-[11px] font-bold transition cursor-pointer"
                             >
                               <Plus className="w-3 h-3" />
                               <span>Watchlist</span>
@@ -804,7 +807,7 @@ export function QuickRateClient({ initialItems }: QuickRateClientProps) {
                             <button
                               type="button"
                               onClick={() => handleOpenDetails(item)}
-                              className="flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 text-[11px] font-bold transition cursor-pointer"
+                              className="flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg bg-white/15 hover:bg-white/25 text-white border border-white/20 text-[11px] font-bold transition cursor-pointer"
                             >
                               <Info className="w-3 h-3 text-amber-400" />
                               <span>Details</span>
@@ -817,16 +820,16 @@ export function QuickRateClient({ initialItems }: QuickRateClientProps) {
                     {/* Footer: Title + compact mobile/always-visible action bar */}
                     <div className="p-2.5 flex-1 flex flex-col justify-between gap-1.5">
                       <div>
-                        <h3 className="text-xs font-bold text-white line-clamp-1 group-hover:text-amber-400 transition">
+                        <h3 className="text-xs font-bold text-foreground line-clamp-1 group-hover:text-primary-text transition">
                           {item.title}
                         </h3>
-                        <p className="text-[10px] text-slate-400 line-clamp-1">
+                        <p className="text-[10px] text-muted-foreground line-clamp-1">
                           {genres.map((g) => g.name).join(" • ") || "Klassiker"}
                         </p>
                       </div>
 
                       <div
-                        className="flex items-center justify-between gap-1 pt-1 border-t border-slate-800/80"
+                        className="flex items-center justify-between gap-1 pt-1 border-t border-border"
                         onClick={(e) => e.stopPropagation()}
                       >
                         <button
@@ -840,7 +843,7 @@ export function QuickRateClient({ initialItems }: QuickRateClientProps) {
                               releaseYear: item.releaseYear,
                             })
                           }
-                          className="flex-1 flex items-center justify-center gap-1 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500 hover:text-black text-amber-300 text-[11px] font-bold transition cursor-pointer"
+                          className="flex-1 flex items-center justify-center gap-1 min-h-[44px] md:min-h-0 py-1 rounded-lg bg-primary-soft hover:bg-primary hover:text-primary-foreground text-primary-text text-[11px] font-bold transition cursor-pointer"
                         >
                           <Check className="w-3 h-3" />
                           <span>Bewerten</span>
@@ -849,7 +852,8 @@ export function QuickRateClient({ initialItems }: QuickRateClientProps) {
                           type="button"
                           onClick={() => handleOpenDetails(item)}
                           title="Details, Trailer & Empfehlen öffnen"
-                          className="p-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-800 transition cursor-pointer"
+                          aria-label="Details, Trailer & Empfehlen öffnen"
+                          className="min-h-[44px] min-w-[44px] md:min-h-0 md:min-w-0 flex items-center justify-center p-1 rounded-lg bg-muted hover:bg-secondary text-muted-foreground hover:text-foreground border border-border transition cursor-pointer"
                         >
                           <Info className="w-3.5 h-3.5" />
                         </button>
@@ -865,7 +869,7 @@ export function QuickRateClient({ initialItems }: QuickRateClientProps) {
                 <button
                   type="button"
                   onClick={() => setVisibleGridCount((prev) => prev + 24)}
-                  className="px-6 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-amber-400 font-bold text-xs border border-amber-500/30 transition cursor-pointer"
+                  className="min-h-[44px] md:min-h-0 px-6 py-2.5 rounded-2xl bg-card hover:bg-muted text-primary-text font-bold text-xs border border-border hover:border-primary/40 transition cursor-pointer tabular-nums"
                 >
                   Weitere Klassiker laden ({candidateItems.length - visibleGridCount} übrig)
                 </button>

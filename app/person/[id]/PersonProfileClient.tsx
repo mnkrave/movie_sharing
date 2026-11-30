@@ -261,25 +261,25 @@ export function PersonProfileClient({
     const percentage = total > 0 ? Math.round((watched / total) * 100) : 0;
 
     let tierLabel = "Einsteiger:in";
-    let tierColor = "text-slate-400";
+    let tierColor = "text-muted-foreground";
     if (percentage === 100 && total > 0) {
       tierLabel = "🏆 Meister-Komplettist";
-      tierColor = "text-amber-300";
+      tierColor = "text-primary-text";
     } else if (percentage >= 75) {
       tierLabel = "🔥 Superfan";
-      tierColor = "text-amber-400";
+      tierColor = "text-primary-text";
     } else if (percentage >= 50) {
       tierLabel = "⭐ Großer Fan";
-      tierColor = "text-amber-400";
+      tierColor = "text-primary-text";
     } else if (percentage >= 25) {
       tierLabel = "🍿 Filmkenner:in";
-      tierColor = "text-cyan-400";
+      tierColor = "text-cyan-700 dark:text-cyan-400";
     } else if (watched > 0) {
       tierLabel = "🌱 Auf Entdeckungsreise";
-      tierColor = "text-emerald-400";
+      tierColor = "text-emerald-700 dark:text-emerald-400";
     } else {
       tierLabel = "✨ Noch unentdeckt";
-      tierColor = "text-slate-400";
+      tierColor = "text-muted-foreground";
     }
 
     return {
@@ -381,12 +381,13 @@ export function PersonProfileClient({
   }, [initialPerson.knownForDepartment, works]);
 
   return (
-    <div className="min-h-screen bg-[#07090e] text-slate-100 pb-24">
+    <div className="min-h-screen bg-background text-foreground pb-24">
       {/* Top Navigation Bar */}
-      <div className="sticky top-0 z-30 bg-[#07090e]/85 backdrop-blur-md border-b border-slate-800/80 px-4 sm:px-8 py-3.5 flex items-center justify-between">
+      <div className="sticky top-0 z-30 bg-background/90 backdrop-blur-md border-b border-border px-4 sm:px-8 py-3 flex items-center justify-between">
         <button
+          type="button"
           onClick={() => router.back()}
-          className="flex items-center gap-2 text-slate-400 hover:text-white transition group text-sm font-medium"
+          className="flex items-center gap-2 min-h-[44px] md:min-h-0 text-muted-foreground hover:text-foreground transition group text-sm font-medium cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
           <span>Zurück</span>
@@ -395,7 +396,7 @@ export function PersonProfileClient({
         <div className="flex items-center gap-2">
           <Link
             href="/search"
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs font-semibold text-slate-300 hover:text-amber-400 hover:border-amber-500/40 transition"
+            className="flex items-center gap-1.5 min-h-[44px] md:min-h-0 px-3 py-1.5 rounded-xl bg-card border border-border text-xs font-semibold text-foreground hover:text-primary-text hover:border-primary/40 transition cursor-pointer"
           >
             <SlidersHorizontal className="w-3.5 h-3.5" />
             <span>Erweiterte Suche</span>
@@ -405,13 +406,10 @@ export function PersonProfileClient({
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-10 space-y-8">
         {/* Person Header Card */}
-        <div className="relative rounded-3xl bg-gradient-to-b from-slate-900/90 to-slate-950/80 border border-slate-800/80 p-6 sm:p-8 shadow-2xl overflow-hidden">
-          {/* Subtle ambient background glow */}
-          <div className="absolute top-0 right-0 w-96 h-96 bg-amber-500/5 rounded-full blur-3xl pointer-events-none" />
-
+        <div className="relative rounded-3xl bg-card border border-border p-6 sm:p-8 shadow-sm overflow-hidden">
           <div className="relative flex flex-col md:flex-row gap-6 sm:gap-8 items-start">
             {/* Profile Image */}
-            <div className="w-32 h-44 sm:w-44 sm:h-60 rounded-2xl overflow-hidden bg-slate-800/90 border-2 border-amber-500/30 flex-shrink-0 relative shadow-xl mx-auto md:mx-0">
+            <div className="w-32 h-44 sm:w-44 sm:h-60 rounded-2xl overflow-hidden bg-muted border-2 border-primary/30 flex-shrink-0 relative shadow-md mx-auto md:mx-0">
               {initialPerson.profilePath ? (
                 <Image
                   src={`https://image.tmdb.org/t/p/w500${initialPerson.profilePath}`}
@@ -422,8 +420,8 @@ export function PersonProfileClient({
                   className="object-cover"
                 />
               ) : (
-                <div className="w-full h-full flex flex-col items-center justify-center text-slate-600 gap-2">
-                  <User className="w-12 h-12 text-slate-700" />
+                <div className="w-full h-full flex flex-col items-center justify-center text-muted-foreground gap-2">
+                  <User className="w-12 h-12 text-muted-foreground/70" />
                   <span className="text-xs">Kein Bild</span>
                 </div>
               )}
@@ -432,26 +430,26 @@ export function PersonProfileClient({
             {/* Info & Bio */}
             <div className="flex-1 min-w-0 space-y-4 text-center md:text-left">
               <div>
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold mb-2">
-                  <Sparkles className="w-3 h-3 text-amber-400" />
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-soft border border-primary/30 text-primary-text text-xs font-bold mb-2">
+                  <Sparkles className="w-3 h-3 text-primary-text" />
                   <span>{roleTitle}</span>
                 </div>
-                <h1 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
+                <h1 className="text-2xl sm:text-4xl font-extrabold text-foreground tracking-tight">
                   {initialPerson.name}
                 </h1>
               </div>
 
               {/* Meta details */}
-              <div className="flex flex-wrap items-center justify-center md:justify-start gap-4 text-xs sm:text-sm text-slate-400">
+              <div className="flex flex-wrap items-center justify-center md:justify-start gap-4 text-xs sm:text-sm text-muted-foreground tabular-nums">
                 {ageInfo && (
                   <div className="flex items-center gap-1.5">
-                    <Calendar className="w-4 h-4 text-amber-400/80" />
+                    <Calendar className="w-4 h-4 text-primary-text" />
                     <span>{ageInfo}</span>
                   </div>
                 )}
                 {initialPerson.placeOfBirth && (
                   <div className="flex items-center gap-1.5">
-                    <MapPin className="w-4 h-4 text-cyan-400/80" />
+                    <MapPin className="w-4 h-4 text-cyan-700 dark:text-cyan-400" />
                     <span>{initialPerson.placeOfBirth}</span>
                   </div>
                 )}
@@ -460,7 +458,7 @@ export function PersonProfileClient({
                     href={`https://www.imdb.com/name/${initialPerson.imdbId}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-yellow-500/10 hover:bg-yellow-500/20 text-yellow-300 border border-yellow-500/30 text-xs font-bold transition"
+                    className="flex items-center gap-1 min-h-[44px] md:min-h-0 px-2.5 py-1 rounded-lg bg-primary-soft hover:bg-primary/20 text-primary-text border border-primary/30 text-xs font-bold transition cursor-pointer"
                   >
                     <span>IMDb</span>
                     <ExternalLink className="w-3 h-3" />
@@ -471,10 +469,10 @@ export function PersonProfileClient({
               {/* Biography */}
               {initialPerson.biography ? (
                 <div className="space-y-2 pt-1 text-left">
-                  <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+                  <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
                     Biografie
                   </h3>
-                  <p className="text-sm text-slate-300 leading-relaxed">
+                  <p className="text-sm text-foreground/85 leading-relaxed">
                     {showFullBio
                       ? initialPerson.biography
                       : initialPerson.biography.slice(0, 340) +
@@ -482,8 +480,9 @@ export function PersonProfileClient({
                   </p>
                   {initialPerson.biography.length > 340 && (
                     <button
+                      type="button"
                       onClick={() => setShowFullBio(!showFullBio)}
-                      className="inline-flex items-center gap-1 text-xs font-bold text-amber-400 hover:text-amber-300 transition mt-1"
+                      className="inline-flex items-center gap-1 min-h-[44px] md:min-h-0 text-xs font-bold text-primary-text hover:underline transition mt-1 cursor-pointer"
                     >
                       <span>{showFullBio ? "Weniger anzeigen" : "Ganze Biografie lesen"}</span>
                       {showFullBio ? (
@@ -495,7 +494,7 @@ export function PersonProfileClient({
                   )}
                 </div>
               ) : (
-                <p className="text-xs text-slate-500 italic pt-1">
+                <p className="text-xs text-muted-foreground italic pt-1">
                   Keine Biografie auf Deutsch hinterlegt.
                 </p>
               )}
@@ -504,23 +503,23 @@ export function PersonProfileClient({
         </div>
 
         {/* WATCH TRACKER / COMPLETION STAT CARD ("Wie viel man gesehen hat") */}
-        <div className="rounded-3xl bg-slate-900/60 border border-slate-800 p-6 sm:p-7 shadow-xl space-y-5">
+        <div className="rounded-3xl bg-card border border-border p-6 sm:p-7 shadow-sm space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <div className="flex items-center gap-2">
-                <Trophy className="w-5 h-5 text-amber-400" />
-                <h2 className="text-lg sm:text-xl font-bold text-white">
+                <Trophy className="w-5 h-5 text-primary-text" />
+                <h2 className="text-lg sm:text-xl font-bold text-foreground">
                   Dein Film-Tracker für {initialPerson.name}
                 </h2>
               </div>
-              <p className="text-xs sm:text-sm text-slate-400 mt-0.5">
+              <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
                 Sieh auf einen Blick, wie viele der bekannten Werke du schon gesehen hast.
               </p>
             </div>
 
             <div className="flex items-center gap-2 self-start sm:self-auto">
               <span
-                className={`text-xs sm:text-sm font-extrabold px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700/80 ${completionStats.tierColor}`}
+                className={`text-xs sm:text-sm font-extrabold px-3 py-1.5 rounded-xl bg-secondary border border-border ${completionStats.tierColor}`}
               >
                 {completionStats.tierLabel}
               </span>
@@ -529,24 +528,24 @@ export function PersonProfileClient({
 
           {/* Visual Progress Bar */}
           <div className="space-y-2">
-            <div className="flex items-center justify-between text-xs sm:text-sm font-semibold">
-              <span className="text-emerald-400 flex items-center gap-1.5">
+            <div className="flex items-center justify-between text-xs sm:text-sm font-semibold tabular-nums">
+              <span className="text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
                 <Check className="w-4 h-4" />
                 <span>
                   {completionStats.watched} von {completionStats.total} Werken gesehen
                 </span>
               </span>
-              <span className="text-amber-300 font-extrabold text-sm sm:text-base">
+              <span className="text-primary-text font-extrabold text-sm sm:text-base tabular-nums">
                 {completionStats.percentage}%
               </span>
             </div>
 
             {/* Multi-segment Progress Bar */}
-            <div className="w-full h-3.5 bg-slate-950 rounded-full overflow-hidden flex p-0.5 border border-slate-800 shadow-inner">
+            <div className="w-full h-3.5 bg-muted rounded-full overflow-hidden flex p-0.5 border border-border">
               {/* Watched segment */}
               <div
                 style={{ width: `${completionStats.percentage}%` }}
-                className="bg-gradient-to-r from-emerald-500 to-teal-400 h-full rounded-full transition-all duration-500"
+                className="bg-emerald-600 dark:bg-emerald-500 h-full rounded-full transition-all duration-500"
                 title={`${completionStats.watched} Gesehen (${completionStats.percentage}%)`}
               />
               {/* Watchlist segment */}
@@ -557,7 +556,7 @@ export function PersonProfileClient({
                       (completionStats.watchlist / completionStats.total) * 100
                     )}%`,
                   }}
-                  className="bg-amber-400/80 h-full rounded-full ml-0.5 transition-all duration-500"
+                  className="bg-primary/80 h-full rounded-full ml-0.5 transition-all duration-500"
                   title={`${completionStats.watchlist} auf deiner Merkliste`}
                 />
               )}
@@ -567,63 +566,67 @@ export function PersonProfileClient({
           {/* Interactive Stat Chips (Click to filter list below) */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
             <button
+              type="button"
               onClick={() => setStatusFilter("ALL")}
-              className={`p-3 rounded-2xl border text-left transition ${
+              className={`min-h-[44px] p-3 rounded-2xl border text-left transition cursor-pointer ${
                 statusFilter === "ALL"
-                  ? "bg-slate-800 border-amber-500/50 shadow-md ring-1 ring-amber-500/30"
-                  : "bg-slate-950/60 border-slate-800/80 hover:bg-slate-800/40"
+                  ? "bg-secondary border-primary/50 shadow-sm ring-1 ring-primary/30"
+                  : "bg-muted/60 border-border hover:bg-muted"
               }`}
             >
-              <div className="text-[11px] text-slate-400 font-medium">Alle Werke</div>
-              <div className="text-lg sm:text-xl font-extrabold text-white">
+              <div className="text-[11px] text-muted-foreground font-medium">Alle Werke</div>
+              <div className="text-lg sm:text-xl font-extrabold text-foreground tabular-nums">
                 {completionStats.total}
               </div>
             </button>
 
             <button
+              type="button"
               onClick={() => setStatusFilter(statusFilter === "WATCHED" ? "ALL" : "WATCHED")}
-              className={`p-3 rounded-2xl border text-left transition ${
+              className={`min-h-[44px] p-3 rounded-2xl border text-left transition cursor-pointer ${
                 statusFilter === "WATCHED"
-                  ? "bg-emerald-500/20 border-emerald-500/50 shadow-md ring-1 ring-emerald-500/30"
-                  : "bg-slate-950/60 border-slate-800/80 hover:bg-emerald-500/10"
+                  ? "bg-emerald-500/15 border-emerald-500/50 shadow-sm ring-1 ring-emerald-500/30"
+                  : "bg-muted/60 border-border hover:bg-emerald-500/10"
               }`}
             >
-              <div className="text-[11px] text-emerald-300 font-medium flex items-center gap-1">
+              <div className="text-[11px] text-emerald-700 dark:text-emerald-300 font-medium flex items-center gap-1">
                 <Check className="w-3 h-3" /> Gesehen
               </div>
-              <div className="text-lg sm:text-xl font-extrabold text-emerald-400">
+              <div className="text-lg sm:text-xl font-extrabold text-emerald-700 dark:text-emerald-400 tabular-nums">
                 {completionStats.watched}
               </div>
             </button>
 
             <button
+              type="button"
               onClick={() => setStatusFilter(statusFilter === "UNSEEN" ? "ALL" : "UNSEEN")}
-              className={`p-3 rounded-2xl border text-left transition ${
+              className={`min-h-[44px] p-3 rounded-2xl border text-left transition cursor-pointer ${
                 statusFilter === "UNSEEN"
-                  ? "bg-cyan-500/20 border-cyan-500/50 shadow-md ring-1 ring-cyan-500/30"
-                  : "bg-slate-950/60 border-slate-800/80 hover:bg-cyan-500/10"
+                  ? "bg-cyan-500/15 border-cyan-500/50 shadow-sm ring-1 ring-cyan-500/30"
+                  : "bg-muted/60 border-border hover:bg-cyan-500/10"
               }`}
             >
-              <div className="text-[11px] text-cyan-300 font-medium flex items-center gap-1">
+              <div className="text-[11px] text-cyan-700 dark:text-cyan-300 font-medium flex items-center gap-1">
                 <Clock className="w-3 h-3" /> Noch ungesehen
               </div>
-              <div className="text-lg sm:text-xl font-extrabold text-cyan-400">
+              <div className="text-lg sm:text-xl font-extrabold text-cyan-700 dark:text-cyan-400 tabular-nums">
                 {completionStats.unseen}
               </div>
             </button>
 
             <button
+              type="button"
               onClick={() => setStatusFilter(statusFilter === "WATCHLIST" ? "ALL" : "WATCHLIST")}
-              className={`p-3 rounded-2xl border text-left transition ${
+              className={`min-h-[44px] p-3 rounded-2xl border text-left transition cursor-pointer ${
                 statusFilter === "WATCHLIST"
-                  ? "bg-amber-500/20 border-amber-500/50 shadow-md ring-1 ring-amber-500/30"
-                  : "bg-slate-950/60 border-slate-800/80 hover:bg-amber-500/10"
+                  ? "bg-primary-soft border-primary/50 shadow-sm ring-1 ring-primary/30"
+                  : "bg-muted/60 border-border hover:bg-primary-soft/60"
               }`}
             >
-              <div className="text-[11px] text-amber-300 font-medium flex items-center gap-1">
+              <div className="text-[11px] text-primary-text font-medium flex items-center gap-1">
                 <Plus className="w-3 h-3" /> Auf Merkliste
               </div>
-              <div className="text-lg sm:text-xl font-extrabold text-amber-400">
+              <div className="text-lg sm:text-xl font-extrabold text-primary-text tabular-nums">
                 {completionStats.watchlist}
               </div>
             </button>
@@ -633,20 +636,27 @@ export function PersonProfileClient({
         {/* Filmography Section Header & Filters */}
         <div className="space-y-4 pt-2">
           {/* Deduplicated Role Tabs */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
             <div className="flex flex-wrap items-center gap-2">
               {availableTabs.map((tab) => (
                 <button
                   key={tab.id}
+                  type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 ${
+                  className={`min-h-[44px] md:min-h-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 cursor-pointer tabular-nums ${
                     activeTab === tab.id
-                      ? "bg-amber-500 text-black shadow-lg shadow-amber-500/20"
-                      : "bg-slate-900 text-slate-400 hover:text-white border border-slate-800"
+                      ? "bg-primary text-primary-foreground shadow-sm"
+                      : "bg-card text-muted-foreground hover:text-foreground border border-border"
                   }`}
                 >
                   <span>{tab.label}</span>
-                  <span className="text-[11px] px-1.5 py-0.2 rounded-md bg-black/20 font-mono">
+                  <span
+                    className={`text-[11px] px-1.5 py-0.5 rounded-md font-mono tabular-nums ${
+                      activeTab === tab.id
+                        ? "bg-black/15 dark:bg-black/25"
+                        : "bg-muted text-foreground"
+                    }`}
+                  >
                     {tab.count}
                   </span>
                 </button>
@@ -655,101 +665,108 @@ export function PersonProfileClient({
 
             {/* Toggle: Show talkshows & interviews (default off) */}
             {talkShowsCount > 0 && (
-              <label className="flex items-center gap-2 text-xs text-slate-400 cursor-pointer select-none hover:text-slate-300">
+              <label className="flex items-center gap-2 min-h-[44px] md:min-h-0 text-xs text-muted-foreground cursor-pointer select-none hover:text-foreground tabular-nums">
                 <input
                   type="checkbox"
                   checked={showTalkShows}
                   onChange={(e) => setShowTalkShows(e.target.checked)}
-                  className="rounded bg-slate-900 border-slate-700 text-amber-500 focus:ring-0 focus:ring-offset-0"
+                  className="rounded bg-input border-border text-primary focus:ring-0 focus:ring-offset-0"
                 />
-                <span>Talkshows & Interviews einblenden (+{talkShowsCount})</span>
+                <span>Talkshows &amp; Interviews einblenden (+{talkShowsCount})</span>
               </label>
             )}
           </div>
 
           {/* Filter Bar: Format, Status, Sort & Search */}
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-900/50 border border-slate-800">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 p-3.5 rounded-2xl bg-card border border-border">
             {/* Left: Format Filters (Alle, Filme, Serien) & Status Quick Pills */}
             <div className="flex flex-wrap items-center gap-2">
               {/* Format Pills */}
-              <div className="flex items-center gap-1 bg-slate-950/70 p-1 rounded-xl border border-slate-800/80">
+              <div className="flex items-center gap-1 bg-muted p-1 rounded-xl border border-border">
                 <button
+                  type="button"
                   onClick={() => setTypeFilter("ALL")}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-bold transition ${
+                  className={`min-h-[44px] md:min-h-0 px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
                     typeFilter === "ALL"
-                      ? "bg-slate-800 text-white shadow-sm"
-                      : "text-slate-400 hover:text-white"
+                      ? "bg-card text-foreground shadow-sm border border-border"
+                      : "text-muted-foreground hover:text-foreground border border-transparent"
                   }`}
                 >
                   Alle
                 </button>
                 <button
+                  type="button"
                   onClick={() => setTypeFilter(typeFilter === "movie" ? "ALL" : "movie")}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-bold transition flex items-center gap-1.5 ${
+                  className={`min-h-[44px] md:min-h-0 px-2.5 py-1 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
                     typeFilter === "movie"
-                      ? "bg-amber-500/20 text-amber-300 border border-amber-500/40"
-                      : "text-slate-400 hover:text-white"
+                      ? "bg-primary-soft text-primary-text border border-primary/40"
+                      : "text-muted-foreground hover:text-foreground border border-transparent"
                   }`}
                 >
-                  <Film className="w-3 h-3 text-amber-400" />
+                  <Film className="w-3 h-3 text-primary-text" />
                   <span>Filme</span>
                 </button>
                 <button
+                  type="button"
                   onClick={() => setTypeFilter(typeFilter === "tv" ? "ALL" : "tv")}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-bold transition flex items-center gap-1.5 ${
+                  className={`min-h-[44px] md:min-h-0 px-2.5 py-1 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
                     typeFilter === "tv"
-                      ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/40"
-                      : "text-slate-400 hover:text-white"
+                      ? "bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/40"
+                      : "text-muted-foreground hover:text-foreground border border-transparent"
                   }`}
                 >
-                  <Tv className="w-3 h-3 text-cyan-400" />
+                  <Tv className="w-3 h-3 text-cyan-700 dark:text-cyan-400" />
                   <span>Serien</span>
                 </button>
               </div>
 
               {/* Status Pills */}
-              <div className="flex items-center gap-1 bg-slate-950/70 p-1 rounded-xl border border-slate-800/80">
+              <div className="flex flex-wrap sm:flex-nowrap items-center gap-1 bg-muted p-1 rounded-xl border border-border">
                 <button
+                  type="button"
                   onClick={() => setStatusFilter("ALL")}
-                  className={`px-2 py-1 rounded-lg text-xs font-bold transition ${
+                  className={`min-h-[44px] md:min-h-0 px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
                     statusFilter === "ALL"
-                      ? "bg-slate-800 text-white shadow-sm"
-                      : "text-slate-400 hover:text-white"
+                      ? "bg-card text-foreground shadow-sm border border-border"
+                      : "text-muted-foreground hover:text-foreground border border-transparent"
                   }`}
                 >
                   Alle Status
                 </button>
                 <button
+                  type="button"
                   onClick={() => setStatusFilter(statusFilter === "WATCHED" ? "ALL" : "WATCHED")}
-                  className={`px-2 py-1 rounded-lg text-xs font-bold transition flex items-center gap-1 ${
+                  className={`min-h-[44px] md:min-h-0 px-2.5 py-1 rounded-lg text-xs font-bold transition flex items-center gap-1 cursor-pointer ${
                     statusFilter === "WATCHED"
-                      ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
-                      : "text-slate-400 hover:text-emerald-300"
+                      ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40"
+                      : "text-muted-foreground hover:text-emerald-700 dark:hover:text-emerald-300 border border-transparent"
                   }`}
                 >
-                  <Check className="w-3 h-3 text-emerald-400" />
+                  <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
                   <span>Gesehen</span>
                 </button>
                 <button
+                  type="button"
                   onClick={() => setStatusFilter(statusFilter === "UNSEEN" ? "ALL" : "UNSEEN")}
-                  className={`px-2 py-1 rounded-lg text-xs font-bold transition flex items-center gap-1 ${
+                  className={`min-h-[44px] md:min-h-0 px-2.5 py-1 rounded-lg text-xs font-bold transition flex items-center gap-1 cursor-pointer ${
                     statusFilter === "UNSEEN"
-                      ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/40"
-                      : "text-slate-400 hover:text-cyan-300"
+                      ? "bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/40"
+                      : "text-muted-foreground hover:text-cyan-700 dark:hover:text-cyan-300 border border-transparent"
                   }`}
                 >
-                  <Clock className="w-3 h-3 text-cyan-400" />
+                  <Clock className="w-3 h-3 text-cyan-600 dark:text-cyan-400" />
                   <span>Ungesehen</span>
                 </button>
                 <button
+                  type="button"
                   onClick={() => setStatusFilter(statusFilter === "WATCHLIST" ? "ALL" : "WATCHLIST")}
-                  className={`px-2 py-1 rounded-lg text-xs font-bold transition flex items-center gap-1 ${
+                  className={`min-h-[44px] md:min-h-0 px-2.5 py-1 rounded-lg text-xs font-bold transition flex items-center gap-1 cursor-pointer ${
                     statusFilter === "WATCHLIST"
-                      ? "bg-amber-500/20 text-amber-300 border border-amber-500/40"
-                      : "text-slate-400 hover:text-amber-300"
+                      ? "bg-primary-soft text-primary-text border border-primary/40"
+                      : "text-muted-foreground hover:text-primary-text border border-transparent"
                   }`}
                 >
-                  <Plus className="w-3 h-3 text-amber-400" />
+                  <Plus className="w-3 h-3 text-primary-text" />
                   <span>Merkliste</span>
                 </button>
               </div>
@@ -757,13 +774,14 @@ export function PersonProfileClient({
               {/* Reset Button if any filter active */}
               {(typeFilter !== "ALL" || statusFilter !== "ALL" || searchQuery.trim() || showTalkShows) && (
                 <button
+                  type="button"
                   onClick={() => {
                     setTypeFilter("ALL");
                     setStatusFilter("ALL");
                     setSearchQuery("");
                     setShowTalkShows(false);
                   }}
-                  className="px-2.5 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs font-bold flex items-center gap-1 transition"
+                  className="min-h-[44px] md:min-h-0 px-2.5 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/30 text-xs font-bold flex items-center gap-1 transition cursor-pointer"
                   title="Alle Filter zurücksetzen"
                 >
                   <X className="w-3.5 h-3.5" />
@@ -776,13 +794,13 @@ export function PersonProfileClient({
             <div className="flex flex-wrap items-center gap-2.5">
               {/* Search inside filmography */}
               <div className="relative flex-1 sm:w-48 md:w-56">
-                <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-3.5 h-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="In Filmografie suchen..."
-                  className="w-full pl-8 pr-3 py-1.5 bg-slate-950/80 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500/50"
+                  className="w-full min-h-[44px] md:min-h-0 pl-8 pr-3 py-1.5 bg-input border border-border rounded-xl text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/60"
                 />
               </div>
 
@@ -791,7 +809,7 @@ export function PersonProfileClient({
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as any)}
                 aria-label="Filmografie sortieren"
-                className="px-3 py-1.5 bg-slate-950/80 border border-slate-800 rounded-xl text-xs text-slate-200 focus:outline-none focus:border-amber-500/50"
+                className="min-h-[44px] md:min-h-0 px-3 py-1.5 bg-input border border-border rounded-xl text-xs text-foreground focus:outline-none focus:border-primary/60 cursor-pointer"
               >
                 <option value="popularity">Beliebteste</option>
                 <option value="release_desc">Neueste zuerst</option>
@@ -803,12 +821,12 @@ export function PersonProfileClient({
 
         {/* Filmography Results Grid */}
         <div>
-          <div className="flex items-center justify-between text-xs text-slate-400 mb-4 px-1">
+          <div className="flex items-center justify-between text-xs text-muted-foreground mb-4 px-1 tabular-nums">
             <span>
               {displayCredits.length}{" "}
               {displayCredits.length === 1 ? "Eintrag" : "Einträge"} gefunden
               {statusFilter !== "ALL" && (
-                <span className="text-amber-400 ml-1 font-semibold">
+                <span className="text-primary-text ml-1 font-semibold">
                   (gefiltert nach {statusFilter.toLowerCase()})
                 </span>
               )}
@@ -827,10 +845,10 @@ export function PersonProfileClient({
                   <div
                     key={`${item.mediaType}-${item.id}`}
                     onClick={() => openMediaModal(item)}
-                    className="group relative bg-slate-900/60 rounded-2xl border border-slate-800/80 overflow-hidden cursor-pointer hover:border-amber-500/50 hover:shadow-xl hover:shadow-amber-500/5 transition duration-200 flex flex-col"
+                    className="group relative bg-card rounded-2xl border border-border overflow-hidden cursor-pointer hover:border-primary/50 hover:shadow-md transition duration-200 flex flex-col"
                   >
                     {/* Poster container */}
-                    <div className="relative aspect-[2/3] w-full bg-slate-800 overflow-hidden">
+                    <div className="relative aspect-[2/3] w-full bg-muted overflow-hidden">
                       {item.posterPath ? (
                         <Image
                           src={`https://image.tmdb.org/t/p/w342${item.posterPath}`}
@@ -840,28 +858,28 @@ export function PersonProfileClient({
                           className="object-cover group-hover:scale-105 transition duration-300"
                         />
                       ) : (
-                        <div className="w-full h-full flex flex-col items-center justify-center text-slate-600 gap-1 p-2 text-center">
-                          <Film className="w-8 h-8 text-slate-700" />
-                          <span className="text-[10px] text-slate-500">Kein Poster</span>
+                        <div className="w-full h-full flex flex-col items-center justify-center text-muted-foreground gap-1 p-2 text-center">
+                          <Film className="w-8 h-8 text-muted-foreground/60" />
+                          <span className="text-[10px] text-muted-foreground">Kein Poster</span>
                         </div>
                       )}
 
                       {/* Format Badge (Film / Serie) */}
                       <div className="absolute top-2 left-2 flex flex-col gap-1 z-10">
-                        <span className="px-1.5 py-0.5 rounded-md bg-black/75 backdrop-blur-md text-[10px] font-bold text-slate-200 border border-white/10 flex items-center gap-1">
+                        <span className="px-1.5 py-0.5 rounded-md bg-black/75 backdrop-blur-md text-[10px] font-bold text-white border border-white/15 flex items-center gap-1">
                           {item.mediaType === "tv" ? (
                             <>
-                              <Tv className="w-2.5 h-2.5 text-cyan-400" /> TV
+                              <Tv className="w-2.5 h-2.5 text-cyan-300" /> TV
                             </>
                           ) : (
                             <>
-                              <Film className="w-2.5 h-2.5 text-amber-400" /> Film
+                              <Film className="w-2.5 h-2.5 text-amber-300" /> Film
                             </>
                           )}
                         </span>
 
                         {item.oscarInfo && (
-                          <span className="px-1.5 py-0.5 rounded-md bg-amber-500/80 text-black text-[9px] font-black flex items-center gap-0.5">
+                          <span className="px-1.5 py-0.5 rounded-md bg-amber-500/90 text-primary-foreground text-[9px] font-black flex items-center gap-0.5">
                             <Award className="w-2.5 h-2.5" /> Oscar
                           </span>
                         )}
@@ -869,20 +887,20 @@ export function PersonProfileClient({
 
                       {/* Rating Badge */}
                       {item.voteAverage > 0 && (
-                        <div className="absolute top-2 right-2 px-1.5 py-0.5 rounded-md bg-black/75 backdrop-blur-md text-[10px] font-extrabold text-amber-400 border border-white/10 flex items-center gap-0.5 z-10">
-                          <Star className="w-2.5 h-2.5 fill-amber-400" />
+                        <div className="absolute top-2 right-2 px-1.5 py-0.5 rounded-md bg-black/75 backdrop-blur-md text-[10px] font-extrabold text-amber-300 border border-white/15 flex items-center gap-0.5 z-10 tabular-nums">
+                          <Star className="w-2.5 h-2.5 fill-amber-300" />
                           <span>{item.voteAverage.toFixed(1)}</span>
                         </div>
                       )}
 
                       {/* Watched / Watchlist Indicator Overlay */}
                       {isWatched && (
-                        <div className="absolute bottom-2 left-2 right-2 px-2 py-1 rounded-lg bg-emerald-950/85 backdrop-blur-md border border-emerald-500/40 text-emerald-300 text-[11px] font-bold flex items-center justify-between z-10 shadow">
+                        <div className="absolute bottom-2 left-2 right-2 px-2 py-1 rounded-lg bg-emerald-950/90 backdrop-blur-md border border-emerald-500/40 text-emerald-200 text-[11px] font-bold flex items-center justify-between z-10 shadow">
                           <span className="flex items-center gap-1">
-                            <Check className="w-3 h-3 text-emerald-400" /> Gesehen
+                            <Check className="w-3 h-3 text-emerald-300" /> Gesehen
                           </span>
                           {userStatus.rating && (
-                            <span className="text-amber-400 font-extrabold text-[10px]">
+                            <span className="text-amber-300 font-extrabold text-[10px] tabular-nums">
                               {userStatus.rating}★
                             </span>
                           )}
@@ -890,7 +908,7 @@ export function PersonProfileClient({
                       )}
 
                       {!isWatched && isWatchlist && (
-                        <div className="absolute bottom-2 left-2 right-2 px-2 py-1 rounded-lg bg-amber-950/85 backdrop-blur-md border border-amber-500/40 text-amber-300 text-[11px] font-bold flex items-center gap-1 z-10 shadow">
+                        <div className="absolute bottom-2 left-2 right-2 px-2 py-1 rounded-lg bg-amber-950/90 backdrop-blur-md border border-amber-500/40 text-amber-200 text-[11px] font-bold flex items-center gap-1 z-10 shadow">
                           <Check className="w-3 h-3" /> Auf Merkliste
                         </div>
                       )}
@@ -899,7 +917,7 @@ export function PersonProfileClient({
                     {/* Content Details */}
                     <div className="p-3 flex-1 flex flex-col justify-between space-y-2">
                       <div>
-                        <h4 className="text-xs sm:text-sm font-bold text-white group-hover:text-amber-400 transition line-clamp-2">
+                        <h4 className="text-xs sm:text-sm font-bold text-foreground group-hover:text-primary-text transition line-clamp-2">
                           {item.title}
                         </h4>
 
@@ -908,10 +926,10 @@ export function PersonProfileClient({
                           <p
                             className={`text-[11px] mt-0.5 line-clamp-1 font-medium ${
                               item.isDirector
-                                ? "text-amber-400/90"
+                                ? "text-primary-text"
                                 : item.isActor
-                                ? "text-slate-300 italic"
-                                : "text-slate-400"
+                                ? "text-foreground/80 italic"
+                                : "text-muted-foreground"
                             }`}
                           >
                             {item.roleSummary}
@@ -919,9 +937,9 @@ export function PersonProfileClient({
                         )}
                       </div>
 
-                      <div className="space-y-1.5 pt-1 border-t border-slate-800/60 text-[11px]">
-                        <div className="flex items-center justify-between text-slate-500">
-                          <span>{item.releaseYear || "—"}</span>
+                      <div className="space-y-1.5 pt-1 border-t border-border text-[11px]">
+                        <div className="flex items-center justify-between text-muted-foreground">
+                          <span className="tabular-nums">{item.releaseYear || "—"}</span>
 
                           {/* Quick Action Buttons */}
                           <div
@@ -929,6 +947,7 @@ export function PersonProfileClient({
                             onClick={(e) => e.stopPropagation()}
                           >
                             <button
+                              type="button"
                               onClick={() =>
                                 openRatingModal({
                                   tmdbId: item.id,
@@ -939,15 +958,17 @@ export function PersonProfileClient({
                                 })
                               }
                               title={isWatched ? "Bewertung ändern" : "Als gesehen markieren"}
-                              className={`p-1 rounded-md transition ${
+                              aria-label={isWatched ? "Bewertung ändern" : "Als gesehen markieren"}
+                              className={`min-h-[44px] min-w-[44px] md:min-h-0 md:min-w-0 flex items-center justify-center p-1 rounded-md transition cursor-pointer ${
                                 isWatched
-                                  ? "text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20"
-                                  : "text-slate-400 hover:text-white hover:bg-slate-800"
+                                  ? "text-emerald-700 dark:text-emerald-400 bg-emerald-500/12 hover:bg-emerald-500/20"
+                                  : "text-muted-foreground hover:text-foreground hover:bg-muted"
                               }`}
                             >
                               <Check className="w-3.5 h-3.5" />
                             </button>
                             <button
+                              type="button"
                               onClick={() =>
                                 updateMediaStatus({
                                   tmdbId: item.id,
@@ -963,10 +984,15 @@ export function PersonProfileClient({
                                   ? "Von Merkliste entfernen"
                                   : "Auf Merkliste speichern"
                               }
-                              className={`p-1 rounded-md transition ${
+                              aria-label={
                                 isWatchlist
-                                  ? "text-amber-400 bg-amber-500/10 hover:bg-amber-500/20"
-                                  : "text-slate-400 hover:text-white hover:bg-slate-800"
+                                  ? "Von Merkliste entfernen"
+                                  : "Auf Merkliste speichern"
+                              }
+                              className={`min-h-[44px] min-w-[44px] md:min-h-0 md:min-w-0 flex items-center justify-center p-1 rounded-md transition cursor-pointer ${
+                                isWatchlist
+                                  ? "text-primary-text bg-primary-soft hover:bg-primary/20"
+                                  : "text-muted-foreground hover:text-foreground hover:bg-muted"
                               }`}
                             >
                               <Plus className="w-3.5 h-3.5" />
@@ -976,8 +1002,8 @@ export function PersonProfileClient({
 
                         {/* Friends activity badge */}
                         {friendsWhoWatched.length > 0 && (
-                          <div className="flex items-center gap-1 text-[10px] text-cyan-300 bg-cyan-950/40 px-1.5 py-0.5 rounded border border-cyan-800/40 truncate">
-                            <Users className="w-2.5 h-2.5 flex-shrink-0 text-cyan-400" />
+                          <div className="flex items-center gap-1 text-[10px] text-cyan-800 dark:text-cyan-300 bg-cyan-500/10 px-1.5 py-0.5 rounded border border-cyan-500/25 truncate tabular-nums">
+                            <Users className="w-2.5 h-2.5 flex-shrink-0 text-cyan-700 dark:text-cyan-400" />
                             <span className="truncate">
                               {friendsWhoWatched.length}{" "}
                               {friendsWhoWatched.length === 1
@@ -994,22 +1020,23 @@ export function PersonProfileClient({
               })}
             </div>
           ) : (
-            <div className="p-12 text-center rounded-3xl bg-slate-900/40 border border-slate-800/80 space-y-3">
-              <Film className="w-10 h-10 text-slate-600 mx-auto" />
-              <h3 className="text-base font-bold text-white">
+            <div className="p-12 text-center rounded-3xl bg-card border border-border space-y-3 shadow-sm">
+              <Film className="w-10 h-10 text-muted-foreground mx-auto" />
+              <h3 className="text-base font-bold text-foreground">
                 Keine passenden Werke gefunden
               </h3>
-              <p className="text-xs sm:text-sm text-slate-400 max-w-md mx-auto">
+              <p className="text-xs sm:text-sm text-muted-foreground max-w-md mx-auto">
                 Passe die Filter oder den Suchbegriff an, um alle Filme und Serien von{" "}
                 {initialPerson.name} zu sehen.
               </p>
               <button
+                type="button"
                 onClick={() => {
                   setStatusFilter("ALL");
                   setTypeFilter("ALL");
                   setSearchQuery("");
                 }}
-                className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-amber-400 transition"
+                className="min-h-[44px] md:min-h-0 px-4 py-2 rounded-xl bg-secondary hover:bg-muted border border-border text-xs font-bold text-primary-text transition cursor-pointer"
               >
                 Filter zurücksetzen
               </button>

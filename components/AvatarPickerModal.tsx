@@ -133,19 +133,19 @@ export function AvatarPickerModal({
       onClose={onClose}
       ariaLabel="Wähle dein Profilbild"
       maxWidthClass="max-w-3xl"
-      panelClassName="bg-[#0b0f19] border-0 sm:border sm:border-slate-800 max-h-[90dvh]"
+      panelClassName="bg-card border-0 sm:border sm:border-border max-h-[90dvh] text-foreground"
     >
       {/* Header */}
-      <div className="p-5 sm:p-6 border-b border-slate-800 flex items-center justify-between gap-4">
+      <div className="p-5 sm:p-6 border-b border-border flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
+          <div className="w-10 h-10 rounded-2xl bg-primary-soft border border-primary/30 flex items-center justify-center text-primary-text">
             <Sparkles className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-lg sm:text-xl font-black text-white flex items-center gap-2">
+            <h2 className="text-lg sm:text-xl font-black text-foreground flex items-center gap-2">
               <span>Wähle dein Profilbild</span>
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-muted-foreground mt-0.5">
               Legendäre Charaktere aus Filmen & Serien oder freie Schauspielersuche
             </p>
           </div>
@@ -154,16 +154,16 @@ export function AvatarPickerModal({
           type="button"
           onClick={onClose}
           aria-label="Schließen"
-          className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition"
+          className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted transition cursor-pointer"
         >
           <X className="w-5 h-5" />
         </button>
       </div>
 
         {/* Current Avatar Banner & Tabs */}
-        <div className="px-5 sm:px-6 py-4 bg-slate-950/60 border-b border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="px-5 sm:px-6 py-4 bg-secondary/70 border-b border-border flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <div className="relative w-14 h-14 rounded-2xl overflow-hidden border-2 border-amber-500/60 shadow-lg shadow-amber-500/20 bg-slate-900 flex-shrink-0 flex items-center justify-center">
+            <div className="relative w-14 h-14 rounded-2xl overflow-hidden border-2 border-primary/60 bg-muted flex-shrink-0 flex items-center justify-center">
               {selectedAvatar ? (
                 <Image
                   src={selectedAvatar}
@@ -173,21 +173,21 @@ export function AvatarPickerModal({
                   className="object-cover"
                 />
               ) : (
-                <div className="w-full h-full bg-gradient-to-tr from-amber-500 to-rose-500 flex items-center justify-center text-black font-black text-xl">
+                <div className="w-full h-full bg-primary flex items-center justify-center text-primary-foreground font-black text-xl">
                   {userName.slice(0, 1).toUpperCase()}
                 </div>
               )}
             </div>
             <div>
-              <p className="text-xs font-bold text-white">Aktuelle Vorschau</p>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-xs font-bold text-foreground">Aktuelle Vorschau</p>
+              <p className="text-[11px] text-muted-foreground">
                 {selectedAvatar ? "Charakter-Avatar aktiv" : "Standard-Buchstabe"}
               </p>
               {selectedAvatar && (
                 <button
                   type="button"
                   onClick={() => setSelectedAvatar(null)}
-                  className="text-[11px] text-rose-400 hover:underline flex items-center gap-1 mt-0.5"
+                  className="min-h-[44px] sm:min-h-0 text-[11px] text-rose-700 dark:text-rose-300 hover:underline flex items-center gap-1 mt-0.5 cursor-pointer"
                 >
                   <RotateCcw className="w-3 h-3" />
                   <span>Bild entfernen (Standard)</span>
@@ -197,8 +197,8 @@ export function AvatarPickerModal({
           </div>
 
           {/* Legal / TMDB note */}
-          <div className="text-[11px] text-slate-400 bg-slate-900/80 border border-slate-800 rounded-xl px-3 py-2 flex items-center gap-2 max-w-sm">
-            <Shield className="w-4 h-4 text-emerald-400 flex-shrink-0" />
+          <div className="text-[11px] text-muted-foreground bg-card border border-border rounded-xl px-3 py-2 flex items-center gap-2 max-w-sm">
+            <Shield className="w-4 h-4 text-emerald-700 dark:text-emerald-300 flex-shrink-0" />
             <span>
               Offizielle TMDB-Character-Bilder für private Profile in CineCircle.
             </span>
@@ -206,7 +206,7 @@ export function AvatarPickerModal({
         </div>
 
         {/* Category Pills Navigation */}
-        <div className="px-5 sm:px-6 pt-3 pb-2 border-b border-slate-800 flex items-center gap-1.5 overflow-x-auto no-scrollbar scroll-fade-x">
+        <div className="px-5 sm:px-6 pt-3 pb-2 border-b border-border flex items-center gap-1.5 overflow-x-auto no-scrollbar scroll-fade-x">
           {[
             { id: "all", label: "Alle", icon: Film },
             { id: "series", label: "Serien", icon: Tv },
@@ -223,10 +223,10 @@ export function AvatarPickerModal({
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id as TabType)}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap ${
+                className={`min-h-[44px] sm:min-h-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap cursor-pointer ${
                   active
-                    ? "bg-amber-500 text-black shadow-md shadow-amber-500/20"
-                    : "bg-slate-900/80 text-slate-400 hover:text-white hover:bg-slate-800 border border-slate-800"
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-secondary text-muted-foreground hover:text-foreground hover:bg-muted border border-border"
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
@@ -248,13 +248,13 @@ export function AvatarPickerModal({
                     key={avatar.id}
                     type="button"
                     onClick={() => setSelectedAvatar(avatar.imageUrl)}
-                    className={`group relative p-2.5 rounded-2xl border text-left transition flex items-center gap-3 ${
+                    className={`group relative p-2.5 rounded-2xl border text-left transition flex items-center gap-3 cursor-pointer ${
                       isSelected
-                        ? "bg-amber-500/15 border-amber-500 shadow-lg shadow-amber-500/15"
-                        : "bg-slate-900/60 border-slate-800/80 hover:border-slate-700 hover:bg-slate-900"
+                        ? "bg-primary-soft border-primary"
+                        : "bg-secondary/60 border-border hover:border-border-strong hover:bg-muted"
                     }`}
                   >
-                    <div className="relative w-12 h-12 rounded-xl overflow-hidden flex-shrink-0 bg-slate-950 border border-slate-700/60">
+                    <div className="relative w-12 h-12 rounded-xl overflow-hidden flex-shrink-0 bg-muted border border-border">
                       <Image
                         src={avatar.imageUrl}
                         alt={avatar.name}
@@ -264,15 +264,15 @@ export function AvatarPickerModal({
                       />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs font-bold text-white truncate group-hover:text-amber-400 transition">
+                      <p className="text-xs font-bold text-foreground truncate group-hover:text-primary-text transition">
                         {avatar.name}
                       </p>
-                      <p className="text-[10px] text-slate-400 truncate mt-0.5">
+                      <p className="text-[10px] text-muted-foreground truncate mt-0.5">
                         {avatar.roleOrMovie}
                       </p>
                     </div>
                     {isSelected && (
-                      <div className="absolute top-2 right-2 w-5 h-5 rounded-full bg-amber-500 text-black flex items-center justify-center shadow-md">
+                      <div className="absolute top-2 right-2 w-5 h-5 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-xs">
                         <Check className="w-3 h-3 stroke-[3]" />
                       </div>
                     )}
@@ -286,22 +286,22 @@ export function AvatarPickerModal({
           {activeTab === "search" && (
             <div className="space-y-4">
               <div className="relative">
-                <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
                 <input
                   type="search"
                   enterKeyHint="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Schauspieler oder Regisseur suchen (z. B. Tom Cruise, Ryan Gosling, Christoph Waltz)..."
-                  className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-slate-900 border border-slate-800 text-white placeholder-slate-500 text-xs focus:outline-hidden focus:border-amber-500/60 transition"
+                  className="min-h-[44px] sm:min-h-0 w-full pl-10 pr-4 py-2.5 rounded-2xl bg-input border border-border text-foreground placeholder:text-muted-foreground text-xs focus:outline-hidden focus:border-primary transition"
                 />
                 {searching && (
-                  <Loader2 className="w-4 h-4 absolute right-3.5 top-1/2 -translate-y-1/2 text-amber-400 animate-spin" />
+                  <Loader2 className="w-4 h-4 absolute right-3.5 top-1/2 -translate-y-1/2 text-primary-text animate-spin" />
                 )}
               </div>
 
               {searchQuery.trim() === "" ? (
-                <div className="p-8 text-center text-slate-500 text-xs">
+                <div className="p-8 text-center text-muted-foreground text-xs">
                   Tippe den Namen eines beliebigen Stars ein, um offizielle TMDB-Fotos zu finden.
                 </div>
               ) : searchResults.length > 0 ? (
@@ -314,13 +314,13 @@ export function AvatarPickerModal({
                         key={person.id}
                         type="button"
                         onClick={() => setSelectedAvatar(fullImg)}
-                        className={`group relative p-2.5 rounded-2xl border text-left transition flex items-center gap-3 ${
+                        className={`group relative p-2.5 rounded-2xl border text-left transition flex items-center gap-3 cursor-pointer ${
                           isSelected
-                            ? "bg-amber-500/15 border-amber-500 shadow-lg shadow-amber-500/15"
-                            : "bg-slate-900/60 border-slate-800/80 hover:border-slate-700 hover:bg-slate-900"
+                            ? "bg-primary-soft border-primary"
+                            : "bg-secondary/60 border-border hover:border-border-strong hover:bg-muted"
                         }`}
                       >
-                        <div className="relative w-12 h-12 rounded-xl overflow-hidden flex-shrink-0 bg-slate-950 border border-slate-700/60">
+                        <div className="relative w-12 h-12 rounded-xl overflow-hidden flex-shrink-0 bg-muted border border-border">
                           <Image
                             src={fullImg}
                             alt={person.name}
@@ -330,15 +330,15 @@ export function AvatarPickerModal({
                           />
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="text-xs font-bold text-white truncate group-hover:text-amber-400 transition">
+                          <p className="text-xs font-bold text-foreground truncate group-hover:text-primary-text transition">
                             {person.name}
                           </p>
-                          <p className="text-[10px] text-slate-400 truncate mt-0.5">
+                          <p className="text-[10px] text-muted-foreground truncate mt-0.5">
                             {person.knownFor || "Schauspieler"}
                           </p>
                         </div>
                         {isSelected && (
-                          <div className="absolute top-2 right-2 w-5 h-5 rounded-full bg-amber-500 text-black flex items-center justify-center shadow-md">
+                          <div className="absolute top-2 right-2 w-5 h-5 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-xs">
                             <Check className="w-3 h-3 stroke-[3]" />
                           </div>
                         )}
@@ -347,7 +347,7 @@ export function AvatarPickerModal({
                   })}
                 </div>
               ) : !searching ? (
-                <div className="p-8 text-center text-slate-400 text-xs">
+                <div className="p-8 text-center text-muted-foreground text-xs">
                   Keine Personen mit Foto für &quot;{searchQuery}&quot; gefunden.
                 </div>
               ) : null}
@@ -356,12 +356,12 @@ export function AvatarPickerModal({
 
           {/* 3. Custom Image URL */}
           {activeTab === "custom" && (
-            <div className="p-6 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-4 max-w-xl mx-auto text-center">
-              <LinkIcon className="w-8 h-8 text-amber-400 mx-auto opacity-80" />
+            <div className="p-6 rounded-2xl bg-secondary/60 border border-border space-y-4 max-w-xl mx-auto text-center">
+              <LinkIcon className="w-8 h-8 text-primary-text mx-auto opacity-80" />
               <div>
-                <h3 className="text-sm font-bold text-white">Offizielle TMDB / Google Bild-URL einfügen</h3>
-                <p className="text-xs text-slate-400 mt-1">
-                  Füge einen direkten HTTPS-Link von <code className="text-amber-300">image.tmdb.org</code> oder <code className="text-amber-300">lh3.googleusercontent.com</code> ein.
+                <h3 className="text-sm font-bold text-foreground">Offizielle TMDB / Google Bild-URL einfügen</h3>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Füge einen direkten HTTPS-Link von <code className="text-primary-text">image.tmdb.org</code> oder <code className="text-primary-text">lh3.googleusercontent.com</code> ein.
                 </p>
               </div>
               <div className="flex flex-col sm:flex-row gap-2">
@@ -373,30 +373,30 @@ export function AvatarPickerModal({
                     if (customUrlError) setCustomUrlError("");
                   }}
                   placeholder="https://image.tmdb.org/t/p/w300/..."
-                  className="flex-1 px-4 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white placeholder-slate-500 text-xs focus:outline-hidden focus:border-amber-500"
+                  className="min-h-[44px] sm:min-h-0 flex-1 px-4 py-2 rounded-xl bg-input border border-border text-foreground placeholder:text-muted-foreground text-xs focus:outline-hidden focus:border-primary"
                 />
                 <button
                   type="button"
                   onClick={handleApplyCustomUrl}
                   disabled={!customUrl.trim().startsWith("https://")}
-                  className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs transition disabled:opacity-50"
+                  className="min-h-[44px] sm:min-h-0 px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground font-bold text-xs transition disabled:opacity-50 cursor-pointer"
                 >
                   Vorschau
                 </button>
               </div>
               {customUrlError && (
-                <p className="text-xs text-rose-400 font-medium">{customUrlError}</p>
+                <p className="text-xs text-rose-700 dark:text-rose-300 font-medium">{customUrlError}</p>
               )}
             </div>
           )}
         </div>
 
         {/* Footer */}
-        <div className="p-4 sm:p-5 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:pb-5 border-t border-slate-800 bg-[#0a0d16] flex items-center justify-between gap-3">
+        <div className="p-4 sm:p-5 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:pb-5 border-t border-border bg-card flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[44px] sm:min-h-0 px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white transition"
+            className="min-h-[44px] sm:min-h-0 px-4 py-2 rounded-xl text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted transition cursor-pointer"
           >
             Abbrechen
           </button>
@@ -405,7 +405,7 @@ export function AvatarPickerModal({
               type="button"
               onClick={handleSave}
               disabled={saving}
-              className="min-h-[44px] sm:min-h-0 flex items-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-black font-black text-xs shadow-lg shadow-amber-500/25 transition disabled:opacity-50"
+              className="min-h-[44px] sm:min-h-0 flex items-center gap-2 px-6 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground font-black text-xs transition disabled:opacity-50 cursor-pointer"
             >
               {saving ? (
                 <>

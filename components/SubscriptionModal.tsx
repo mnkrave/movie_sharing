@@ -53,48 +53,48 @@ export function SubscriptionModal({
       onClose={onClose}
       ariaLabel="Deine Streaming-Abos"
       maxWidthClass="max-w-lg"
-      panelClassName="bg-[#0f1422] border-0 sm:border sm:border-slate-800 max-h-[90dvh]"
+      panelClassName="bg-card border-0 sm:border sm:border-border max-h-[90dvh] text-foreground"
     >
       <div className="flex flex-col flex-1 min-h-0 p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-6 relative overflow-hidden">
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-3 right-3 sm:top-4 sm:right-4 min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center text-slate-400 hover:text-white p-2 rounded-lg hover:bg-slate-800/60 transition"
+          className="absolute top-3 right-3 sm:top-4 sm:right-4 min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center text-muted-foreground hover:text-foreground p-2 rounded-lg hover:bg-muted transition cursor-pointer"
           aria-label="Schließen"
         >
           <X className="w-5 h-5" />
         </button>
 
-        <div className="flex items-center gap-3 mb-2">
-          <div className="p-2.5 bg-amber-500/10 text-amber-400 rounded-xl">
+        <div className="flex items-center gap-3 mb-2 pr-10">
+          <div className="p-2.5 bg-primary-soft text-primary-text rounded-xl border border-primary/20">
             <Tv className="w-6 h-6" />
           </div>
           <div>
-            <h3 className="text-xl font-bold text-white">Deine Streaming-Abos</h3>
-            <p className="text-sm text-slate-400">
+            <h3 className="text-xl font-bold text-foreground">Deine Streaming-Abos</h3>
+            <p className="text-sm text-muted-foreground">
               Wähle aus, welche Abos du hast. Wir heben dann Filme hervor, die du kostenlos streamen kannst.
             </p>
           </div>
         </div>
 
         {/* Global Filter Switcher */}
-        <div className="flex items-center justify-between p-3 rounded-xl bg-slate-900/90 border border-slate-800 my-4">
+        <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-muted/50 border border-border my-4">
           <div className="text-xs pr-2">
-            <p className="font-bold text-white flex items-center gap-1.5">
-              <Filter className="w-3.5 h-3.5 text-amber-400" />
+            <p className="font-bold text-foreground flex items-center gap-1.5">
+              <Filter className="w-3.5 h-3.5 text-primary-text" />
               Standard-Filter: Nur was ich habe
             </p>
-            <p className="text-slate-400 mt-0.5">
+            <p className="text-muted-foreground mt-0.5">
               Blendet bei Filmen & Serien automatisch alle Anbieter aus, die du nicht hast.
             </p>
           </div>
           <button
             type="button"
             onClick={toggleOnlyMySubs}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition border flex-shrink-0 ${
+            className={`min-h-[44px] sm:min-h-0 px-3 py-1.5 rounded-xl text-xs font-bold transition border flex-shrink-0 cursor-pointer ${
               onlyMySubs
-                ? "bg-amber-500/20 border-amber-500/50 text-amber-300"
-                : "bg-slate-800 border-slate-700 text-slate-400 hover:text-white"
+                ? "bg-primary-soft border-primary/40 text-primary-text"
+                : "bg-muted border-border text-muted-foreground hover:text-foreground"
             }`}
           >
             {onlyMySubs ? "AKTIV (AN)" : "AUS"}
@@ -102,13 +102,13 @@ export function SubscriptionModal({
         </div>
 
         {session?.user && (
-          <div className="flex items-center justify-between p-3 rounded-xl bg-slate-900/90 border border-slate-800 mb-3">
+          <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-muted/50 border border-border mb-3">
             <div className="text-xs pr-2">
-              <p className="font-bold text-white flex items-center gap-1.5">
-                <Bell className="w-3.5 h-3.5 text-amber-400" />
+              <p className="font-bold text-foreground flex items-center gap-1.5">
+                <Bell className="w-3.5 h-3.5 text-primary-text" />
                 Watchlist-E-Mail-Alarm
               </p>
-              <p className="text-slate-400 mt-0.5">
+              <p className="text-muted-foreground mt-0.5">
                 Benachrichtigt dich per Mail, sobald ein Watchlist-Titel neu in deinen Abos startet.
               </p>
             </div>
@@ -116,10 +116,10 @@ export function SubscriptionModal({
               type="button"
               disabled={savingAlerts}
               onClick={toggleWatchlistAlerts}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition border flex-shrink-0 ${
+              className={`min-h-[44px] sm:min-h-0 px-3 py-1.5 rounded-xl text-xs font-bold transition border flex-shrink-0 cursor-pointer ${
                 watchlistAlerts
-                  ? "bg-emerald-500/20 border-emerald-500/50 text-emerald-300"
-                  : "bg-slate-800 border-slate-700 text-slate-400 hover:text-white"
+                  ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-700 dark:text-emerald-300"
+                  : "bg-muted border-border text-muted-foreground hover:text-foreground"
               }`}
             >
               {watchlistAlerts ? "AN" : "AUS"}
@@ -135,10 +135,10 @@ export function SubscriptionModal({
                 key={sub.key}
                 type="button"
                 onClick={() => toggle(sub.key)}
-                className={`flex items-center justify-between p-3 rounded-xl border text-left transition min-w-0 ${
+                className={`min-h-[44px] sm:min-h-0 flex items-center justify-between p-3 rounded-xl border text-left transition min-w-0 cursor-pointer ${
                   isSelected
-                    ? "bg-amber-500/15 border-amber-500/60 text-white shadow-sm"
-                    : "bg-slate-900/60 border-slate-800 text-slate-300 hover:border-slate-700 hover:bg-slate-800/40"
+                    ? "bg-primary-soft border-primary/50 text-foreground shadow-xs"
+                    : "bg-muted/40 border-border text-muted-foreground hover:border-border-strong hover:text-foreground hover:bg-muted"
                 }`}
               >
                 <div className="flex items-center gap-2.5 min-w-0">
@@ -149,18 +149,18 @@ export function SubscriptionModal({
                   <span className="text-sm font-medium truncate">{sub.label}</span>
                 </div>
                 {isSelected && (
-                  <Check className="w-4 h-4 text-amber-400 flex-shrink-0 ml-1" />
+                  <Check className="w-4 h-4 text-primary-text flex-shrink-0 ml-1" />
                 )}
               </button>
             );
           })}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-slate-800">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-border">
           <button
             type="button"
             onClick={() => setCurrent([])}
-            className="min-h-[40px] sm:min-h-0 text-xs text-slate-400 hover:text-white underline"
+            className="min-h-[44px] sm:min-h-0 text-xs text-muted-foreground hover:text-foreground underline cursor-pointer"
           >
             Alle abwählen
           </button>
@@ -168,14 +168,14 @@ export function SubscriptionModal({
             <button
               type="button"
               onClick={onClose}
-              className="min-h-[44px] sm:min-h-0 px-4 py-2 rounded-xl text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800 transition"
+              className="min-h-[44px] sm:min-h-0 px-4 py-2 rounded-xl text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition cursor-pointer"
             >
               Abbrechen
             </button>
             <button
               type="button"
               onClick={handleSave}
-              className="min-h-[44px] sm:min-h-0 px-5 py-2 rounded-xl text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-black transition shadow-lg shadow-amber-500/20"
+              className="min-h-[44px] sm:min-h-0 px-5 py-2 rounded-xl text-sm font-semibold bg-primary hover:bg-primary-hover text-primary-foreground transition tabular-nums cursor-pointer"
             >
               Speichern ({current.length})
             </button>

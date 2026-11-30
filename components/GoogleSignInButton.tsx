@@ -20,7 +20,7 @@ export function GoogleSignInButton({
         clearOfflineWatchlist();
         signIn("google", { callbackUrl: "/" });
       }}
-      className="w-full flex items-center justify-center gap-3 py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs border border-slate-700 transition"
+      className="w-full min-h-[44px] sm:min-h-0 flex items-center justify-center gap-3 py-3 px-4 rounded-xl bg-card hover:bg-muted text-foreground font-semibold text-xs border border-border-strong transition cursor-pointer"
     >
       <svg className="w-4 h-4" viewBox="0 0 24 24">
         <path

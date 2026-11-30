@@ -19,19 +19,19 @@ export default function FeedPage() {
   };
 
   return (
-    <div className="legacy-dark-surface min-h-[calc(100dvh-4rem)]">
+    <div className="min-h-[calc(100dvh-4rem)]">
       <PullToRefresh onRefresh={handlePullRefresh}>
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6 md:py-10 space-y-6 md:space-y-8">
-          <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 sm:gap-6 p-4 sm:p-8 rounded-3xl bg-gradient-to-br from-rose-950/40 via-slate-900 to-[#0e1320] border border-rose-500/20 shadow-xl">
-            <div className="space-y-1 max-w-md">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 text-xs font-bold uppercase tracking-wider">
-                <Sparkles className="w-3.5 h-3.5" />
-                Community-Feed
-              </div>
-              <h1 className="text-2xl sm:text-4xl font-black text-white tracking-tight">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 md:py-10 space-y-6 md:space-y-8">
+          <div className="flex flex-col lg:flex-row items-start lg:items-end justify-between gap-4 sm:gap-6 pb-4 border-b border-border">
+            <div className="space-y-1.5 max-w-xl">
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary-text flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Community-Feed</span>
+              </p>
+              <h1 className="text-2xl sm:text-4xl font-black text-foreground tracking-tight">
                 Empfehlungen von Freunden
               </h1>
-              <p className="text-xs sm:text-sm text-slate-400">
+              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
                 Finde heraus, was deine Freunde gerade feiern und wo du es mit Streaming oder VPN schauen kannst.
               </p>
             </div>
@@ -40,9 +40,9 @@ export default function FeedPage() {
               <button
                 type="button"
                 onClick={openSearch}
-                className="flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-rose-500 hover:from-amber-400 hover:to-rose-400 text-black font-bold text-xs transition shadow-lg shadow-rose-500/20 whitespace-nowrap"
+                className="flex items-center justify-center gap-2 min-h-[44px] md:min-h-0 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground font-bold text-xs transition whitespace-nowrap cursor-pointer"
               >
-                <Plus className="w-4 h-4" />
+                <Plus className="w-4 h-4" aria-hidden="true" />
                 <span>Titel empfehlen</span>
               </button>
             </div>
