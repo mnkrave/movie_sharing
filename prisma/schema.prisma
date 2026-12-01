@@ -22,6 +22,7 @@ model User {
   subscriptions           String?          // JSON array of streaming provider names (e.g. ["Netflix", "Amazon Prime Video", "Disney Plus"])
   watchlistAlertsEnabled  Boolean          @default(true)
   lastSeenReleaseId       String?
+  adventOpenedDays        String?          // JSON object mapping year -> opened door numbers e.g. {"2026":[1,2]}
   friendGroups            String?          // JSON array of friend groups (e.g. [{ id, name, emoji, memberNames }])
   mediaStatuses   MediaStatus[]
   recommendations Recommendation[]
@@ -201,4 +202,15 @@ model UserBadge {
 
   @@unique([userId, badgeKey])
   @@index([userId, unlockedAt])
+}
+
+model EmailCampaignSend {
+  id          String   @id @default(cuid())
+  campaignKey String
+  userId      String
+  userEmail   String
+  sentAt      DateTime @default(now())
+
+  @@unique([campaignKey, userId])
+  @@index([campaignKey])
 }

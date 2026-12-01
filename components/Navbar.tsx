@@ -6,11 +6,12 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useMedia } from "./MediaContext";
+import { BrandLogo, BrandWordmark } from "./BrandLogo";
 import { NavbarThemeToggle } from "./ThemeToggle";
 import { isCurrentUserMatch } from "@/lib/auth-match";
+import { isChristmasSeason } from "@/lib/advent";
 import { SUPER_ADMIN_EMAIL } from "@/lib/constants";
 import {
-  Video,
   Film,
   Search,
   Tv,
@@ -23,6 +24,7 @@ import {
   Compass,
   Layers,
   Bookmark,
+  Gift,
 } from "lucide-react";
 
 export function isDiscoverRoute(pathname: string | null): boolean {
@@ -32,11 +34,12 @@ export function isDiscoverRoute(pathname: string | null): boolean {
     pathname === "/movies" ||
     pathname === "/tv" ||
     pathname.startsWith("/collections") ||
-    pathname === "/oscars"
+    pathname === "/oscars" ||
+    pathname === "/advent"
   );
 }
 
-const DISCOVER_ITEMS = [
+const BASE_DISCOVER_ITEMS = [
   {
     href: "/collections",
     label: "Kollektionen",
@@ -62,6 +65,13 @@ const DISCOVER_ITEMS = [
     icon: Award,
   },
 ] as const;
+
+const ADVENT_DISCOVER_ITEM = {
+  href: "/advent",
+  label: "Adventskalender",
+  sub: "24 Weihnachts-Filme & Specials",
+  icon: Gift,
+} as const;
 
 export function Navbar() {
   const pathname = usePathname();
@@ -128,6 +138,9 @@ export function Navbar() {
   const isAdmin =
     session?.user?.email?.toLowerCase() === SUPER_ADMIN_EMAIL ||
     (session?.user as any)?.role === "ADMIN";
+  const discoverItems = isChristmasSeason()
+    ? [...BASE_DISCOVER_ITEMS, ADVENT_DISCOVER_ITEM]
+    : BASE_DISCOVER_ITEMS;
 
   const myUserId = (session?.user as any)?.id as string | undefined;
   const myWatchlistCount = session?.user
@@ -153,12 +166,8 @@ export function Navbar() {
         {/* Left: Brand Logo + Primary Navigation */}
         <div className="flex items-center gap-6 min-w-0">
           <Link href="/" className="flex items-center gap-2.5 group flex-shrink-0">
-            <div className="w-9 h-9 rounded-xl bg-primary flex items-center justify-center text-primary-foreground shadow-sm group-hover:scale-105 transition">
-              <Video className="w-5 h-5 fill-current" aria-hidden="true" />
-            </div>
-            <span className="text-lg sm:text-xl font-black tracking-tight text-foreground group-hover:text-primary-text transition">
-              CineCircle
-            </span>
+            <BrandLogo size="md" />
+            <BrandWordmark />
           </Link>
 
           <nav aria-label="Hauptnavigation" className="hidden md:flex items-center gap-1">
@@ -197,7 +206,7 @@ export function Navbar() {
                     id="discover-menu"
                     className="rounded-2xl bg-card border border-border shadow-xl p-1.5 space-y-0.5 animate-in fade-in"
                   >
-                    {DISCOVER_ITEMS.map((item) => {
+                    {discoverItems.map((item) => {
                       const Icon = item.icon;
                       const active =
                         pathname === item.href ||

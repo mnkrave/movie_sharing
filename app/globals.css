@@ -470,7 +470,13 @@
     opacity: 1;
   }
 
+  dialog.sheet-dialog:modal {
+    overscroll-behavior: contain;
+  }
+
   dialog.sheet-dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
     background-color: rgba(0, 0, 0, 0);
     backdrop-filter: blur(0px);
     transition-property: background-color, backdrop-filter, display, overlay;
@@ -649,5 +655,132 @@
   ::-webkit-scrollbar-thumb {
     background: var(--scrollbar-thumb);
     border-radius: 9999px;
+  }
+}
+
+/* Festive Christmas Card Frame for Advent Quick-Overview */
+.christmas-card-frame {
+  border: 2px solid rgba(217, 119, 6, 0.55);
+  box-shadow:
+    0 0 0 3px rgba(22, 101, 52, 0.35),
+    0 24px 60px -12px rgba(0, 0, 0, 0.65);
+}
+
+/* Handcrafted Festive Picture Frames for Opened Advent Movie/Series Posters */
+.advent-poster-frame {
+  --frame-bg: linear-gradient(145deg, #fbbf24 0%, #d97706 42%, #b45309 70%, #f59e0b 100%);
+  --frame-inset: rgba(255, 255, 255, 0.65);
+  --frame-inset-hover: rgba(255, 255, 255, 0.8);
+  --frame-shadow: rgba(18, 12, 4, 0.45);
+  --frame-glow: rgba(245, 158, 11, 0.45);
+}
+
+.advent-frame-pine {
+  --frame-bg: linear-gradient(145deg, #22c55e 0%, #15803d 38%, #14532d 75%, #166534 100%);
+  --frame-inset: rgba(254, 240, 138, 0.55);
+  --frame-inset-hover: rgba(254, 240, 138, 0.8);
+  --frame-shadow: rgba(5, 46, 22, 0.55);
+  --frame-glow: rgba(34, 197, 94, 0.45);
+}
+
+.advent-frame-crimson {
+  --frame-bg: linear-gradient(145deg, #ef4444 0%, #b91c1c 42%, #7f1d1d 78%, #dc2626 100%);
+  --frame-inset: rgba(254, 240, 138, 0.55);
+  --frame-inset-hover: rgba(254, 240, 138, 0.8);
+  --frame-shadow: rgba(69, 10, 10, 0.55);
+  --frame-glow: rgba(239, 68, 68, 0.45);
+}
+
+.advent-frame-frost {
+  --frame-bg: linear-gradient(145deg, #60a5fa 0%, #1d4ed8 42%, #0f172a 80%, #3b82f6 100%);
+  --frame-inset: rgba(224, 242, 254, 0.7);
+  --frame-inset-hover: rgba(224, 242, 254, 0.9);
+  --frame-shadow: rgba(15, 23, 42, 0.55);
+  --frame-glow: rgba(59, 130, 246, 0.45);
+}
+
+.advent-poster-frame,
+.advent-frame-pine,
+.advent-frame-crimson,
+.advent-frame-frost {
+  background: var(--frame-bg);
+  box-shadow:
+    inset 0 1px 1px var(--frame-inset),
+    0 10px 24px -6px var(--frame-shadow);
+}
+
+.advent-poster-frame:hover,
+.advent-frame-pine:hover,
+.advent-frame-crimson:hover,
+.advent-frame-frost:hover {
+  box-shadow:
+    inset 0 1px 2px var(--frame-inset-hover),
+    0 14px 30px -4px var(--frame-glow);
+}
+
+/* Layered 3D depth for floating Christmas & Easter-egg props overhanging frames */
+.advent-prop-3d {
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.55))
+    drop-shadow(0 8px 14px rgba(0, 0, 0, 0.35));
+}
+
+/* Bright Snowy Windowpane for Locked Future Advent Doors */
+.advent-window-closed {
+  background: linear-gradient(
+    155deg,
+    rgba(255, 251, 242, 0.72) 0%,
+    rgba(241, 245, 249, 0.56) 100%
+  );
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 6px 18px -6px rgba(15, 23, 42, 0.25);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .advent-window-closed {
+    background: linear-gradient(
+      155deg,
+      rgba(22, 54, 42, 0.72) 0%,
+      rgba(18, 34, 54, 0.78) 100%
+    );
+    border-color: rgba(251, 191, 36, 0.45);
+    box-shadow:
+      inset 0 1px 0 rgba(254, 240, 138, 0.2),
+      0 8px 20px -6px rgba(0, 0, 0, 0.45);
+  }
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .advent-window-closed {
+  background: linear-gradient(
+    155deg,
+    rgba(22, 54, 42, 0.72) 0%,
+    rgba(18, 34, 54, 0.78) 100%
+  );
+  border-color: rgba(251, 191, 36, 0.45);
+  box-shadow:
+    inset 0 1px 0 rgba(254, 240, 138, 0.2),
+    0 8px 20px -6px rgba(0, 0, 0, 0.45);
+}
+
+@keyframes fairyTwinkle {
+  0%, 100% {
+    opacity: 1;
+    filter: drop-shadow(0 0 3px rgba(251, 191, 36, 0.7));
+  }
+  50% {
+    opacity: 0.65;
+    filter: drop-shadow(0 0 1px rgba(251, 191, 36, 0.25));
+  }
+}
+
+.fairy-bulb-twinkle {
+  animation: fairyTwinkle 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .advent-today-glow,
+  .fairy-bulb-twinkle {
+    animation: none !important;
   }
 }

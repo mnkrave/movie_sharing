@@ -40,6 +40,7 @@ import { SUPER_ADMIN_EMAIL } from "@/lib/constants";
 import { updateUserBanStatus } from "@/lib/admin-client";
 import { BanUserModal, type BanTargetUser } from "@/components/BanUserModal";
 import { ApprovalStatusBadge, InviteStatusBadge } from "@/components/InviteStatusBadge";
+import { AdminNewsletterCard } from "@/components/AdminNewsletterCard";
 
 const USER_COLLATOR = new Intl.Collator("de", { numeric: true, sensitivity: "base" });
 
@@ -1115,6 +1116,8 @@ export default function AdminPage() {
           </div>
         )}
       </div>
+
+      <AdminNewsletterCard />
 
       <BanUserModal
         target={banModalTarget}
