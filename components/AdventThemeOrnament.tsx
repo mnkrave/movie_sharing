@@ -640,14 +640,29 @@ export function AdventMotifSvg({
         </svg>
       );
 
-    case "scrooged":
-      // 3D Glowing Festive Ghost
+    case "red_one":
+      // 3D Crimson & Gold North Pole Tactical Sleigh Shield
       return (
         <svg viewBox="0 0 40 40" fill="none" aria-hidden="true" className={className}>
-          <path d="M11 32V18C11 12.2 15 8 20 8C25 8 29 12.2 29 18V32L24.5 29L20 32L15.5 29L11 32Z" fill="#E0F2FE" stroke="#0284C7" strokeWidth="1.6" strokeLinejoin="round" />
-          <circle cx="16.8" cy="17.5" r="1.8" fill="#0F172A" />
-          <circle cx="23.2" cy="17.5" r="1.8" fill="#0F172A" />
-          <path d="M16 23.5C18 25 22 25 24 23.5" stroke="#0F172A" strokeWidth="1.6" strokeLinecap="round" />
+          <defs>
+            <linearGradient id={grad("red")} x1="8" y1="4" x2="32" y2="36" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#F87171" />
+              <stop offset="50%" stopColor="#DC2626" />
+              <stop offset="100%" stopColor="#7F1D1D" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M20 4L32 9.5V20C32 28 26.5 33.8 20 36.5C13.5 33.8 8 28 8 20V9.5L20 4Z"
+            fill={`url(#${grad("red")})`}
+            stroke="#FBBF24"
+            strokeWidth="1.8"
+          />
+          <path
+            d="M20 12L22 17H27.2L23 20.1L24.6 25.2L20 22.1L15.4 25.2L17 20.1L12.8 17H18L20 12Z"
+            fill="#FDE047"
+            stroke="#92400E"
+            strokeWidth="0.9"
+          />
         </svg>
       );
 

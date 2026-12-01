@@ -20,7 +20,7 @@ export type AdventMotifKey =
   | "violent_night"
   | "b99"
   | "single_bells"
-  | "scrooged"
+  | "red_one"
   | "home_alone_2"
   | "night_before"
   | "bad_santa"
@@ -510,21 +510,21 @@ export const ADVENT_ENTRIES: AdventEntry[] = [
   {
     day: 18,
     kind: "movie",
-    icon: "👻",
-    motifKey: "scrooged",
-    motifLabel: "Geister der Weihnacht",
-    tmdbId: 9647,
+    icon: "🛷",
+    motifKey: "red_one",
+    motifLabel: "Codename: Red One · Nordpol-Einsatz",
+    tmdbId: 845781,
     mediaType: "movie",
-    title: "Die Geister, die ich rief...",
-    originalTitle: "Scrooged",
-    releaseYear: "1988",
-    posterPath: "/p48rmU1oZfNIS0i5wY0dKkXYiKe.jpg",
-    backdropPath: "/6Cld2xtKYfWnWK3w3gfJRRA82vd.jpg",
-    voteAverage: 6.8,
-    genreIds: [14, 35, 18],
-    runtime: 101,
+    title: "Red One - Alarmstufe Weihnachten",
+    originalTitle: "Red One",
+    releaseYear: "2024",
+    posterPath: "/ezZOzHzJhuosyeg1xV0VwJyMekJ.jpg",
+    backdropPath: "/rOmUuQEZfPXglwFs5ELLLUDKodL.jpg",
+    voteAverage: 6.9,
+    genreIds: [28, 12, 35, 14],
+    runtime: 124,
     overview:
-      "Der zynische TV-Chef Frank Cross kennt an Weihnachten nur Einschaltquoten – bis ihm ein alter Bekannter und drei höchst unkonventionelle Weihnachtsgeister einen unverhofften Besuch abstatten.",
+      "Nachdem der Weihnachtsmann – Codename: RED ONE – entführt wurde, muss sich der Sicherheitschef des Nordpols mit dem berüchtigtsten Kopfgeldjäger der Welt in einer actiongeladenen Mission zusammenschließen, um Weihnachten zu retten.",
   },
   {
     day: 19,
