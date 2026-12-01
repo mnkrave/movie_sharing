@@ -50,6 +50,7 @@ export function BottomSheetDialog({
   onCloseRef.current = onClose;
 
   const pointerDownOutsideRef = useRef(false);
+  const programmaticCloseCountRef = useRef(0);
 
   // Swipe-to-dismiss tracking (mobile bottom sheet)
   const dragStartYRef = useRef<number | null>(null);
@@ -72,10 +73,12 @@ export function BottomSheetDialog({
       }
       return () => {
         if (dialog.open) {
+          programmaticCloseCountRef.current += 1;
           dialog.close("unmount");
         }
       };
     } else if (dialog.open) {
+      programmaticCloseCountRef.current += 1;
       dialog.close("prop");
     }
   }, [isOpen]);
@@ -86,6 +89,13 @@ export function BottomSheetDialog({
     if (dialog) {
       dialog.style.transform = "";
       dialog.style.transition = "";
+    }
+    if (programmaticCloseCountRef.current > 0) {
+      programmaticCloseCountRef.current -= 1;
+      return;
+    }
+    if (dialog?.open) {
+      return;
     }
     if (isOpen && reason !== "prop" && reason !== "unmount") {
       onCloseRef.current();

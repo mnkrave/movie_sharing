@@ -117,7 +117,7 @@ interface MediaContextType {
     rating?: number | null;
     watchedSeasons?: number[] | null;
     totalSeasons?: number | null;
-  }) => Promise<void>;
+  }) => Promise<boolean>;
   submitRecommendation: (params: {
     tmdbId: number;
     mediaType: "movie" | "tv";
@@ -667,14 +667,17 @@ export function MediaProvider({ children }: { children: React.ReactNode }) {
       if (res.ok) {
         const data = await res.json();
         setCommunityData(data);
+        return true;
       } else {
         // Rollback
         setCommunityData((prev) => ({ ...prev, mediaStatuses: previousStatuses }));
+        return false;
       }
     } catch (err) {
       console.error("Error updating media status:", err);
       // Rollback
       setCommunityData((prev) => ({ ...prev, mediaStatuses: previousStatuses }));
+      return false;
     }
   };
 

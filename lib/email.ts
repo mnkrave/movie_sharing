@@ -334,6 +334,24 @@ export async function sendAdminInviteApprovalRequestEmail(params: {
   });
 }
 
+export function formatEmailFirstName(userName?: string | null): string {
+  return escapeHtml((userName || "Film-Fan").trim().split(/\s+/)[0]);
+}
+
+export function buildUnsubscribeFooter(
+  userId: string,
+  promptText = "Du möchtest keine Hinweise zu Specials mehr erhalten?",
+  linkLabel = "Hier Benachrichtigungen abbestellen"
+): string {
+  const unsubToken = createUnsubscribeToken(userId);
+  if (!unsubToken) return "";
+  const unsubUrl = `${getBaseUrl()}/api/notifications/unsubscribe?token=${encodeURIComponent(unsubToken)}`;
+  return `<p style="margin: 18px 0 0 0; font-size: 12px; color: #64748b; text-align: center;">
+         ${escapeHtml(promptText)}
+         <a href="${escapeHtml(unsubUrl)}" style="color: #94a3b8; text-decoration: underline;">${escapeHtml(linkLabel)}</a>
+       </p>`;
+}
+
 export async function sendWatchlistDigestEmail(params: {
   to: string;
   userName: string;
@@ -344,12 +362,8 @@ export async function sendWatchlistDigestEmail(params: {
   if (params.items.length === 0) return { sent: false, error: "Keine Einträge" };
 
   const baseUrl = getBaseUrl();
-  const firstName = escapeHtml((params.userName || "Film-Fan").trim().split(/\s+/)[0]);
+  const firstName = formatEmailFirstName(params.userName);
   const watchlistUrl = `${baseUrl}/my-list`;
-  const unsubToken = createUnsubscribeToken(params.userId);
-  const unsubUrl = unsubToken
-    ? `${baseUrl}/api/notifications/unsubscribe?token=${encodeURIComponent(unsubToken)}`
-    : null;
 
   const subjectPrefix = params.isTest ? "[TEST] " : "";
   const subject =
@@ -408,12 +422,11 @@ export async function sendWatchlistDigestEmail(params: {
       ? `Achtung – ein Titel auf deiner Watchlist war bisher bei keinem Anbieter verfügbar und ist jetzt neu in deinem Abo gestartet:`
       : `Achtung – ${params.items.length} Titel auf deiner Watchlist waren bisher bei keinem Anbieter verfügbar und sind jetzt neu in deinen Abos gestartet:`;
 
-  const unsubHtml = unsubUrl
-    ? `<p style="margin: 18px 0 0 0; font-size: 12px; color: #64748b; text-align: center;">
-         Du möchtest keine Watchlist-Benachrichtigungen mehr erhalten?
-         <a href="${unsubUrl}" style="color: #94a3b8; text-decoration: underline;">Hier mit 1 Klick abbestellen</a>
-       </p>`
-    : "";
+  const unsubHtml = buildUnsubscribeFooter(
+    params.userId,
+    "Du möchtest keine Watchlist-Benachrichtigungen mehr erhalten?",
+    "Hier mit 1 Klick abbestellen"
+  );
 
   const html = wrapEmailLayout({
     eyebrow: "CineCircle • Watchlist-Alarm",
@@ -424,7 +437,7 @@ export async function sendWatchlistDigestEmail(params: {
       </p>
       ${itemsHtml}
       <div style="text-align: center; margin-top: 22px;">
-        <a href="${watchlistUrl}" style="display: inline-block; padding: 13px 26px; background: #f59e0b; color: #090d16; font-weight: 800; font-size: 14px; text-decoration: none; border-radius: 12px;">
+        <a href="${escapeHtml(watchlistUrl)}" style="display: inline-block; padding: 13px 26px; background: #f59e0b; color: #090d16; font-weight: 800; font-size: 14px; text-decoration: none; border-radius: 12px;">
           Zur Watchlist in CineCircle
         </a>
       </div>
@@ -437,5 +450,174 @@ export async function sendWatchlistDigestEmail(params: {
     subject,
     html,
     context: "digest",
+  });
+}
+
+export const CHRISTMAS_NEWSLETTER_SUBJECT =
+  "🎄 CineCircle Weihnachts-Special: Dein Adventskalender & Festtags-Tipps sind da!";
+
+export const CHRISTMAS_NEWSLETTER_PREVIEW_LINES = [
+  "Türchen 1–24 im neuen Adventskalender unter „Entdecken“ – jeden Tag ein neuer Weihnachtsfilm, ein Kult-Special oder eine Serien-Weihnachtsepisode.",
+  "Im Türchen kannst du jeden Titel direkt mit 1–10 ★ bewerten, als gesehen markieren oder auf deine Watchlist setzen.",
+  "Neu auf der Startseite: die Kategorie „Weihnachtsfilme“ bei „Heute entdecken“ sowie ein täglicher Weihnachts-Tipp im Karussell.",
+];
+
+export async function sendChristmasSpecialEmail(params: {
+  to: string;
+  userId: string;
+  userName?: string | null;
+  year?: number;
+  isTest?: boolean;
+}): Promise<{ sent: boolean; error?: string }> {
+  const baseUrl = getBaseUrl();
+  const firstName = formatEmailFirstName(params.userName);
+  const adventUrl = `${baseUrl}/advent`;
+  const homeUrl = `${baseUrl}`;
+
+  const subject = `${params.isTest ? "[TEST] " : ""}${CHRISTMAS_NEWSLETTER_SUBJECT}`;
+
+  const featureCardsHtml = [
+    {
+      badge: "Jeden Tag vom 1.–24. Dezember",
+      title: "🎁 Der CineCircle Adventskalender",
+      body: "Unter „Entdecken → Adventskalender“ wartet täglich ein neues Türchen – mit handverlesenen Weihnachtsfilmen, Kult-Specials und Serien-Weihnachtsfolgen (alle geöffneten Türchen bleiben bis zum 27. Dezember abrufbar).",
+    },
+    {
+      badge: "Direkt im Türchen",
+      title: "⭐ Schnell bewerten & Watchlist",
+      body: "Beim Öffnen siehst du sofort alle Details, empfohlene Serien-Episoden sowie deinen Streaming- & VPN-Finder – und kannst den Titel mit einem Klick bewerten oder auf deine Watchlist legen.",
+    },
+    {
+      badge: "Auf der Startseite",
+      title: "🎄 Kategorie „Weihnachtsfilme“",
+      body: "Bei „Heute entdecken“ gibt es jetzt die neue Weihnachts-Kategorie zum Durchmischen – begleitet von einem wechselnden Weihnachts-Tipp im Karussell.",
+    },
+  ]
+    .map(
+      (card) => `
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background: #131c31; border: 1px solid #1e293b; border-left: 4px solid #f59e0b; border-radius: 14px; margin-bottom: 12px;">
+        <tr>
+          <td style="padding: 14px 16px;">
+            <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #f59e0b; margin-bottom: 4px;">
+              ${card.badge}
+            </div>
+            <div style="font-size: 16px; font-weight: 800; color: #ffffff; margin-bottom: 5px;">
+              ${card.title}
+            </div>
+            <div style="font-size: 13px; line-height: 1.55; color: #cbd5e1;">
+              ${card.body}
+            </div>
+          </td>
+        </tr>
+      </table>
+    `
+    )
+    .join("");
+
+  const unsubHtml = buildUnsubscribeFooter(params.userId);
+
+  const html = wrapEmailLayout({
+    eyebrow: `CineCircle • Weihnachts-Special ${params.year ?? 2026}`,
+    title: `Frohe Adventszeit, ${firstName}! 🎄`,
+    maxWidth: 580,
+    contentHtml: `
+      <p style="margin: 0 0 18px 0; font-size: 15px; line-height: 1.6; color: #cbd5e1;">
+        Auf CineCircle hat die Weihnachtszeit begonnen! Bis zum 27. Dezember begleiten dich festliche Highlights und jeden Tag eine neue Film- oder Serien-Empfehlung für gemütliche Winterabende.
+      </p>
+      ${featureCardsHtml}
+      <div style="text-align: center; margin: 24px 0 8px 0;">
+        <a href="${escapeHtml(adventUrl)}" style="display: inline-block; padding: 13px 26px; background: #f59e0b; color: #090d16; font-weight: 800; font-size: 14px; text-decoration: none; border-radius: 12px; margin-right: 8px; margin-bottom: 8px;">
+          🎁 Jetzt Türchen öffnen
+        </a>
+        <a href="${escapeHtml(homeUrl)}" style="display: inline-block; padding: 12px 20px; background: #1e293b; color: #f8fafc; font-weight: 700; font-size: 14px; text-decoration: none; border-radius: 12px; border: 1px solid #334155;">
+          Zu CineCircle
+        </a>
+      </div>
+      ${unsubHtml}
+    `,
+  });
+
+  return sendResendHtmlEmail({
+    to: params.to,
+    subject,
+    html,
+    context: "christmas-newsletter",
+  });
+}
+
+export const MAX_INTERNAL_CTA_PATH_LENGTH = 200;
+const SAFE_INTERNAL_CTA_PATH_REGEX = /^\/[A-Za-z0-9._~/?=&%#-]*$/;
+
+export function sanitizeInternalCtaPath(rawPath?: string | null): string {
+  const trimmed = (rawPath || "/").trim();
+  if (
+    !trimmed ||
+    trimmed.length > MAX_INTERNAL_CTA_PATH_LENGTH ||
+    !trimmed.startsWith("/") ||
+    trimmed.startsWith("//") ||
+    trimmed.startsWith("/\\") ||
+    !SAFE_INTERNAL_CTA_PATH_REGEX.test(trimmed)
+  ) {
+    return "/";
+  }
+  return trimmed;
+}
+
+export async function sendCustomNewsletterEmail(params: {
+  to: string;
+  userId: string;
+  userName?: string | null;
+  eyebrow?: string;
+  title: string;
+  subject: string;
+  bodyParagraphs: string[];
+  ctaLabel?: string;
+  ctaHref?: string;
+  isTest?: boolean;
+}): Promise<{ sent: boolean; error?: string }> {
+  const baseUrl = getBaseUrl();
+  const firstName = formatEmailFirstName(params.userName);
+  const safePath = sanitizeInternalCtaPath(params.ctaHref);
+  const ctaUrl = `${baseUrl}${safePath}`;
+  const ctaLabel = escapeHtml(sanitizeHeaderText(params.ctaLabel || "Jetzt entdecken").slice(0, 50));
+  const safeSubject = sanitizeHeaderText(params.subject).slice(0, 140);
+  const subject = `${params.isTest ? "[TEST] " : ""}${safeSubject}`;
+  const eyebrow = escapeHtml(sanitizeHeaderText(params.eyebrow || "CineCircle • Neuigkeiten").slice(0, 60));
+  const title = escapeHtml(sanitizeHeaderText(params.title).slice(0, 120));
+
+  const paragraphsHtml = params.bodyParagraphs
+    .map((p) => p.trim())
+    .filter(Boolean)
+    .map(
+      (p) =>
+        `<p style="margin: 0 0 14px 0; font-size: 14px; line-height: 1.65; color: #cbd5e1;">${escapeHtml(p)}</p>`
+    )
+    .join("");
+
+  const unsubHtml = buildUnsubscribeFooter(params.userId);
+
+  const html = wrapEmailLayout({
+    eyebrow,
+    title,
+    maxWidth: 580,
+    contentHtml: `
+      <p style="margin: 0 0 14px 0; font-size: 15px; line-height: 1.6; color: #f8fafc;">
+        Hallo ${firstName},
+      </p>
+      ${paragraphsHtml}
+      <div style="text-align: center; margin: 24px 0 8px 0;">
+        <a href="${escapeHtml(ctaUrl)}" style="display: inline-block; padding: 13px 26px; background: #f59e0b; color: #090d16; font-weight: 800; font-size: 14px; text-decoration: none; border-radius: 12px;">
+          ${ctaLabel}
+        </a>
+      </div>
+      ${unsubHtml}
+    `,
+  });
+
+  return sendResendHtmlEmail({
+    to: params.to,
+    subject,
+    html,
+    context: "custom-newsletter",
   });
 }
