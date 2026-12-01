@@ -1,4 +1,5 @@
 import type { MediaItem } from "./tmdb";
+import { EXTRA_CHRISTMAS_CATALOG } from "./christmas-catalog";
 
 export const BERLIN_TIME_ZONE = "Europe/Berlin";
 
@@ -662,12 +663,16 @@ export function toMediaItem(entry: AdventEntry): MediaItem {
   };
 }
 
-export function getFeaturedChristmasMovies(): MediaItem[] {
-  return ADVENT_ENTRIES.filter((entry) => entry.kind === "movie").map(toMediaItem);
+export function getChristmasDiscoveryPool(now: Date = new Date()): MediaItem[] {
+  const maxDay = getUnlockedMaxDay(now);
+  const unlockedAdventItems = ADVENT_ENTRIES.filter((entry) => entry.day <= maxDay).map(toMediaItem);
+  return [...EXTRA_CHRISTMAS_CATALOG, ...unlockedAdventItems];
 }
 
-export function getAllAdventMediaItems(): MediaItem[] {
-  return ADVENT_ENTRIES.map(toMediaItem);
+export function getFeaturedChristmasMovies(now: Date = new Date()): MediaItem[] {
+  return getChristmasDiscoveryPool(now).filter(
+    (item) => item.mediaType === "movie" && Boolean(item.backdropPath)
+  );
 }
 
 export function getGuestAdventStorageKey(year: number): string {

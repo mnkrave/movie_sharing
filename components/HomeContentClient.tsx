@@ -7,7 +7,7 @@ import { useMedia } from "@/components/MediaContext";
 import { useSession } from "next-auth/react";
 import { Award, Film, Tv, Sparkles, Dices, Layers, Gift } from "lucide-react";
 import Link from "next/link";
-import { isChristmasSeason, getAllAdventMediaItems } from "@/lib/advent";
+import { isChristmasSeason, getChristmasDiscoveryPool } from "@/lib/advent";
 import { MobileOnboardingBanner } from "@/components/MobileOnboardingBanner";
 import { HomeCatalogSearch } from "@/components/HomeCatalogSearch";
 
@@ -72,7 +72,7 @@ export function HomeContentClient({
     } else if (discoveryCategory === "CLASSICS") {
       rawPool = [...oscarPool, ...topMovies.slice(0, 40), ...topTv.slice(0, 35)];
     } else if (discoveryCategory === "CHRISTMAS") {
-      rawPool = getAllAdventMediaItems();
+      rawPool = getChristmasDiscoveryPool();
     } else {
       rawPool = [...trending, ...oscarPool, ...topMovies, ...topTv];
     }
