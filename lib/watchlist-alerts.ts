@@ -9,6 +9,7 @@ import {
   POPULAR_SUBSCRIPTIONS,
   type DeStreamingProvider,
 } from "./tmdb";
+import { getCachedVerifiedDeStreamingProviders } from "./streaming-availability";
 import { sendWatchlistDigestEmail, type WatchlistDigestEmailItem } from "./email";
 
 export interface WatchlistCheckSummary {
@@ -72,10 +73,12 @@ export async function runWatchlistStreamingCheck(options?: {
         const sample = watchers[0];
         try {
           const previousProviders = snapshots.get(titleKey);
-          const currentProviders: DeStreamingProvider[] = await fetchDeStreamingProviders(
+          const cachedVerified = await getCachedVerifiedDeStreamingProviders(
             sample.tmdbId,
             sample.mediaType
           );
+          const currentProviders: DeStreamingProvider[] =
+            cachedVerified ?? (await fetchDeStreamingProviders(sample.tmdbId, sample.mediaType));
           const currentKeys = currentProviders.map((p) => p.key);
 
           if (!dryRun) {

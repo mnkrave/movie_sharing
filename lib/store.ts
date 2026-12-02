@@ -199,6 +199,15 @@ export interface StreamingSnapshotEntry {
   checkedAt: string;
 }
 
+export interface StreamingAvailabilityCacheRecord {
+  tmdbId: number;
+  mediaType: "movie" | "tv";
+  country: string;
+  payloadJson: string;
+  fetchedAt: string;
+  expiresAt: string;
+}
+
 export interface AppUserBadge {
   badgeKey: string;
   unlockedAt: string;
@@ -221,6 +230,8 @@ interface LocalDbFile {
   recommendationReplies?: AppRecommendationReply[];
   customCollections?: AppCustomCollection[];
   streamingSnapshots?: StreamingSnapshotEntry[];
+  streamingAvailabilityCache?: StreamingAvailabilityCacheRecord[];
+  streamingApiQuota?: Record<string, number>;
   inviteApprovalRequests?: AppInviteApprovalRequest[];
   userBadges?: StoredUserBadgeRecord[];
   emailCampaignSends?: { campaignKey: string; userId: string; userEmail: string; sentAt: string }[];
@@ -602,6 +613,45 @@ async function ensureWatchlistAlertSchema() {
       ON "StreamingProviderSnapshot"("tmdbId", "mediaType")
     `;
     watchlistAlertSchemaEnsured = true;
+  } catch {
+    // ignore if permissions or DB unavailable
+  }
+}
+
+let streamingAvailabilitySchemaEnsured = false;
+async function ensureStreamingAvailabilitySchema() {
+  if (streamingAvailabilitySchemaEnsured) return;
+  try {
+    await prisma.$executeRaw`
+      CREATE TABLE IF NOT EXISTS "StreamingAvailabilityCache" (
+        "id" TEXT NOT NULL,
+        "tmdbId" INTEGER NOT NULL,
+        "mediaType" TEXT NOT NULL,
+        "country" TEXT NOT NULL DEFAULT 'DE',
+        "payloadJson" TEXT NOT NULL,
+        "fetchedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        "expiresAt" TIMESTAMP(3) NOT NULL,
+        "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        CONSTRAINT "StreamingAvailabilityCache_pkey" PRIMARY KEY ("id")
+      )
+    `;
+    await prisma.$executeRaw`
+      CREATE UNIQUE INDEX IF NOT EXISTS "StreamingAvailabilityCache_tmdbId_mediaType_country_key"
+      ON "StreamingAvailabilityCache"("tmdbId", "mediaType", "country")
+    `;
+    await prisma.$executeRaw`
+      CREATE INDEX IF NOT EXISTS "StreamingAvailabilityCache_expiresAt_idx"
+      ON "StreamingAvailabilityCache"("expiresAt")
+    `;
+    await prisma.$executeRaw`
+      CREATE TABLE IF NOT EXISTS "StreamingApiQuota" (
+        "monthKey" TEXT NOT NULL,
+        "usedCount" INTEGER NOT NULL DEFAULT 0,
+        "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        CONSTRAINT "StreamingApiQuota_pkey" PRIMARY KEY ("monthKey")
+      )
+    `;
+    streamingAvailabilitySchemaEnsured = true;
   } catch {
     // ignore if permissions or DB unavailable
   }
@@ -4267,7 +4317,7 @@ export async function deleteRecommendationReply(
 
 // --- Custom User & Friend Collections ---
 
-function parseJsonSafe<T>(val: any, fallback: T): T {
+export function parseJsonSafe<T>(val: any, fallback: T): T {
   if (!val) return fallback;
   if (typeof val !== "string") return val as T;
   try {
@@ -5134,6 +5184,132 @@ export async function markWatchlistItemsAlerted(mediaStatusIds: string[]): Promi
     }
   }
   writeLocalDb(db);
+}
+
+// --- Verified Streaming Availability DB Cache & Monthly Quota ---
+
+export async function getStreamingAvailabilityCache(
+  tmdbId: number,
+  mediaType: "movie" | "tv",
+  country = "DE"
+): Promise<StreamingAvailabilityCacheRecord | null> {
+  if (await isPostgresAvailable()) {
+    await ensureStreamingAvailabilitySchema();
+    const row = await prisma.streamingAvailabilityCache.findUnique({
+      where: { tmdbId_mediaType_country: { tmdbId, mediaType, country } },
+    });
+    if (!row) return null;
+    return {
+      tmdbId: row.tmdbId,
+      mediaType: row.mediaType === "tv" ? "tv" : "movie",
+      country: row.country,
+      payloadJson: row.payloadJson,
+      fetchedAt: row.fetchedAt.toISOString(),
+      expiresAt: row.expiresAt.toISOString(),
+    };
+  }
+  const db = readLocalDb();
+  return (
+    (db.streamingAvailabilityCache || []).find(
+      (c) => c.tmdbId === tmdbId && c.mediaType === mediaType && c.country === country
+    ) || null
+  );
+}
+
+export async function upsertStreamingAvailabilityCache(params: {
+  tmdbId: number;
+  mediaType: "movie" | "tv";
+  country?: string;
+  payloadJson: string;
+  expiresAt: Date;
+}): Promise<void> {
+  const country = params.country || "DE";
+  const now = new Date();
+  if (await isPostgresAvailable()) {
+    await ensureStreamingAvailabilitySchema();
+    await prisma.streamingAvailabilityCache.upsert({
+      where: {
+        tmdbId_mediaType_country: {
+          tmdbId: params.tmdbId,
+          mediaType: params.mediaType,
+          country,
+        },
+      },
+      update: {
+        payloadJson: params.payloadJson,
+        fetchedAt: now,
+        expiresAt: params.expiresAt,
+      },
+      create: {
+        tmdbId: params.tmdbId,
+        mediaType: params.mediaType,
+        country,
+        payloadJson: params.payloadJson,
+        fetchedAt: now,
+        expiresAt: params.expiresAt,
+      },
+    });
+    return;
+  }
+  const db = readLocalDb();
+  if (!db.streamingAvailabilityCache) db.streamingAvailabilityCache = [];
+  const idx = db.streamingAvailabilityCache.findIndex(
+    (c) => c.tmdbId === params.tmdbId && c.mediaType === params.mediaType && c.country === country
+  );
+  const record: StreamingAvailabilityCacheRecord = {
+    tmdbId: params.tmdbId,
+    mediaType: params.mediaType,
+    country,
+    payloadJson: params.payloadJson,
+    fetchedAt: now.toISOString(),
+    expiresAt: params.expiresAt.toISOString(),
+  };
+  if (idx !== -1) db.streamingAvailabilityCache[idx] = record;
+  else db.streamingAvailabilityCache.push(record);
+  writeLocalDb(db);
+}
+
+/**
+ * Atomically reserves one monthly API call slot if under `monthlyLimit`.
+ * Returns whether the call is allowed and the updated monthly usage count.
+ */
+export async function tryConsumeStreamingApiQuota(
+  monthKey: string,
+  monthlyLimit: number
+): Promise<{ allowed: boolean; usedCount: number }> {
+  if (monthlyLimit <= 0) return { allowed: false, usedCount: 0 };
+
+  if (await isPostgresAvailable()) {
+    await ensureStreamingAvailabilitySchema();
+    const rows = await prisma.$queryRaw<Array<{ usedCount: number }>>`
+      INSERT INTO "StreamingApiQuota" ("monthKey", "usedCount", "updatedAt")
+      VALUES (${monthKey}, 1, CURRENT_TIMESTAMP)
+      ON CONFLICT ("monthKey") DO UPDATE
+      SET "usedCount" = "StreamingApiQuota"."usedCount" + 1,
+          "updatedAt" = CURRENT_TIMESTAMP
+      WHERE "StreamingApiQuota"."usedCount" < ${monthlyLimit}
+      RETURNING "usedCount"
+    `;
+    if (rows.length > 0) {
+      return { allowed: true, usedCount: Number(rows[0].usedCount) };
+    }
+    const existing = await prisma.streamingApiQuota.findUnique({
+      where: { monthKey },
+      select: { usedCount: true },
+    });
+    return { allowed: false, usedCount: existing?.usedCount ?? monthlyLimit };
+  }
+
+  const db = readLocalDb();
+  if (!db.streamingApiQuota) db.streamingApiQuota = {};
+  const current = db.streamingApiQuota[monthKey] || 0;
+  if (current >= monthlyLimit) {
+    return { allowed: false, usedCount: current };
+  }
+  const next = current + 1;
+  db.streamingApiQuota[monthKey] = next;
+  writeLocalDb(db);
+  return { allowed: true, usedCount: next };
 }
 
 let emailCampaignSchemaEnsured = false;
