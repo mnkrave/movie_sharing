@@ -27,6 +27,9 @@ export interface WatchProviderItem {
   provider_id: number;
   provider_name: string;
   logo_path: string;
+  deepLink?: string;
+  expiresOn?: number; // Unix timestamp in seconds when offer leaves the service
+  expiresSoon?: boolean;
 }
 
 export interface CountryWatchData {
@@ -34,6 +37,8 @@ export interface CountryWatchData {
   countryName: string;
   flag: string;
   link?: string;
+  source?: "streaming_availability" | "tmdb";
+  verifiedAt?: string;
   flatrate: WatchProviderItem[];
   free: WatchProviderItem[];
   rent: WatchProviderItem[];

@@ -7,6 +7,7 @@ import {
   MediaDetails,
   CountryWatchData,
   GlobalProviderVpnMatch,
+  WatchProviderItem,
   normalizeProviderKey,
   resolveItemGenres,
   getGenreMeta,
@@ -513,6 +514,82 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
   const myVpnMatches = rawVpnProviders.filter((prov) =>
     userSubscriptions.includes(prov.normalizedKey)
   );
+
+  const formatShortDeDate = (dateInput: number | string) => {
+    const d = typeof dateInput === "number" ? new Date(dateInput * 1000) : new Date(dateInput);
+    if (isNaN(d.getTime())) return null;
+    return d.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" });
+  };
+
+  const renderDeProviderChip = (p: WatchProviderItem, highlightSub: boolean) => {
+    const inMySubs = highlightSub && isProviderInSubs(p.provider_name);
+    const expiryLabel =
+      typeof p.expiresOn === "number" && p.expiresOn * 1000 > Date.now() && p.expiresOn * 1000 - Date.now() <= 30 * 24 * 60 * 60 * 1000
+        ? `Bis ${formatShortDeDate(p.expiresOn)}`
+        : p.expiresSoon
+        ? "Läuft bald aus"
+        : null;
+    const safeDeepLink = p.deepLink && p.deepLink.startsWith("https://") ? p.deepLink : undefined;
+    const chipClass = `flex items-center gap-2.5 p-2 pr-3.5 rounded-xl border transition ${
+      inMySubs
+        ? "bg-primary-soft/50 border-primary/45 text-foreground"
+        : "bg-muted/50 border-border text-foreground"
+    } ${safeDeepLink ? "hover:border-primary/70 hover:bg-primary-soft/70 cursor-pointer" : ""}`;
+
+    const content = (
+      <>
+        {p.logo_path ? (
+          <Image
+            src={`https://image.tmdb.org/t/p/w92${p.logo_path}`}
+            alt={p.provider_name}
+            width={32}
+            height={32}
+            className="rounded-lg shadow-xs flex-shrink-0"
+          />
+        ) : (
+          <div className="w-8 h-8 rounded-lg bg-card border border-border flex items-center justify-center text-xs font-bold text-foreground flex-shrink-0">
+            {p.provider_name.slice(0, 2).toUpperCase()}
+          </div>
+        )}
+        <div className="flex flex-col">
+          <span className="text-sm font-bold leading-tight text-foreground flex items-center gap-1">
+            <span>{p.provider_name}</span>
+            {safeDeepLink && <ExternalLink className="w-3 h-3 text-muted-foreground" />}
+          </span>
+          <div className="flex items-center gap-2">
+            {inMySubs && (
+              <span className="text-[10px] text-primary-text font-semibold">Dein Abo ✓</span>
+            )}
+            {expiryLabel && (
+              <span className="text-[10px] text-amber-700 dark:text-amber-300 font-semibold tabular-nums">
+                {expiryLabel}
+              </span>
+            )}
+          </div>
+        </div>
+      </>
+    );
+
+    if (safeDeepLink) {
+      return (
+        <a
+          key={p.provider_id}
+          href={safeDeepLink}
+          target="_blank"
+          rel="noopener noreferrer"
+          title={`Direkt bei ${p.provider_name} öffnen`}
+          className={chipClass}
+        >
+          {content}
+        </a>
+      );
+    }
+    return (
+      <div key={p.provider_id} className={chipClass}>
+        {content}
+      </div>
+    );
+  };
 
   const renderStatusUserList = ({
     myItem,
@@ -1522,33 +1599,7 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                   </h4>
                   {displayedFlatrateDE.length > 0 ? (
                     <div className="flex flex-wrap gap-3">
-                      {displayedFlatrateDE.map((p) => {
-                        const inMySubs = isProviderInSubs(p.provider_name);
-                        return (
-                          <div
-                            key={p.provider_id}
-                            className={`flex items-center gap-2.5 p-2 pr-4 rounded-xl border ${
-                              inMySubs
-                                ? "bg-primary-soft/50 border-primary/45 text-foreground"
-                                : "bg-muted/50 border-border text-foreground"
-                            }`}
-                          >
-                            <Image
-                              src={`https://image.tmdb.org/t/p/w92${p.logo_path}`}
-                              alt={p.provider_name}
-                              width={32}
-                              height={32}
-                              className="rounded-lg shadow-xs"
-                            />
-                            <div className="flex flex-col">
-                              <span className="text-sm font-bold leading-tight text-foreground">{p.provider_name}</span>
-                              {inMySubs && (
-                                <span className="text-[10px] text-primary-text font-semibold">Dein Abo ✓</span>
-                              )}
-                            </div>
-                          </div>
-                        );
-                      })}
+                      {displayedFlatrateDE.map((p) => renderDeProviderChip(p, true))}
                     </div>
                   ) : (
                     <div className="p-4 rounded-2xl bg-muted/40 border border-border space-y-3">
@@ -1614,21 +1665,7 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                       Kostenlos mit Werbung / Mediathek
                     </h4>
                     <div className="flex flex-wrap gap-3">
-                      {displayedFreeDE.map((p) => (
-                        <div
-                          key={p.provider_id}
-                          className="flex items-center gap-2.5 p-2 pr-4 rounded-xl bg-muted/50 border border-border"
-                        >
-                          <Image
-                            src={`https://image.tmdb.org/t/p/w92${p.logo_path}`}
-                            alt={p.provider_name}
-                            width={32}
-                            height={32}
-                            className="rounded-lg"
-                          />
-                          <span className="text-sm font-medium text-foreground">{p.provider_name}</span>
-                        </div>
-                      ))}
+                      {displayedFreeDE.map((p) => renderDeProviderChip(p, false))}
                     </div>
                   </div>
                 )}
@@ -1675,6 +1712,28 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                     </button>
                   </div>
                 )}
+
+                {/* Source & JustWatch verification footer */}
+                <div className="pt-3 border-t border-border/70 flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
+                  <span className="tabular-nums">
+                    {details?.watchProvidersDE?.source === "streaming_availability"
+                      ? `Verifiziert${
+                          details.watchProvidersDE.verifiedAt
+                            ? ` (Stand: ${formatShortDeDate(details.watchProvidersDE.verifiedAt)})`
+                            : ""
+                        } · Streaming Availability API`
+                      : "Quelle: TMDB / JustWatch (Katalogwechsel können leicht verzögert sein)"}
+                  </span>
+                  <a
+                    href={`https://www.justwatch.com/de/Suche?q=${encodeURIComponent(details?.title || media.title || "")}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="min-h-[44px] sm:min-h-0 inline-flex items-center gap-1 text-primary-text hover:underline font-medium whitespace-nowrap"
+                  >
+                    <span>Auf JustWatch gegenprüfen</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                </div>
               </div>
             )}
 

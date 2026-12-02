@@ -192,6 +192,26 @@ model StreamingProviderSnapshot {
   @@unique([tmdbId, mediaType])
 }
 
+model StreamingAvailabilityCache {
+  id          String   @id @default(cuid())
+  tmdbId      Int
+  mediaType   String   // "movie" | "tv"
+  country     String   @default("DE")
+  payloadJson String   // JSON of CachedDeStreamingPayload
+  fetchedAt   DateTime @default(now())
+  expiresAt   DateTime
+  updatedAt   DateTime @updatedAt
+
+  @@unique([tmdbId, mediaType, country])
+  @@index([expiresAt])
+}
+
+model StreamingApiQuota {
+  monthKey  String   @id // "YYYY-MM"
+  usedCount Int      @default(0)
+  updatedAt DateTime @updatedAt
+}
+
 model UserBadge {
   id         String   @id @default(cuid())
   userId     String
