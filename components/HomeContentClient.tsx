@@ -5,8 +5,9 @@ import { MediaItem } from "@/lib/tmdb";
 import { MediaCard } from "@/components/MediaCard";
 import { useMedia } from "@/components/MediaContext";
 import { useSession } from "next-auth/react";
-import { Award, Film, Tv, Sparkles, Dices, Layers } from "lucide-react";
+import { Award, Film, Tv, Sparkles, Dices, Layers, Gift } from "lucide-react";
 import Link from "next/link";
+import { isChristmasSeason, getChristmasDiscoveryPool } from "@/lib/advent";
 import { MobileOnboardingBanner } from "@/components/MobileOnboardingBanner";
 import { HomeCatalogSearch } from "@/components/HomeCatalogSearch";
 
@@ -22,7 +23,7 @@ interface HomeContentClientProps {
   allOscarWinners?: MediaItem[];
 }
 
-type DiscoveryCategory = "MIX" | "TRENDING" | "GEMS" | "CLASSICS";
+type DiscoveryCategory = "MIX" | "TRENDING" | "GEMS" | "CLASSICS" | "CHRISTMAS";
 
 export function HomeContentClient({
   topMovies,
@@ -70,6 +71,8 @@ export function HomeContentClient({
       rawPool = [...topMovies.slice(10), ...topTv.slice(10), ...oscarPool.slice(8)];
     } else if (discoveryCategory === "CLASSICS") {
       rawPool = [...oscarPool, ...topMovies.slice(0, 40), ...topTv.slice(0, 35)];
+    } else if (discoveryCategory === "CHRISTMAS") {
+      rawPool = getChristmasDiscoveryPool();
     } else {
       rawPool = [...trending, ...oscarPool, ...topMovies, ...topTv];
     }
@@ -113,6 +116,9 @@ export function HomeContentClient({
   ]);
 
   const quickLinks = [
+    ...(isChristmasSeason()
+      ? [{ href: "/advent", label: "Adventskalender", icon: Gift }]
+      : []),
     { href: "/collections", label: "Kollektionen", icon: Layers },
     { href: "/movies", label: "Top 250 Filme", icon: Film },
     { href: "/tv", label: "Top 250 Serien", icon: Tv },
@@ -195,6 +201,9 @@ export function HomeContentClient({
               { key: "TRENDING" as const, label: "Trends" },
               { key: "GEMS" as const, label: "Geheimtipps" },
               { key: "CLASSICS" as const, label: "Klassiker" },
+              ...(isChristmasSeason()
+                ? [{ key: "CHRISTMAS" as const, label: "Weihnachtsfilme" }]
+                : []),
             ].map((cat) => {
               const active = discoveryCategory === cat.key;
               return (

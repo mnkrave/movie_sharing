@@ -8,7 +8,32 @@ export function ServiceWorkerRegister() {
   const wasOfflineRef = useRef(false);
 
   useEffect(() => {
-    // 1. Register Service Worker reliably even if Next.js hydrates after window "load"
+    // 1. In local dev, never let a stale Service Worker cache dev JS chunks
+    const isLocalHost =
+      typeof window !== "undefined" &&
+      (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
+
+    if (
+      typeof window !== "undefined" &&
+      "serviceWorker" in navigator &&
+      (process.env.NODE_ENV !== "production" || isLocalHost)
+    ) {
+      navigator.serviceWorker
+        .getRegistrations()
+        .then((regs) => Promise.all(regs.map((r) => r.unregister())))
+        .catch(() => {});
+      if ("caches" in window) {
+        caches
+          .keys()
+          .then((keys) =>
+            Promise.all(keys.filter((k) => k.startsWith("cinecircle-")).map((k) => caches.delete(k)))
+          )
+          .catch(() => {});
+      }
+      return;
+    }
+
+    // Register Service Worker in production even if Next.js hydrates after window "load"
     const registerSw = () => {
       navigator.serviceWorker
         .register("/sw.js")

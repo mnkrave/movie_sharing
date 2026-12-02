@@ -5,9 +5,8 @@ import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { Sparkles, X } from "lucide-react";
 import { BottomSheetDialog } from "./BottomSheetDialog";
-import { getLatestRelease } from "@/lib/changelog";
+import { getLatestRelease, SEEN_RELEASE_STORAGE_KEY } from "@/lib/changelog";
 
-const SEEN_RELEASE_STORAGE_KEY = "cinecircle_seen_release_id";
 const EXCLUDED_PATH_PREFIXES = ["/login", "/register", "/offline"];
 
 function readSeenReleaseCache(): string | null {

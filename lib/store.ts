@@ -32,6 +32,7 @@ export interface AppUser {
   subscriptions: string[];
   watchlistAlertsEnabled?: boolean;
   lastSeenReleaseId?: string | null;
+  adventOpenedDays?: Record<string, number[]>;
   friendGroups?: { id: string; name: string; emoji: string; memberNames: string[] }[];
   createdAt: string;
 }
@@ -233,6 +234,7 @@ interface LocalDbFile {
   streamingApiQuota?: Record<string, number>;
   inviteApprovalRequests?: AppInviteApprovalRequest[];
   userBadges?: StoredUserBadgeRecord[];
+  emailCampaignSends?: { campaignKey: string; userId: string; userEmail: string; sentAt: string }[];
 }
 
 const LOCAL_DB_PATH = path.join(process.cwd(), ".local-db.json");
@@ -558,6 +560,35 @@ function parseFriendGroups(val?: any): { id: string; name: string; emoji: string
   return [];
 }
 
+function normalizeAdventDayList(days: unknown): number[] {
+  if (!Array.isArray(days)) return [];
+  const valid = new Set<number>();
+  for (const d of days) {
+    const num = typeof d === "number" ? d : Number(d);
+    if (Number.isInteger(num) && num >= 1 && num <= 24) {
+      valid.add(num);
+    }
+  }
+  return Array.from(valid).sort((a, b) => a - b);
+}
+
+function parseAdventOpenedDays(val?: unknown): Record<string, number[]> {
+  if (!val) return {};
+  const rawObj = parseJsonSafe<unknown>(val, null);
+  if (!rawObj || typeof rawObj !== "object" || Array.isArray(rawObj)) {
+    return {};
+  }
+  const result: Record<string, number[]> = {};
+  for (const [yearKey, dayList] of Object.entries(rawObj as Record<string, unknown>)) {
+    if (!/^\d{4}$/.test(yearKey)) continue;
+    const normalized = normalizeAdventDayList(dayList);
+    if (normalized.length > 0) {
+      result[yearKey] = normalized;
+    }
+  }
+  return result;
+}
+
 // --- User & Whitelist Operations ---
 
 let watchlistAlertSchemaEnsured = false;
@@ -663,6 +694,7 @@ async function ensureInviteAndModerationSchema() {
     await prisma.$executeRaw`ALTER TABLE "User" ADD COLUMN IF NOT EXISTS "banReason" TEXT`;
     await prisma.$executeRaw`ALTER TABLE "User" ADD COLUMN IF NOT EXISTS "invitedByUserId" TEXT`;
     await prisma.$executeRaw`ALTER TABLE "User" ADD COLUMN IF NOT EXISTS "lastSeenReleaseId" TEXT`;
+    await prisma.$executeRaw`ALTER TABLE "User" ADD COLUMN IF NOT EXISTS "adventOpenedDays" TEXT`;
     await prisma.$executeRaw`ALTER TABLE "WhitelistedEmail" ADD COLUMN IF NOT EXISTS "invitedByUserId" TEXT`;
     await prisma.$executeRaw`ALTER TABLE "WhitelistedEmail" ADD COLUMN IF NOT EXISTS "invitedByName" TEXT`;
     await prisma.$executeRaw`ALTER TABLE "WhitelistedEmail" ADD COLUMN IF NOT EXISTS "invitedByEmail" TEXT`;
@@ -717,6 +749,7 @@ function mapPrismaUser(u: any): AppUser {
     subscriptions: parseSubscriptions(u.subscriptions),
     watchlistAlertsEnabled: u.watchlistAlertsEnabled ?? true,
     lastSeenReleaseId: u.lastSeenReleaseId ?? null,
+    adventOpenedDays: parseAdventOpenedDays(u.adventOpenedDays),
     friendGroups: parseFriendGroups(u.friendGroups),
     createdAt: toIsoString(u.createdAt),
   };
@@ -4943,6 +4976,60 @@ export async function updateUserLastSeenReleaseId(
   return releaseId;
 }
 
+export async function getUserAdventOpenedDays(
+  userId: string,
+  year: number
+): Promise<number[]> {
+  const yearKey = String(year);
+  if (await isPostgresAvailable()) {
+    await ensureInviteAndModerationSchema();
+    const u = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { adventOpenedDays: true },
+    });
+    const parsed = parseAdventOpenedDays(u?.adventOpenedDays);
+    return parsed[yearKey] ?? [];
+  }
+  const db = readLocalDb();
+  const user = db.users.find((u) => u.id === userId);
+  const parsed = parseAdventOpenedDays(user?.adventOpenedDays);
+  return parsed[yearKey] ?? [];
+}
+
+export async function openUserAdventDoor(
+  userId: string,
+  year: number,
+  days: number | number[]
+): Promise<number[]> {
+  const yearKey = String(year);
+  const incomingDays = Array.isArray(days) ? days : [days];
+  if (await isPostgresAvailable()) {
+    await ensureInviteAndModerationSchema();
+    const u = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { adventOpenedDays: true },
+    });
+    const map = parseAdventOpenedDays(u?.adventOpenedDays);
+    const updatedDays = normalizeAdventDayList([...(map[yearKey] ?? []), ...incomingDays]);
+    map[yearKey] = updatedDays;
+    await prisma.user.update({
+      where: { id: userId },
+      data: { adventOpenedDays: JSON.stringify(map) },
+    });
+    return updatedDays;
+  }
+  const db = readLocalDb();
+  const user = db.users.find((u) => u.id === userId);
+  const map = parseAdventOpenedDays(user?.adventOpenedDays);
+  const updatedDays = normalizeAdventDayList([...(map[yearKey] ?? []), ...incomingDays]);
+  map[yearKey] = updatedDays;
+  if (user) {
+    user.adventOpenedDays = map;
+    writeLocalDb(db);
+  }
+  return updatedDays;
+}
+
 export async function getWatchlistAlertContext(): Promise<{
   candidates: WatchlistAlertCandidate[];
   snapshots: Map<string, string[]>;
@@ -5223,4 +5310,181 @@ export async function tryConsumeStreamingApiQuota(
   db.streamingApiQuota[monthKey] = next;
   writeLocalDb(db);
   return { allowed: true, usedCount: next };
+}
+
+let emailCampaignSchemaEnsured = false;
+async function ensureEmailCampaignSchema() {
+  if (emailCampaignSchemaEnsured) return;
+  try {
+    await prisma.$executeRaw`
+      CREATE TABLE IF NOT EXISTS "EmailCampaignSend" (
+        "id" TEXT NOT NULL,
+        "campaignKey" TEXT NOT NULL,
+        "userId" TEXT NOT NULL,
+        "userEmail" TEXT NOT NULL,
+        "sentAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        CONSTRAINT "EmailCampaignSend_pkey" PRIMARY KEY ("id")
+      )
+    `;
+    await prisma.$executeRaw`
+      CREATE UNIQUE INDEX IF NOT EXISTS "EmailCampaignSend_campaignKey_userId_key"
+      ON "EmailCampaignSend"("campaignKey", "userId")
+    `;
+    await prisma.$executeRaw`
+      CREATE INDEX IF NOT EXISTS "EmailCampaignSend_campaignKey_idx"
+      ON "EmailCampaignSend"("campaignKey")
+    `;
+    emailCampaignSchemaEnsured = true;
+  } catch {
+    // ignore if permissions or DB unavailable
+  }
+}
+
+function buildCampaignRecipientStatus(
+  users: { id: string; name: string; email: string }[],
+  sentSet: Set<string>
+) {
+  const validUsers = users.filter((u) => isValidEmailAddress(u.email));
+  const remainingRecipients = validUsers
+    .filter((u) => !sentSet.has(u.id))
+    .map((u) => ({ id: u.id, name: u.name, email: u.email.toLowerCase().trim() }));
+
+  return {
+    totalRecipients: validUsers.length,
+    alreadySentCount: validUsers.length - remainingRecipients.length,
+    remainingRecipients,
+  };
+}
+
+export async function getEmailCampaignStatus(campaignKey: string): Promise<{
+  totalRecipients: number;
+  alreadySentCount: number;
+  remainingRecipients: { id: string; name: string; email: string }[];
+}> {
+  if (await isPostgresAvailable()) {
+    await Promise.all([
+      ensureInviteAndModerationSchema(),
+      ensureWatchlistAlertSchema(),
+      ensureEmailCampaignSchema(),
+    ]);
+    const [activeUsers, sentRows] = await Promise.all([
+      prisma.user.findMany({
+        where: { isBanned: false, watchlistAlertsEnabled: true },
+        select: { id: true, name: true, email: true },
+      }),
+      prisma.emailCampaignSend.findMany({
+        where: { campaignKey },
+        select: { userId: true },
+      }),
+    ]);
+
+    const sentSet = new Set(sentRows.map((r) => r.userId));
+    return buildCampaignRecipientStatus(activeUsers, sentSet);
+  }
+
+  const db = readLocalDb();
+  const sentSet = new Set(
+    (db.emailCampaignSends || [])
+      .filter((s) => s.campaignKey === campaignKey)
+      .map((s) => s.userId)
+  );
+  const activeUsers = db.users.filter(
+    (u) => !u.isBanned && u.watchlistAlertsEnabled !== false
+  );
+  return buildCampaignRecipientStatus(activeUsers, sentSet);
+}
+
+export async function listEmailCampaignHistory(): Promise<
+  { campaignKey: string; sentCount: number; lastSentAt: string }[]
+> {
+  if (await isPostgresAvailable()) {
+    await ensureEmailCampaignSchema();
+    const grouped = await prisma.emailCampaignSend.groupBy({
+      by: ["campaignKey"],
+      _count: { _all: true },
+      _max: { sentAt: true },
+    });
+    return grouped
+      .map((g) => ({
+        campaignKey: g.campaignKey,
+        sentCount: g._count._all,
+        lastSentAt: g._max.sentAt ? toIsoString(g._max.sentAt) : new Date(0).toISOString(),
+      }))
+      .sort((a, b) => b.lastSentAt.localeCompare(a.lastSentAt));
+  }
+
+  const db = readLocalDb();
+  const map = new Map<string, { sentCount: number; lastSentAt: string }>();
+  for (const s of db.emailCampaignSends || []) {
+    const existing = map.get(s.campaignKey);
+    if (!existing) {
+      map.set(s.campaignKey, { sentCount: 1, lastSentAt: s.sentAt });
+    } else {
+      existing.sentCount += 1;
+      if (s.sentAt > existing.lastSentAt) existing.lastSentAt = s.sentAt;
+    }
+  }
+  return Array.from(map.entries())
+    .map(([campaignKey, info]) => ({ campaignKey, ...info }))
+    .sort((a, b) => b.lastSentAt.localeCompare(a.lastSentAt));
+}
+
+export async function claimEmailCampaignSend(
+  campaignKey: string,
+  userId: string,
+  userEmail: string
+): Promise<boolean> {
+  const emailLower = userEmail.toLowerCase().trim();
+  if (await isPostgresAvailable()) {
+    await ensureEmailCampaignSchema();
+    try {
+      await prisma.emailCampaignSend.create({
+        data: {
+          campaignKey,
+          userId,
+          userEmail: emailLower,
+        },
+      });
+      return true;
+    } catch (err: any) {
+      // Unique violation (P2002) -> already claimed/sent
+      if (err?.code === "P2002") return false;
+      throw err;
+    }
+  }
+
+  const db = readLocalDb();
+  if (!db.emailCampaignSends) db.emailCampaignSends = [];
+  const exists = db.emailCampaignSends.some(
+    (s) => s.campaignKey === campaignKey && s.userId === userId
+  );
+  if (exists) return false;
+  db.emailCampaignSends.push({
+    campaignKey,
+    userId,
+    userEmail: emailLower,
+    sentAt: new Date().toISOString(),
+  });
+  writeLocalDb(db);
+  return true;
+}
+
+export async function releaseEmailCampaignSend(
+  campaignKey: string,
+  userId: string
+): Promise<void> {
+  if (await isPostgresAvailable()) {
+    await ensureEmailCampaignSchema();
+    await prisma.emailCampaignSend.deleteMany({
+      where: { campaignKey, userId },
+    });
+    return;
+  }
+
+  const db = readLocalDb();
+  if (!db.emailCampaignSends) return;
+  db.emailCampaignSends = db.emailCampaignSends.filter(
+    (s) => !(s.campaignKey === campaignKey && s.userId === userId)
+  );
+  writeLocalDb(db);
 }

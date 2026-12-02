@@ -1,7 +1,7 @@
 // CineCircle Service Worker – Offline App-Shell, TMDB Poster Caching & Offline Fallback
-const CACHE_NAME_STATIC = "cinecircle-static-v1";
-const CACHE_NAME_PAGES = "cinecircle-pages-v1";
-const CACHE_NAME_IMAGES = "cinecircle-images-v1";
+const CACHE_NAME_STATIC = "cinecircle-static-v2";
+const CACHE_NAME_PAGES = "cinecircle-pages-v2";
+const CACHE_NAME_IMAGES = "cinecircle-images-v2";
 
 const PRECACHE_URLS = [
   "/",
@@ -67,6 +67,11 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
 
   const url = new URL(request.url);
+
+  // Never intercept local development traffic
+  if (url.hostname === "localhost" || url.hostname === "127.0.0.1") {
+    return;
+  }
 
   // A. Next.js Static Chunks & Fonts (Immutable hashes -> Cache First)
   if (

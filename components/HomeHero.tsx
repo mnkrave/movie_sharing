@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { MediaItem, formatGermanReleaseDate } from "@/lib/tmdb";
+import { isChristmasSeason, getFeaturedChristmasMovies } from "@/lib/advent";
 import { useMedia } from "./MediaContext";
 import { useSession } from "next-auth/react";
 import Image from "next/image";
@@ -18,6 +19,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Pause,
+  Snowflake,
 } from "lucide-react";
 
 interface CarouselSlide {
@@ -200,6 +202,10 @@ export function HomeHero({
     if (!m1) return [];
     const t1 = pickNext(tvPool, moviePool);
     const recM1 = pickNext(matchedMoviePool, moviePool);
+    const christmasPool = isChristmasSeason()
+      ? filterAndOrder(getFeaturedChristmasMovies(), 5)
+      : [];
+    const xmas1 = christmasPool.length > 0 ? pickNext(christmasPool) : undefined;
     const recT1 = pickNext(matchedTvPool, tvPool) || pickNext(moviePool);
     const m2 = pickNext(moviePool);
     const recM2 = pickNext(matchedMoviePool, moviePool);
@@ -226,6 +232,13 @@ export function HomeHero({
             item: recM1,
             badgeLabel: matchedMovies.length > 0 ? "Empfehlung für dich" : "Kino-Highlight",
             badgeIcon: Sparkles,
+          }
+        : null,
+      xmas1
+        ? {
+            item: xmas1,
+            badgeLabel: "Weihnachts-Tipp",
+            badgeIcon: Snowflake,
           }
         : null,
       recT1
@@ -265,7 +278,9 @@ export function HomeHero({
         : null,
     ];
 
-    return candidateSlides.filter((s): s is CarouselSlide => Boolean(s && s.item && s.item.id));
+    return candidateSlides
+      .filter((s): s is CarouselSlide => Boolean(s && s.item && s.item.id))
+      .slice(0, 8);
   }, [initialGenericMovies, initialGenericTv, heroItem, matchedMovies, matchedTv, shuffleSeed, watchedKeySet]);
 
   useEffect(() => {

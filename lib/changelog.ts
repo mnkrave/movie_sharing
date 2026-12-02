@@ -1,3 +1,5 @@
+export const SEEN_RELEASE_STORAGE_KEY = "cinecircle_seen_release_id";
+
 export interface ReleaseHighlight {
   emoji?: string;
   title: string;
@@ -17,6 +19,39 @@ export interface ReleaseNote {
  * Leave empty until a user-facing release should trigger the "What's New" popup.
  */
 export const RELEASES: ReleaseNote[] = [
+  {
+    id: "2026-12-01-weihnachts-special-adventskalender",
+    date: "2026-12-01",
+    title: "Weihnachts-Special & Adventskalender",
+    summary:
+      "Die Weihnachtszeit startet bei CineCircle – mit 24 täglichen Film- & Serien-Überraschungen bis nach den Feiertagen.",
+    highlights: [
+      {
+        emoji: "🎁",
+        title: "Adventskalender unter Entdecken",
+        description:
+          "Öffne ab dem 1. Dezember jeden Tag ein Türchen mit Weihnachtsfilmen, Kult-Specials und Serien-Weihnachtsfolgen.",
+      },
+      {
+        emoji: "⭐",
+        title: "Schnell bewerten & Watchlist im Türchen",
+        description:
+          "Markiere entdeckte Titel direkt im weihnachtlichen Schnell-Überblick als gesehen, vergib 1–10 Sterne oder setze sie auf deine Merkliste.",
+      },
+      {
+        emoji: "🎄",
+        title: "Kategorie „Weihnachtsfilme“ bei Heute entdecken",
+        description:
+          "Entdecke auf der Startseite gezielt weihnachtliche Highlights und den wechselnden Weihnachts-Tipp im Karussell.",
+      },
+      {
+        emoji: "✨",
+        title: "Festlicher Dezember-Look",
+        description:
+          "Weihnachtsmütze, Lichterkette und verspielte 3D-Details an den Filmrahmen begleiten dich bis zum 27. Dezember.",
+      },
+    ],
+  },
   {
     id: "2026-11-28-redesign-und-badges",
     date: "2026-11-28",
