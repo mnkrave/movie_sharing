@@ -71,7 +71,7 @@ Eine moderne Web-App für dich und deine Freunde zum Entdecken, Bewerten und Tei
 3. **Umgebungsvariablen (Environment Variables) in Vercel hinterlegen:**
    | Variable | Wert / Beschreibung |
    |---|---|
-   | `TMDB_API_KEY` | `92dc1c6b15658b43e4c7a71b45addf36` |
+   | `TMDB_API_KEY` | `XXXXXXXXXX` |
    | `NEXTAUTH_SECRET` | Beliebiger zufälliger String (z. B. `movie_sharing_secret_2026`) |
    | `NEXTAUTH_URL` | Deine Vercel-Domain (z. B. `https://movie-sharing.vercel.app`) |
    | `DATABASE_URL` | PostgreSQL Connection String (z. B. von Neon / Supabase) |
