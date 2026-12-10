@@ -5060,12 +5060,16 @@ export async function addMovieToOfficialCollection(params: {
   }
 
   const db = readLocalDb();
-  if (!db.officialCollectionAdditions) db.officialCollectionAdditions = {};
-  const list = db.officialCollectionAdditions[params.collectionId] || [];
+  const additionsMap = new Map<string, CollectionMovie[]>(
+    Object.entries(db.officialCollectionAdditions || {})
+  );
+  const safeCollectionId = staticCol.id;
+  const list = [...(additionsMap.get(safeCollectionId) || [])];
   const exists = list.some((m) => m.id === tmdbId && (m.mediaType || "movie") === mediaType);
   if (!exists) {
     list.push(cleanMovie);
-    db.officialCollectionAdditions[params.collectionId] = list;
+    additionsMap.set(safeCollectionId, list);
+    db.officialCollectionAdditions = Object.fromEntries(additionsMap);
     writeLocalDb(db);
   }
   return { ok: true };
@@ -5078,6 +5082,9 @@ export async function removeMovieFromOfficialCollection(params: {
   isAdmin: boolean;
 }): Promise<boolean> {
   if (!params.isAdmin) return false;
+  const staticCol = getCollectionById(params.collectionId);
+  if (!staticCol) return false;
+  const safeCollectionId = staticCol.id;
   const tmdbId = Number(params.tmdbId);
   if (!Number.isInteger(tmdbId) || tmdbId <= 0) return false;
   const mediaType: "movie" | "tv" = params.mediaType === "tv" ? "tv" : "movie";
@@ -5086,7 +5093,7 @@ export async function removeMovieFromOfficialCollection(params: {
     try {
       await (prisma as any).officialCollectionAddition.deleteMany({
         where: {
-          collectionId: params.collectionId,
+          collectionId: safeCollectionId,
           tmdbId,
           mediaType,
         },
@@ -5098,10 +5105,16 @@ export async function removeMovieFromOfficialCollection(params: {
   }
 
   const db = readLocalDb();
-  if (!db.officialCollectionAdditions?.[params.collectionId]) return false;
-  db.officialCollectionAdditions[params.collectionId] = db.officialCollectionAdditions[
-    params.collectionId
-  ].filter((m) => !(m.id === tmdbId && (m.mediaType || "movie") === mediaType));
+  const additionsMap = new Map<string, CollectionMovie[]>(
+    Object.entries(db.officialCollectionAdditions || {})
+  );
+  const existingList = additionsMap.get(safeCollectionId);
+  if (!existingList) return false;
+  additionsMap.set(
+    safeCollectionId,
+    existingList.filter((m) => !(m.id === tmdbId && (m.mediaType || "movie") === mediaType))
+  );
+  db.officialCollectionAdditions = Object.fromEntries(additionsMap);
   writeLocalDb(db);
   return true;
 }
