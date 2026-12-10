@@ -21,6 +21,7 @@ import type {
   AppCustomCollectionMovie,
   AppUserBadge,
 } from "@/lib/store";
+import type { CollectionMovie } from "@/lib/collections";
 import { useSession, signOut } from "next-auth/react";
 import { parseMediaDeepLink } from "@/lib/share";
 import {
@@ -80,9 +81,11 @@ interface MediaContextType {
       pendingSent: FriendRequestItem[];
     };
     customCollections?: AppCustomCollection[];
+    officialCollectionAdditions?: Record<string, CollectionMovie[]>;
     userBadges?: Record<string, AppUserBadge[]>;
   };
   customCollections: AppCustomCollection[];
+  officialCollectionAdditions: Record<string, CollectionMovie[]>;
   saveCustomCollection: (params: {
     id?: string;
     name: string;
@@ -102,6 +105,19 @@ interface MediaContextType {
   approveCustomCollection: (
     collectionId: string,
     approvalStatus: "APPROVED" | "REJECTED"
+  ) => Promise<boolean>;
+  promoteCustomCollection: (
+    collectionId: string,
+    officialCategory: "franchise" | "director" | null
+  ) => Promise<{ ok: boolean; message?: string; error?: string }>;
+  addMovieToOfficialCollection: (
+    collectionId: string,
+    movie: CollectionMovie
+  ) => Promise<{ ok: boolean; message?: string; error?: string }>;
+  removeMovieFromOfficialCollection: (
+    collectionId: string,
+    tmdbId: number,
+    mediaType?: "movie" | "tv"
   ) => Promise<boolean>;
   upvoteCustomCollection: (collectionId: string) => Promise<void>;
   addCustomCollectionComment: (collectionId: string, text: string) => Promise<void>;
@@ -204,6 +220,7 @@ export function MediaProvider({ children }: { children: React.ReactNode }) {
       pendingSent: FriendRequestItem[];
     };
     customCollections?: AppCustomCollection[];
+    officialCollectionAdditions?: Record<string, CollectionMovie[]>;
     userBadges?: Record<string, AppUserBadge[]>;
   }>({
     mediaStatuses: [],
@@ -214,6 +231,7 @@ export function MediaProvider({ children }: { children: React.ReactNode }) {
       pendingSent: [],
     },
     customCollections: [],
+    officialCollectionAdditions: {},
     userBadges: {},
   });
 
@@ -879,6 +897,86 @@ export function MediaProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const promoteCustomCollection = async (
+    collectionId: string,
+    officialCategory: "franchise" | "director" | null
+  ): Promise<{ ok: boolean; message?: string; error?: string }> => {
+    try {
+      const res = await fetch("/api/community", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "promote_custom_collection",
+          collectionId,
+          officialCategory,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setCommunityData(data);
+        return { ok: true, message: data.actionMessage };
+      }
+      return { ok: false, error: data.error || "Konnte nicht aktualisiert werden." };
+    } catch (err) {
+      console.error("Error promoting custom collection:", err);
+      return { ok: false, error: "Netzwerkfehler." };
+    }
+  };
+
+  const addMovieToOfficialCollection = async (
+    collectionId: string,
+    movie: CollectionMovie
+  ): Promise<{ ok: boolean; message?: string; error?: string }> => {
+    try {
+      const res = await fetch("/api/community", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "add_official_collection_movie",
+          collectionId,
+          movie,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setCommunityData(data);
+        return { ok: true, message: data.actionMessage };
+      }
+      return { ok: false, error: data.error || "Titel konnte nicht hinzugefügt werden." };
+    } catch (err) {
+      console.error("Error adding movie to official collection:", err);
+      return { ok: false, error: "Netzwerkfehler." };
+    }
+  };
+
+  const removeMovieFromOfficialCollection = async (
+    collectionId: string,
+    tmdbId: number,
+    mediaType: "movie" | "tv" = "movie"
+  ): Promise<boolean> => {
+    try {
+      const res = await fetch("/api/community", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "remove_official_collection_movie",
+          collectionId,
+          tmdbId,
+          mediaType,
+        }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setCommunityData(data);
+        return true;
+      }
+      return false;
+    } catch (err) {
+      console.error("Error removing movie from official collection:", err);
+      return false;
+    }
+  };
+
   const upvoteCustomCollection = async (collectionId: string) => {
     try {
       const res = await fetch("/api/community", {
@@ -1220,9 +1318,13 @@ export function MediaProvider({ children }: { children: React.ReactNode }) {
         deleteFriendGroup,
         communityData,
         customCollections: communityData.customCollections || [],
+        officialCollectionAdditions: communityData.officialCollectionAdditions || {},
         saveCustomCollection,
         deleteCustomCollection,
         approveCustomCollection,
+        promoteCustomCollection,
+        addMovieToOfficialCollection,
+        removeMovieFromOfficialCollection,
         upvoteCustomCollection,
         addCustomCollectionComment,
         deleteCustomCollectionComment,

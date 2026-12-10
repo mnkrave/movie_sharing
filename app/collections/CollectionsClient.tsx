@@ -3,8 +3,9 @@
 import React, { useState, useMemo } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { CollectionUniverse } from "@/lib/collections";
+import { CollectionUniverse, mergeCollectionWithAdditions } from "@/lib/collections";
 import type { AppCustomCollection } from "@/lib/store";
+import { SUPER_ADMIN_EMAIL } from "@/lib/constants";
 import { useMedia } from "@/components/MediaContext";
 import { CustomCollectionModal } from "@/components/CustomCollectionModal";
 import { useSession } from "next-auth/react";
@@ -37,8 +38,10 @@ export function CollectionsClient({ collections }: CollectionsClientProps) {
   const {
     communityData,
     customCollections,
+    officialCollectionAdditions,
     upvoteCustomCollection,
     approveCustomCollection,
+    promoteCustomCollection,
     showToast,
   } = useMedia();
   const { data: session } = useSession();
@@ -51,12 +54,75 @@ export function CollectionsClient({ collections }: CollectionsClientProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [isCreatorOpen, setIsCreatorOpen] = useState(false);
   const [editingCustomCol, setEditingCustomCol] = useState<AppCustomCollection | null>(null);
+  const [promotingId, setPromotingId] = useState<string | null>(null);
 
   const myId = (session?.user as any)?.id;
   const myName = session?.user?.name;
   const isAdmin =
-    session?.user?.email?.toLowerCase() === "lukasreinle0@gmail.com" ||
+    session?.user?.email?.toLowerCase() === SUPER_ADMIN_EMAIL ||
     (session?.user as any)?.role === "ADMIN";
+
+  const handlePromote = async (
+    col: AppCustomCollection,
+    officialCategory: "franchise" | "director" | null
+  ) => {
+    if (promotingId) return;
+    setPromotingId(col.id);
+    try {
+      const res = await promoteCustomCollection(col.id, officialCategory);
+      if (res.ok) {
+        showToast(res.message || "Offizieller Status aktualisiert.", { type: "success" });
+      } else {
+        showToast(res.error || "Aktion fehlgeschlagen.", { type: "error" });
+      }
+    } finally {
+      setPromotingId(null);
+    }
+  };
+
+  type OfficialCollectionCardItem = CollectionUniverse & {
+    isCommunityOfficial?: boolean;
+    ownerName?: string;
+    emoji?: string;
+  };
+
+  // Merge static official collections (+ admin additions) with promoted user collections
+  const allOfficialCollections: OfficialCollectionCardItem[] = useMemo(() => {
+    const mergedStatic: OfficialCollectionCardItem[] = collections.map((c) =>
+      mergeCollectionWithAdditions(c, officialCollectionAdditions[c.id])
+    );
+
+    const promotedCustom: OfficialCollectionCardItem[] = customCollections
+      .filter(
+        (c) =>
+          c.visibility === "PUBLIC" &&
+          c.approvalStatus === "APPROVED" &&
+          (c.officialCategory === "franchise" || c.officialCategory === "director")
+      )
+      .map((c) => ({
+        id: c.id,
+        name: c.name,
+        category: c.officialCategory as "franchise" | "director",
+        tagline: c.tagline,
+        description: c.description,
+        backdropPath: c.backdropPath,
+        posterPath: c.posterPath,
+        movies: c.movies.map((m) => ({
+          id: m.id,
+          title: m.title,
+          releaseYear: m.releaseYear,
+          posterPath: m.posterPath,
+          backdropPath: m.backdropPath,
+          voteAverage: m.voteAverage,
+          mediaType: m.mediaType || "movie",
+        })),
+        isCommunityOfficial: true,
+        ownerName: c.ownerName,
+        emoji: c.emoji,
+      }));
+
+    return [...mergedStatic, ...promotedCustom];
+  }, [collections, officialCollectionAdditions, customCollections]);
 
   // Set of watched tmdbIds by the current user
   const myWatchedIds = useMemo(() => {
@@ -71,10 +137,10 @@ export function CollectionsClient({ collections }: CollectionsClientProps) {
     return set;
   }, [communityData.mediaStatuses, myId, myName]);
 
-  // Overall stats for standard collections
+  // Overall stats for standard + promoted official collections
   const overallStats = useMemo(() => {
     const allUniqueMovieIds = new Set<number>();
-    collections.forEach((c) => c.movies.forEach((m) => allUniqueMovieIds.add(m.id)));
+    allOfficialCollections.forEach((c) => c.movies.forEach((m) => allUniqueMovieIds.add(m.id)));
 
     let watchedTotal = 0;
     allUniqueMovieIds.forEach((id) => {
@@ -90,12 +156,12 @@ export function CollectionsClient({ collections }: CollectionsClientProps) {
       watchedMovies: watchedTotal,
       percent,
     };
-  }, [collections, myWatchedIds]);
+  }, [allOfficialCollections, myWatchedIds]);
 
-  // Filtered standard collections ("all" | "franchise" | "director")
+  // Filtered official collections ("all" | "franchise" | "director")
   const filteredCollections = useMemo(() => {
     if (selectedCategory === "friends") return [];
-    return collections.filter((col) => {
+    return allOfficialCollections.filter((col) => {
       if (selectedCategory !== "all" && col.category !== selectedCategory) {
         return false;
       }
@@ -103,12 +169,13 @@ export function CollectionsClient({ collections }: CollectionsClientProps) {
         const query = searchQuery.toLowerCase();
         const matchesName = col.name.toLowerCase().includes(query);
         const matchesDesc = col.description.toLowerCase().includes(query);
+        const matchesOwner = col.ownerName?.toLowerCase().includes(query);
         const matchesMovie = col.movies.some((m) => m.title.toLowerCase().includes(query));
-        return matchesName || matchesDesc || matchesMovie;
+        return matchesName || matchesDesc || matchesOwner || matchesMovie;
       }
       return true;
     });
-  }, [collections, selectedCategory, searchQuery]);
+  }, [allOfficialCollections, selectedCategory, searchQuery]);
 
   // Pending approvals for Admin (Lukas)
   const pendingApprovalCollections = useMemo(() => {
@@ -204,7 +271,7 @@ export function CollectionsClient({ collections }: CollectionsClientProps) {
                   <span>
                     {overallStats.watchedMovies} von {overallStats.totalMovies} Filmen gesehen
                   </span>
-                  <span>{collections.length} Offizielle Listen</span>
+                  <span>{allOfficialCollections.length} Offizielle Listen</span>
                 </div>
               </div>
             </div>
@@ -223,7 +290,7 @@ export function CollectionsClient({ collections }: CollectionsClientProps) {
                     : "text-slate-400 hover:text-white hover:bg-slate-800/60"
                 }`}
               >
-                ✨ Offizielle ({collections.length})
+                ✨ Offizielle ({allOfficialCollections.length})
               </button>
               <button
                 type="button"
@@ -234,7 +301,7 @@ export function CollectionsClient({ collections }: CollectionsClientProps) {
                     : "text-slate-400 hover:text-white hover:bg-slate-800/60"
                 }`}
               >
-                🪐 Filmreihen & Universen ({collections.filter((c) => c.category === "franchise").length})
+                🪐 Filmreihen & Universen ({allOfficialCollections.filter((c) => c.category === "franchise").length})
               </button>
               <button
                 type="button"
@@ -245,7 +312,7 @@ export function CollectionsClient({ collections }: CollectionsClientProps) {
                     : "text-slate-400 hover:text-white hover:bg-slate-800/60"
                 }`}
               >
-                🎬 Regisseure & Schöpfer ({collections.filter((c) => c.category === "director").length})
+                🎬 Regisseure & Schöpfer ({allOfficialCollections.filter((c) => c.category === "director").length})
               </button>
               <button
                 type="button"
@@ -339,7 +406,7 @@ export function CollectionsClient({ collections }: CollectionsClientProps) {
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-800/80">
+                  <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-800/80">
                     <Link
                       href={`/collections/${pCol.id}`}
                       className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-bold border border-slate-800"
@@ -367,10 +434,26 @@ export function CollectionsClient({ collections }: CollectionsClientProps) {
                           type: "success",
                         });
                       }}
-                      className="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-black flex items-center gap-1 shadow cursor-pointer"
+                      className="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-black flex items-center gap-1 shadow cursor-pointer"
                     >
                       <Check className="w-3.5 h-3.5 stroke-[3]" />
-                      <span>Für alle freigeben</span>
+                      <span>Freigeben</span>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={promotingId === pCol.id}
+                      onClick={() => handlePromote(pCol, "franchise")}
+                      className="px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 disabled:opacity-50 text-white text-xs font-black flex items-center gap-1 shadow cursor-pointer"
+                    >
+                      <span>🪐 Offiziell: Universum</span>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={promotingId === pCol.id}
+                      onClick={() => handlePromote(pCol, "director")}
+                      className="px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 disabled:opacity-50 text-black text-xs font-black flex items-center gap-1 shadow cursor-pointer"
+                    >
+                      <span>🎬 Offiziell: Regie</span>
                     </button>
                   </div>
                 </div>
@@ -530,12 +613,26 @@ export function CollectionsClient({ collections }: CollectionsClientProps) {
                           {col.visibility === "PUBLIC" && (
                             <span
                               className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${
-                                col.approvalStatus === "APPROVED"
+                                col.officialCategory === "franchise"
+                                  ? "bg-purple-950/90 border-purple-400/50 text-purple-200"
+                                  : col.officialCategory === "director"
+                                  ? "bg-sky-950/90 border-sky-400/50 text-sky-200"
+                                  : col.approvalStatus === "APPROVED"
                                   ? "bg-purple-950/90 border-purple-500/40 text-purple-300"
                                   : "bg-amber-950/90 border-amber-500/40 text-amber-300"
                               }`}
                             >
-                              {col.approvalStatus === "APPROVED" ? (
+                              {col.officialCategory === "franchise" ? (
+                                <>
+                                  <Sparkles className="w-2.5 h-2.5 text-amber-300" />
+                                  <span>Offiziell • Universum</span>
+                                </>
+                              ) : col.officialCategory === "director" ? (
+                                <>
+                                  <Sparkles className="w-2.5 h-2.5 text-amber-300" />
+                                  <span>Offiziell • Regie</span>
+                                </>
+                              ) : col.approvalStatus === "APPROVED" ? (
                                 <>
                                   <Globe className="w-2.5 h-2.5" />
                                   <span>Öffentlich</span>
@@ -697,6 +794,53 @@ export function CollectionsClient({ collections }: CollectionsClientProps) {
                             <ChevronRight className="w-4 h-4" />
                           </Link>
                         </div>
+
+                        {/* Admin Official Promotion Bar for Public User Lists */}
+                        {isAdmin && col.visibility === "PUBLIC" && (
+                          <div className="pt-2.5 border-t border-slate-800/70 flex flex-wrap items-center justify-between gap-1.5">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-amber-400/90 flex items-center gap-1">
+                              <ShieldCheck className="w-3 h-3" />
+                              <span>{col.officialCategory ? "Offiziell:" : "Promoten:"}</span>
+                            </span>
+                            <div className="flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                disabled={promotingId === col.id || col.officialCategory === "franchise"}
+                                onClick={() => handlePromote(col, "franchise")}
+                                className={`px-2 py-1 rounded-lg text-[10px] font-bold border transition cursor-pointer ${
+                                  col.officialCategory === "franchise"
+                                    ? "bg-purple-500/30 border-purple-400 text-purple-200 cursor-default"
+                                    : "bg-slate-950 border-slate-700 text-slate-300 hover:border-purple-400 hover:text-purple-200"
+                                }`}
+                              >
+                                🪐 Universum
+                              </button>
+                              <button
+                                type="button"
+                                disabled={promotingId === col.id || col.officialCategory === "director"}
+                                onClick={() => handlePromote(col, "director")}
+                                className={`px-2 py-1 rounded-lg text-[10px] font-bold border transition cursor-pointer ${
+                                  col.officialCategory === "director"
+                                    ? "bg-sky-500/30 border-sky-400 text-sky-200 cursor-default"
+                                    : "bg-slate-950 border-slate-700 text-slate-300 hover:border-sky-400 hover:text-sky-200"
+                                }`}
+                              >
+                                🎬 Regie
+                              </button>
+                              {col.officialCategory && (
+                                <button
+                                  type="button"
+                                  disabled={promotingId === col.id}
+                                  onClick={() => handlePromote(col, null)}
+                                  title="Aus offiziellen Listen entfernen"
+                                  className="p-1 rounded-lg bg-slate-950 border border-slate-700 text-slate-400 hover:text-rose-400 hover:border-rose-500/40 transition cursor-pointer"
+                                >
+                                  <X className="w-3 h-3" />
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        )}
                       </div>
                     </div>
                   );
@@ -746,8 +890,8 @@ export function CollectionsClient({ collections }: CollectionsClientProps) {
                         )}
                         <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/60 to-black/30" />
 
-                        {/* Category Badge */}
-                        <div className="absolute top-3.5 left-3.5">
+                        {/* Category Badge (+ Creator Attribution for promoted official lists) */}
+                        <div className="absolute top-3.5 left-3.5 flex flex-wrap items-center gap-1.5 pr-20">
                           <span
                             className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider backdrop-blur-md border ${
                               col.category === "franchise"
@@ -757,6 +901,11 @@ export function CollectionsClient({ collections }: CollectionsClientProps) {
                           >
                             {col.category === "franchise" ? "🪐 Universum" : "🎬 Regisseur"}
                           </span>
+                          {col.isCommunityOfficial && col.ownerName && (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold backdrop-blur-md bg-amber-950/75 border border-amber-500/40 text-amber-200">
+                              <span>von @{col.ownerName}</span>
+                            </span>
+                          )}
                         </div>
 
                         {/* Movie Count Badge */}
@@ -785,7 +934,7 @@ export function CollectionsClient({ collections }: CollectionsClientProps) {
                         <div className="flex items-center gap-2 pt-1">
                           {col.movies.slice(0, 5).map((m) => (
                             <div
-                              key={m.id}
+                              key={`${m.mediaType || "movie"}_${m.id}`}
                               className="w-10 h-14 rounded-lg overflow-hidden bg-slate-800 border border-slate-700/60 relative flex-shrink-0 shadow"
                             >
                               {m.posterPath ? (

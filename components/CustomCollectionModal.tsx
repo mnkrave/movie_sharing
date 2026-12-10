@@ -431,7 +431,25 @@ export function CustomCollectionModal({
               Wer darf diese Kollektion sehen?
             </label>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            {editingCollection?.officialCategory && !isAdmin ? (
+              <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/35 flex items-start gap-2.5 text-xs text-foreground">
+                <Sparkles className="w-4 h-4 text-amber-500 flex-shrink-0 mt-0.5" />
+                <div className="space-y-1">
+                  <p className="font-bold">
+                    Offizielle CineCircle-Kollektion (
+                    {editingCollection.officialCategory === "franchise"
+                      ? "🪐 Filmreihen & Universen"
+                      : "🎬 Regisseure & Schöpfer"}
+                    )
+                  </p>
+                  <p className="text-muted-foreground leading-relaxed">
+                    Deine Liste wurde in die offiziellen Kollektionen aufgenommen und ist für alle sichtbar. Du kannst Titel, Beschreibung und Filme jederzeit weiter bearbeiten – der offizielle Status bleibt dabei erhalten.
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               {/* Option A: Private */}
               <button
                 type="button"
@@ -601,6 +619,8 @@ export function CustomCollectionModal({
                   Deine Freunde sehen diese Kollektion <strong>sofort</strong>. Damit sie für alle Nutzer öffentlich erscheint, gibt Lukas sie kurz mit einem Klick frei.
                 </span>
               </div>
+            )}
+              </>
             )}
           </div>
 

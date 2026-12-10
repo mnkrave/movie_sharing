@@ -6,6 +6,7 @@ import { fetchDeStreamingProviders } from "./tmdb";
 import { SUPER_ADMIN_EMAIL, isValidEmailAddress, sanitizeEmoji } from "./constants";
 import { isSamePerson } from "./auth-match";
 import { evaluateUserBadges } from "./badges";
+import { CollectionMovie, getCollectionById } from "./collections";
 
 export { SUPER_ADMIN_EMAIL, isValidEmailAddress, isSamePerson };
 
@@ -173,6 +174,7 @@ export interface AppCustomCollection {
   movies: AppCustomCollectionMovie[];
   visibility: "PRIVATE" | "FRIENDS" | "PUBLIC";
   approvalStatus: "NONE" | "PENDING" | "APPROVED" | "REJECTED";
+  officialCategory?: "franchise" | "director" | null;
   targetType?: "ALL" | "CUSTOM" | string;
   targetNames?: string[];
   targetGroupIds?: string[];
@@ -229,6 +231,7 @@ interface LocalDbFile {
   friendGroups?: AppFriendGroup[];
   recommendationReplies?: AppRecommendationReply[];
   customCollections?: AppCustomCollection[];
+  officialCollectionAdditions?: Record<string, CollectionMovie[]>;
   streamingSnapshots?: StreamingSnapshotEntry[];
   streamingAvailabilityCache?: StreamingAvailabilityCacheRecord[];
   streamingApiQuota?: Record<string, number>;
@@ -4380,6 +4383,10 @@ function mapRawCustomCollection(row: any): AppCustomCollection {
     movies,
     visibility: (row.visibility as "PRIVATE" | "FRIENDS" | "PUBLIC") || "PRIVATE",
     approvalStatus: (row.approvalStatus as "NONE" | "PENDING" | "APPROVED" | "REJECTED") || "NONE",
+    officialCategory:
+      row.officialCategory === "franchise" || row.officialCategory === "director"
+        ? row.officialCategory
+        : null,
     targetType: row.targetType || "ALL",
     targetNames: parseStringList(row.targetNames),
     targetGroupIds: parseStringList(row.targetGroupIds),
@@ -4560,7 +4567,19 @@ export async function saveCustomCollection(params: {
           where: { id: params.id },
         });
         if (existing && (existing.ownerId === params.userId || params.isAdmin)) {
-          const nextApproval = computeApprovalStatus(params.visibility, existing.approvalStatus);
+          const isPromoted =
+            existing.officialCategory === "franchise" || existing.officialCategory === "director";
+          // Owner editing a promoted official list keeps it PUBLIC, APPROVED & official;
+          // Admin can change visibility (demoting if no longer PUBLIC).
+          const effectiveVisibility =
+            isPromoted && !params.isAdmin ? "PUBLIC" : params.visibility;
+          const nextApproval =
+            isPromoted && effectiveVisibility === "PUBLIC"
+              ? "APPROVED"
+              : computeApprovalStatus(effectiveVisibility, existing.approvalStatus);
+          const nextOfficialCategory =
+            effectiveVisibility === "PUBLIC" && isPromoted ? existing.officialCategory : null;
+
           const updated = await (prisma as any).customCollection.update({
             where: { id: params.id },
             data: {
@@ -4571,8 +4590,9 @@ export async function saveCustomCollection(params: {
               posterPath: firstPoster,
               backdropPath: firstBackdrop,
               moviesJson: JSON.stringify(cleanMovies),
-              visibility: params.visibility,
+              visibility: effectiveVisibility,
               approvalStatus: nextApproval,
+              officialCategory: nextOfficialCategory,
               targetType,
               targetNames: JSON.stringify(targetNames),
               targetGroupIds: JSON.stringify(targetGroupIds),
@@ -4624,6 +4644,17 @@ export async function saveCustomCollection(params: {
     const idx = db.customCollections.findIndex((c) => c.id === params.id);
     if (idx !== -1 && (db.customCollections[idx].ownerId === params.userId || params.isAdmin)) {
       const existing = db.customCollections[idx];
+      const isPromoted =
+        existing.officialCategory === "franchise" || existing.officialCategory === "director";
+      const effectiveVisibility =
+        isPromoted && !params.isAdmin ? "PUBLIC" : params.visibility;
+      const nextApproval =
+        isPromoted && effectiveVisibility === "PUBLIC"
+          ? "APPROVED"
+          : computeApprovalStatus(effectiveVisibility, existing.approvalStatus);
+      const nextOfficialCategory =
+        effectiveVisibility === "PUBLIC" && isPromoted ? existing.officialCategory : null;
+
       const updatedCol: AppCustomCollection = {
         ...existing,
         name: cleanName,
@@ -4633,8 +4664,9 @@ export async function saveCustomCollection(params: {
         posterPath: firstPoster,
         backdropPath: firstBackdrop,
         movies: cleanMovies,
-        visibility: params.visibility,
-        approvalStatus: computeApprovalStatus(params.visibility, existing.approvalStatus),
+        visibility: effectiveVisibility,
+        approvalStatus: nextApproval,
+        officialCategory: nextOfficialCategory,
         targetType,
         targetNames,
         targetGroupIds,
@@ -4737,6 +4769,298 @@ export async function reviewCustomCollectionApproval(params: {
     return true;
   }
   return false;
+}
+
+export async function promoteCustomCollectionToOfficial(params: {
+  collectionId: string;
+  officialCategory: "franchise" | "director" | null;
+  isAdmin: boolean;
+}): Promise<{
+  ok: boolean;
+  newlyPromoted: boolean;
+  collection?: AppCustomCollection;
+  ownerEmail?: string | null;
+  ownerName?: string;
+  error?: string;
+}> {
+  if (!params.isAdmin) {
+    return { ok: false, newlyPromoted: false, error: "Nur Admins dürfen Listen promoten." };
+  }
+
+  const nextCategory =
+    params.officialCategory === "franchise" || params.officialCategory === "director"
+      ? params.officialCategory
+      : null;
+
+  if (await isPostgresAvailable()) {
+    try {
+      const existing = await (prisma as any).customCollection.findUnique({
+        where: { id: params.collectionId },
+        include: { owner: true },
+      });
+      if (!existing) {
+        return { ok: false, newlyPromoted: false, error: "Kollektion nicht gefunden." };
+      }
+      if (nextCategory && existing.visibility !== "PUBLIC") {
+        return {
+          ok: false,
+          newlyPromoted: false,
+          error: "Nur öffentlich geteilte Listen können als offiziell aufgenommen werden.",
+        };
+      }
+
+      const wasOfficial =
+        existing.officialCategory === "franchise" || existing.officialCategory === "director";
+      const updated = await (prisma as any).customCollection.update({
+        where: { id: params.collectionId },
+        data: {
+          officialCategory: nextCategory,
+          ...(nextCategory ? { visibility: "PUBLIC", approvalStatus: "APPROVED" } : {}),
+        },
+        include: { owner: true },
+      });
+
+      return {
+        ok: true,
+        newlyPromoted: !wasOfficial && Boolean(nextCategory),
+        collection: mapRawCustomCollection(updated),
+        ownerEmail: updated.owner?.email ?? null,
+        ownerName: updated.owner?.name || updated.ownerName,
+      };
+    } catch (err) {
+      console.warn("Prisma promoteCustomCollectionToOfficial fallback to local DB:", err);
+    }
+  }
+
+  const db = readLocalDb();
+  if (!db.customCollections) {
+    return { ok: false, newlyPromoted: false, error: "Kollektion nicht gefunden." };
+  }
+  const col = db.customCollections.find((c) => c.id === params.collectionId);
+  if (!col) {
+    return { ok: false, newlyPromoted: false, error: "Kollektion nicht gefunden." };
+  }
+  if (nextCategory && col.visibility !== "PUBLIC") {
+    return {
+      ok: false,
+      newlyPromoted: false,
+      error: "Nur öffentlich geteilte Listen können als offiziell aufgenommen werden.",
+    };
+  }
+
+  const wasOfficial =
+    col.officialCategory === "franchise" || col.officialCategory === "director";
+  col.officialCategory = nextCategory;
+  if (nextCategory) {
+    col.visibility = "PUBLIC";
+    col.approvalStatus = "APPROVED";
+  }
+  col.updatedAt = new Date().toISOString();
+  writeLocalDb(db);
+
+  const ownerUser = (db.users || []).find((u) => u.id === col.ownerId);
+  return {
+    ok: true,
+    newlyPromoted: !wasOfficial && Boolean(nextCategory),
+    collection: col,
+    ownerEmail: ownerUser?.email ?? null,
+    ownerName: ownerUser?.name || col.ownerName,
+  };
+}
+
+function mapOfficialAdditionRow(row: any): CollectionMovie {
+  return {
+    id: Number(row.tmdbId ?? row.id),
+    title: String(row.title || ""),
+    releaseYear: String(row.releaseYear || ""),
+    posterPath: sanitizeTmdbImagePath(row.posterPath),
+    backdropPath: sanitizeTmdbImagePath(row.backdropPath),
+    voteAverage: Number(row.voteAverage || 0),
+    overview: row.overview ? String(row.overview) : undefined,
+    mediaType: row.mediaType === "tv" ? "tv" : "movie",
+    subGroup: row.subGroup ? String(row.subGroup) : undefined,
+  };
+}
+
+export async function getOfficialCollectionAdditions(): Promise<Record<string, CollectionMovie[]>> {
+  if (await isPostgresAvailable()) {
+    try {
+      const rows = await (prisma as any).officialCollectionAddition.findMany({
+        orderBy: { createdAt: "asc" },
+      });
+      const grouped: Record<string, CollectionMovie[]> = {};
+      for (const row of rows) {
+        const colId = String(row.collectionId || "");
+        if (!colId) continue;
+        if (!grouped[colId]) grouped[colId] = [];
+        grouped[colId].push(mapOfficialAdditionRow(row));
+      }
+      return grouped;
+    } catch {
+      // Fallback to local DB
+    }
+  }
+
+  const db = readLocalDb();
+  const raw = db.officialCollectionAdditions || {};
+  const grouped: Record<string, CollectionMovie[]> = {};
+  for (const [colId, list] of Object.entries(raw)) {
+    if (Array.isArray(list) && list.length > 0) {
+      grouped[colId] = list.map(mapOfficialAdditionRow);
+    }
+  }
+  return grouped;
+}
+
+export async function addMovieToOfficialCollection(params: {
+  collectionId: string;
+  movie: {
+    id: number;
+    title: string;
+    releaseYear?: string | null;
+    posterPath?: string | null;
+    backdropPath?: string | null;
+    voteAverage?: number;
+    overview?: string | null;
+    mediaType?: "movie" | "tv";
+    subGroup?: string | null;
+  };
+  userId: string;
+  isAdmin: boolean;
+}): Promise<{ ok: boolean; error?: string }> {
+  if (!params.isAdmin) {
+    return { ok: false, error: "Nur Admins dürfen Filme zu offiziellen Listen hinzufügen." };
+  }
+
+  const staticCol = getCollectionById(params.collectionId);
+  if (!staticCol) {
+    return { ok: false, error: "Offizielle Kollektion nicht gefunden." };
+  }
+
+  const tmdbId = Number(params.movie.id);
+  if (!Number.isInteger(tmdbId) || tmdbId <= 0) {
+    return { ok: false, error: "Ungültige TMDB-ID." };
+  }
+  const mediaType: "movie" | "tv" = params.movie.mediaType === "tv" ? "tv" : "movie";
+  const title = String(params.movie.title || "").trim().slice(0, 200);
+  if (!title) {
+    return { ok: false, error: "Titel fehlt." };
+  }
+
+  const alreadyInStatic = staticCol.movies.some(
+    (m) => m.id === tmdbId && (m.mediaType || "movie") === mediaType
+  );
+  if (alreadyInStatic) {
+    return { ok: false, error: "Dieser Titel ist bereits in der Kollektion enthalten." };
+  }
+
+  const cleanReleaseYear = String(params.movie.releaseYear || "").trim().slice(0, 12);
+  const cleanPoster = sanitizeTmdbImagePath(params.movie.posterPath);
+  const cleanBackdrop = sanitizeTmdbImagePath(params.movie.backdropPath);
+  const cleanVote = Number.isFinite(Number(params.movie.voteAverage))
+    ? Math.max(0, Math.min(10, Number(params.movie.voteAverage)))
+    : 0;
+  const cleanOverview = params.movie.overview
+    ? String(params.movie.overview).trim().slice(0, 1500)
+    : null;
+  const cleanSubGroup = params.movie.subGroup
+    ? String(params.movie.subGroup).trim().slice(0, 80) || null
+    : null;
+
+  if (await isPostgresAvailable()) {
+    try {
+      await (prisma as any).officialCollectionAddition.upsert({
+        where: {
+          collectionId_tmdbId_mediaType: {
+            collectionId: params.collectionId,
+            tmdbId,
+            mediaType,
+          },
+        },
+        update: {
+          title,
+          releaseYear: cleanReleaseYear,
+          posterPath: cleanPoster,
+          backdropPath: cleanBackdrop,
+          voteAverage: cleanVote,
+          overview: cleanOverview,
+          subGroup: cleanSubGroup,
+        },
+        create: {
+          collectionId: params.collectionId,
+          tmdbId,
+          mediaType,
+          title,
+          releaseYear: cleanReleaseYear,
+          posterPath: cleanPoster,
+          backdropPath: cleanBackdrop,
+          voteAverage: cleanVote,
+          overview: cleanOverview,
+          subGroup: cleanSubGroup,
+          addedById: params.userId,
+        },
+      });
+      return { ok: true };
+    } catch (err) {
+      console.warn("Prisma addMovieToOfficialCollection fallback to local DB:", err);
+    }
+  }
+
+  const db = readLocalDb();
+  if (!db.officialCollectionAdditions) db.officialCollectionAdditions = {};
+  const list = db.officialCollectionAdditions[params.collectionId] || [];
+  const exists = list.some((m) => m.id === tmdbId && (m.mediaType || "movie") === mediaType);
+  if (!exists) {
+    list.push({
+      id: tmdbId,
+      title,
+      releaseYear: cleanReleaseYear,
+      posterPath: cleanPoster,
+      backdropPath: cleanBackdrop,
+      voteAverage: cleanVote,
+      overview: cleanOverview || undefined,
+      mediaType,
+      subGroup: cleanSubGroup || undefined,
+    });
+    db.officialCollectionAdditions[params.collectionId] = list;
+    writeLocalDb(db);
+  }
+  return { ok: true };
+}
+
+export async function removeMovieFromOfficialCollection(params: {
+  collectionId: string;
+  tmdbId: number;
+  mediaType: "movie" | "tv";
+  isAdmin: boolean;
+}): Promise<boolean> {
+  if (!params.isAdmin) return false;
+  const tmdbId = Number(params.tmdbId);
+  if (!Number.isInteger(tmdbId) || tmdbId <= 0) return false;
+  const mediaType: "movie" | "tv" = params.mediaType === "tv" ? "tv" : "movie";
+
+  if (await isPostgresAvailable()) {
+    try {
+      await (prisma as any).officialCollectionAddition.deleteMany({
+        where: {
+          collectionId: params.collectionId,
+          tmdbId,
+          mediaType,
+        },
+      });
+      return true;
+    } catch (err) {
+      console.warn("Prisma removeMovieFromOfficialCollection fallback to local DB:", err);
+    }
+  }
+
+  const db = readLocalDb();
+  if (!db.officialCollectionAdditions?.[params.collectionId]) return false;
+  db.officialCollectionAdditions[params.collectionId] = db.officialCollectionAdditions[
+    params.collectionId
+  ].filter((m) => !(m.id === tmdbId && (m.mediaType || "movie") === mediaType));
+  writeLocalDb(db);
+  return true;
 }
 
 export async function toggleCustomCollectionUpvote(

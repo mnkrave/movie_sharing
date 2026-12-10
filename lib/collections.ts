@@ -2507,3 +2507,21 @@ export function getAllCollections(): CollectionUniverse[] {
 export function getCollectionById(id: string): CollectionUniverse | undefined {
   return COLLECTIONS_DATA.find((c) => c.id === id);
 }
+
+export function mergeCollectionWithAdditions(
+  collection: CollectionUniverse,
+  additions?: CollectionMovie[]
+): CollectionUniverse {
+  if (!additions || additions.length === 0) return collection;
+  const existingKeys = new Set(
+    collection.movies.map((m) => `${m.mediaType || "movie"}_${m.id}`)
+  );
+  const extra = additions.filter(
+    (m) => !existingKeys.has(`${m.mediaType || "movie"}_${m.id}`)
+  );
+  if (extra.length === 0) return collection;
+  return {
+    ...collection,
+    movies: [...collection.movies, ...extra],
+  };
+}
