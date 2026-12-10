@@ -1,4 +1,38 @@
+import type { AppCustomCollection } from "./store";
+
 // Curated Universes and Franchise/Director Collections for CineCircle
+export type OfficialCategory = "franchise" | "director";
+
+export const OFFICIAL_CATEGORY_META: Record<
+  OfficialCategory,
+  {
+    icon: string;
+    label: string;
+    longLabel: string;
+    badgeLabel: string;
+    shortBadgeLabel: string;
+  }
+> = {
+  franchise: {
+    icon: "🪐",
+    label: "Universum",
+    longLabel: "Filmreihen & Universen",
+    badgeLabel: "Offizielles Universum",
+    shortBadgeLabel: "Offiziell • Universum",
+  },
+  director: {
+    icon: "🎬",
+    label: "Regie",
+    longLabel: "Regisseure & Schöpfer",
+    badgeLabel: "Offizielle Regie-Sammlung",
+    shortBadgeLabel: "Offiziell • Regie",
+  },
+};
+
+export function normalizeOfficialCategory(val: unknown): OfficialCategory | null {
+  return val === "franchise" || val === "director" ? val : null;
+}
+
 export interface CollectionMovie {
   id: number;
   title: string;
@@ -2506,4 +2540,54 @@ export function getAllCollections(): CollectionUniverse[] {
 
 export function getCollectionById(id: string): CollectionUniverse | undefined {
   return COLLECTIONS_DATA.find((c) => c.id === id);
+}
+
+export type CustomCollectionUniverse = CollectionUniverse & {
+  isCommunityOfficial?: boolean;
+  ownerName?: string;
+};
+
+export function customCollectionToUniverse(
+  col: AppCustomCollection
+): CustomCollectionUniverse {
+  const officialCategory = normalizeOfficialCategory(col.officialCategory);
+  return {
+    id: col.id,
+    name: col.name,
+    category: officialCategory || "franchise",
+    tagline: col.tagline,
+    description: col.description,
+    backdropPath: col.backdropPath,
+    posterPath: col.posterPath,
+    movies: col.movies.map((m) => ({
+      id: m.id,
+      title: m.title,
+      releaseYear: m.releaseYear,
+      posterPath: m.posterPath,
+      backdropPath: m.backdropPath,
+      voteAverage: m.voteAverage,
+      mediaType: m.mediaType || "movie",
+    })),
+    ...(officialCategory
+      ? { isCommunityOfficial: true, ownerName: col.ownerName }
+      : {}),
+  };
+}
+
+export function mergeCollectionWithAdditions(
+  collection: CollectionUniverse,
+  additions?: CollectionMovie[]
+): CollectionUniverse {
+  if (!additions || additions.length === 0) return collection;
+  const existingKeys = new Set(
+    collection.movies.map((m) => `${m.mediaType || "movie"}_${m.id}`)
+  );
+  const extra = additions.filter(
+    (m) => !existingKeys.has(`${m.mediaType || "movie"}_${m.id}`)
+  );
+  if (extra.length === 0) return collection;
+  return {
+    ...collection,
+    movies: [...collection.movies, ...extra],
+  };
 }

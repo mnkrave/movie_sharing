@@ -2,6 +2,7 @@ import crypto from "crypto";
 import { Resend } from "resend";
 import type { DeStreamingProvider } from "./tmdb";
 import type { UserInviteQuota } from "./store";
+import { OFFICIAL_CATEGORY_META, type OfficialCategory } from "./collections";
 
 export interface WatchlistDigestEmailItem {
   tmdbId: number;
@@ -619,5 +620,63 @@ export async function sendCustomNewsletterEmail(params: {
     subject,
     html,
     context: "custom-newsletter",
+  });
+}
+
+export async function sendCollectionPromotedEmail(params: {
+  to: string;
+  ownerName?: string | null;
+  collectionId: string;
+  collectionName: string;
+  collectionEmoji?: string | null;
+  officialCategory: OfficialCategory;
+}): Promise<{ sent: boolean; error?: string }> {
+  const baseUrl = getBaseUrl();
+  const firstName = formatEmailFirstName(params.ownerName);
+  const rawName = sanitizeHeaderText(params.collectionName).slice(0, 120) || "Deine Kollektion";
+  const safeName = escapeHtml(rawName);
+  const safeEmoji = escapeHtml((params.collectionEmoji || "🎬").slice(0, 16));
+  const categoryMeta = OFFICIAL_CATEGORY_META[params.officialCategory];
+  const categoryLabel = categoryMeta.longLabel;
+  const categoryEmoji = categoryMeta.icon;
+  const collectionUrl = `${baseUrl}/collections/${encodeURIComponent(params.collectionId)}`;
+
+  const html = wrapEmailLayout({
+    eyebrow: "CineCircle • Offizielle Kollektion",
+    title: `✨ Deine Liste ist jetzt offiziell!`,
+    maxWidth: 560,
+    contentHtml: `
+      <p style="margin: 0 0 14px 0; font-size: 15px; line-height: 1.6; color: #f8fafc;">
+        Hallo ${firstName},
+      </p>
+      <p style="margin: 0 0 16px 0; font-size: 14px; line-height: 1.65; color: #cbd5e1;">
+        großartige Neuigkeiten! Deine Kollektion
+        <strong style="color: #ffffff;">${safeEmoji} ${safeName}</strong> wurde in die
+        <strong style="color: #fbbf24;">Offiziellen Kollektionen</strong> von CineCircle aufgenommen
+        und erscheint ab sofort für alle im Tab
+        <strong style="color: #ffffff;">${categoryEmoji} ${escapeHtml(categoryLabel)}</strong>.
+      </p>
+      <div style="margin: 18px 0; padding: 14px 16px; border-radius: 14px; background: #111827; border: 1px solid #334155;">
+        <p style="margin: 0; font-size: 13px; line-height: 1.6; color: #cbd5e1;">
+          ✏️ <strong style="color: #f8fafc;">Du behältst die volle Kontrolle über deine Liste:</strong>
+          Du kannst sie jederzeit weiter bearbeiten, neue Filme oder Serien hinzufügen und deine Auswahl aktuell halten – ohne dass sie ihren offiziellen Status verliert.
+        </p>
+      </div>
+      <div style="text-align: center; margin: 24px 0 8px 0;">
+        <a href="${escapeHtml(collectionUrl)}" style="display: inline-block; padding: 13px 26px; background: #f59e0b; color: #090d16; font-weight: 800; font-size: 14px; text-decoration: none; border-radius: 12px;">
+          Offizielle Liste ansehen
+        </a>
+      </div>
+      <p style="margin: 18px 0 0 0; font-size: 12px; color: #64748b;">
+        Vielen Dank für deinen Beitrag zur CineCircle-Community!
+      </p>
+    `,
+  });
+
+  return sendResendHtmlEmail({
+    to: params.to.toLowerCase().trim(),
+    subject: `✨ Deine Liste „${rawName}“ ist jetzt offiziell bei CineCircle!`,
+    html,
+    context: "collection-promoted",
   });
 }

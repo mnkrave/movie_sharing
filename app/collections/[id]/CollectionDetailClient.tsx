@@ -3,10 +3,23 @@
 import React, { useState, useMemo } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { CollectionUniverse, CollectionMovie } from "@/lib/collections";
+import {
+  CollectionUniverse,
+  CollectionMovie,
+  OFFICIAL_CATEGORY_META,
+  customCollectionToUniverse,
+  mergeCollectionWithAdditions,
+  normalizeOfficialCategory,
+} from "@/lib/collections";
 import type { AppCustomCollection } from "@/lib/store";
+import { isSessionAdmin } from "@/lib/constants";
 import { useMedia } from "@/components/MediaContext";
 import { CustomCollectionModal } from "@/components/CustomCollectionModal";
+import { OfficialCollectionAddMovieModal } from "@/components/OfficialCollectionAddMovieModal";
+import {
+  OfficialPromoteButtons,
+  useOfficialPromote,
+} from "@/components/OfficialPromoteButtons";
 import { useSession } from "next-auth/react";
 import {
   ArrowLeft,
@@ -46,6 +59,7 @@ export function CollectionDetailClient({
   const {
     communityData,
     customCollections,
+    officialCollectionAdditions,
     updateMediaStatus,
     openMediaModal,
     openRatingModal,
@@ -56,6 +70,7 @@ export function CollectionDetailClient({
     showToast,
     confirmDialog,
   } = useMedia();
+  const { promotingId, handlePromote } = useOfficialPromote();
 
   const [filterMode, setFilterMode] = useState<"all" | "unwatched" | "watched">("all");
   const [selectedSubGroup, setSelectedSubGroup] = useState<string>("ALL");
@@ -64,12 +79,11 @@ export function CollectionDetailClient({
   const [commentText, setCommentText] = useState("");
   const [submittingComment, setSubmittingComment] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isAddOfficialMovieOpen, setIsAddOfficialMovieOpen] = useState(false);
 
   const myId = (session?.user as any)?.id;
   const myName = session?.user?.name;
-  const isAdmin =
-    session?.user?.email?.toLowerCase() === "lukasreinle0@gmail.com" ||
-    (session?.user as any)?.role === "ADMIN";
+  const isAdmin = isSessionAdmin(session);
 
   // Find custom collection if staticCollection is null
   const customCollection: AppCustomCollection | undefined = useMemo(() => {
@@ -77,27 +91,17 @@ export function CollectionDetailClient({
     return customCollections.find((c) => c.id === customCollectionId);
   }, [staticCollection, customCollections, customCollectionId]);
 
+  const adminAddedMoviesForStatic: CollectionMovie[] = useMemo(() => {
+    if (!staticCollection) return [];
+    return officialCollectionAdditions[staticCollection.id] || [];
+  }, [staticCollection, officialCollectionAdditions]);
+
   const activeCollection: CollectionUniverse | null = useMemo(() => {
-    if (staticCollection) return staticCollection;
-    if (!customCollection) return null;
-    return {
-      id: customCollection.id,
-      name: customCollection.name,
-      tagline: customCollection.tagline,
-      description: customCollection.description,
-      category: "franchise",
-      posterPath: customCollection.posterPath,
-      backdropPath: customCollection.backdropPath,
-      movies: customCollection.movies.map((m) => ({
-        id: m.id,
-        title: m.title,
-        releaseYear: m.releaseYear,
-        posterPath: m.posterPath,
-        voteAverage: m.voteAverage,
-        mediaType: m.mediaType || "movie",
-      })),
-    };
-  }, [staticCollection, customCollection]);
+    if (staticCollection) {
+      return mergeCollectionWithAdditions(staticCollection, adminAddedMoviesForStatic);
+    }
+    return customCollection ? customCollectionToUniverse(customCollection) : null;
+  }, [staticCollection, adminAddedMoviesForStatic, customCollection]);
 
   // Map of watched movies by current user
   const myWatchedMap = useMemo(() => {
@@ -296,6 +300,17 @@ export function CollectionDetailClient({
               <span>Zurück zu allen Kollektionen</span>
             </Link>
 
+            {staticCollection && isAdmin && (
+              <button
+                type="button"
+                onClick={() => setIsAddOfficialMovieOpen(true)}
+                className="min-h-[44px] sm:min-h-0 inline-flex items-center gap-1.5 px-3.5 py-2 sm:py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black transition cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+                <span>Film / Serie hinzufügen</span>
+              </button>
+            )}
+
             {customCollection && (isMine || isAdmin) && (
               <button
                 type="button"
@@ -327,7 +342,7 @@ export function CollectionDetailClient({
                       await approveCustomCollection(customCollection.id, "REJECTED");
                       showToast("Öffentliche Freigabe abgelehnt.", { type: "info" });
                     }}
-                    className="px-3 py-1.5 rounded-xl bg-rose-950 hover:bg-rose-900 text-rose-300 text-xs font-bold border border-rose-500/30 flex items-center gap-1 cursor-pointer"
+                    className="min-h-[44px] sm:min-h-0 px-3 py-2 sm:py-1.5 rounded-xl bg-rose-950 hover:bg-rose-900 text-rose-300 text-xs font-bold border border-rose-500/30 flex items-center gap-1 transition cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" />
                     <span>Ablehnen</span>
@@ -338,7 +353,7 @@ export function CollectionDetailClient({
                       await approveCustomCollection(customCollection.id, "APPROVED");
                       showToast("Kollektion ist jetzt für alle freigegeben!", { type: "success" });
                     }}
-                    className="px-4 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-black flex items-center gap-1 shadow cursor-pointer"
+                    className="min-h-[44px] sm:min-h-0 px-4 py-2 sm:py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black flex items-center gap-1 transition cursor-pointer"
                   >
                     <Check className="w-3.5 h-3.5 stroke-[3]" />
                     <span>Freigeben (Approve)</span>
@@ -346,6 +361,37 @@ export function CollectionDetailClient({
                 </div>
               </div>
             )}
+
+          {/* Admin Promote-to-Official Bar for Public User Collections */}
+          {customCollection && isAdmin && customCollection.visibility === "PUBLIC" && (() => {
+            const officialCat = normalizeOfficialCategory(customCollection.officialCategory);
+            return (
+              <div className="mb-6 p-4 rounded-2xl bg-slate-900/85 border border-purple-500/30 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div className="space-y-0.5">
+                  <div className="flex items-center gap-2 text-xs sm:text-sm font-black text-white">
+                    <Sparkles className="w-4 h-4 text-amber-400 shrink-0" />
+                    <span>
+                      {officialCat
+                        ? `Offizielle Kollektion (${OFFICIAL_CATEGORY_META[officialCat].longLabel})`
+                        : "In Offizielle Listen aufnehmen (Promoten)"}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-slate-400">
+                    {officialCat
+                      ? `@${customCollection.ownerName} kann diese Liste weiterhin bearbeiten.`
+                      : `Beim Aufnehmen erhält @${customCollection.ownerName} eine E-Mail-Benachrichtigung und behält Bearbeitungsrechte für diese Liste.`}
+                  </p>
+                </div>
+                <OfficialPromoteButtons
+                  collectionId={customCollection.id}
+                  currentCategory={officialCat}
+                  promotingId={promotingId}
+                  onPromote={handlePromote}
+                  variant="detail"
+                />
+              </div>
+            );
+          })()}
 
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
             <div className="max-w-3xl">
@@ -376,27 +422,39 @@ export function CollectionDetailClient({
                       </span>
                     )}
 
-                    {customCollection.visibility === "PUBLIC" && (
-                      <span
-                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold border ${
-                          customCollection.approvalStatus === "APPROVED"
-                            ? "bg-purple-950/80 border-purple-500/40 text-purple-300"
-                            : "bg-amber-950/80 border-amber-500/40 text-amber-300"
-                        }`}
-                      >
-                        {customCollection.approvalStatus === "APPROVED" ? (
-                          <>
-                            <Globe className="w-3 h-3" />
-                            <span>Öffentlich (Freigegeben)</span>
-                          </>
-                        ) : (
-                          <>
-                            <Clock className="w-3 h-3" />
-                            <span>Wartet auf Lukas&apos; Freigabe</span>
-                          </>
-                        )}
-                      </span>
-                    )}
+                    {customCollection.visibility === "PUBLIC" && (() => {
+                      const officialCat = normalizeOfficialCategory(customCollection.officialCategory);
+                      return (
+                        <span
+                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold border ${
+                            officialCat === "franchise"
+                              ? "bg-purple-950/80 border-purple-400/50 text-purple-200"
+                              : officialCat === "director"
+                              ? "bg-sky-950/80 border-sky-400/50 text-sky-200"
+                              : customCollection.approvalStatus === "APPROVED"
+                              ? "bg-purple-950/80 border-purple-500/40 text-purple-300"
+                              : "bg-amber-950/80 border-amber-500/40 text-amber-300"
+                          }`}
+                        >
+                          {officialCat ? (
+                            <>
+                              <Sparkles className="w-3 h-3 text-amber-300" />
+                              <span>{OFFICIAL_CATEGORY_META[officialCat].badgeLabel}</span>
+                            </>
+                          ) : customCollection.approvalStatus === "APPROVED" ? (
+                            <>
+                              <Globe className="w-3 h-3" />
+                              <span>Öffentlich (Freigegeben)</span>
+                            </>
+                          ) : (
+                            <>
+                              <Clock className="w-3 h-3" />
+                              <span>Wartet auf Lukas&apos; Freigabe</span>
+                            </>
+                          )}
+                        </span>
+                      );
+                    })()}
                   </>
                 ) : (
                   <span
@@ -927,6 +985,17 @@ export function CollectionDetailClient({
           isOpen={isEditModalOpen}
           onClose={() => setIsEditModalOpen(false)}
           editingCollection={customCollection}
+        />
+      )}
+
+      {/* Admin Add Movie to Official Static Collection Modal */}
+      {staticCollection && activeCollection && isAddOfficialMovieOpen && (
+        <OfficialCollectionAddMovieModal
+          isOpen={isAddOfficialMovieOpen}
+          onClose={() => setIsAddOfficialMovieOpen(false)}
+          collection={activeCollection}
+          existingMovies={activeCollection.movies}
+          adminAddedMovies={adminAddedMoviesForStatic}
         />
       )}
     </div>

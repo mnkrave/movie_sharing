@@ -2,6 +2,15 @@
 
 export const SUPER_ADMIN_EMAIL = "lukasreinle0@gmail.com";
 
+export function isSessionAdmin(
+  session: { user?: { email?: string | null; role?: string | null } | null } | null | undefined
+): boolean {
+  return (
+    session?.user?.email?.toLowerCase() === SUPER_ADMIN_EMAIL ||
+    session?.user?.role === "ADMIN"
+  );
+}
+
 export function isValidEmailAddress(raw: string): boolean {
   const email = raw.trim().toLowerCase();
   if (!email || email.length > 254 || /[\s\r\n]/.test(email)) return false;

@@ -21,6 +21,7 @@ import type {
   AppCustomCollectionMovie,
   AppUserBadge,
 } from "@/lib/store";
+import type { CollectionMovie } from "@/lib/collections";
 import { useSession, signOut } from "next-auth/react";
 import { parseMediaDeepLink } from "@/lib/share";
 import {
@@ -80,9 +81,11 @@ interface MediaContextType {
       pendingSent: FriendRequestItem[];
     };
     customCollections?: AppCustomCollection[];
+    officialCollectionAdditions?: Record<string, CollectionMovie[]>;
     userBadges?: Record<string, AppUserBadge[]>;
   };
   customCollections: AppCustomCollection[];
+  officialCollectionAdditions: Record<string, CollectionMovie[]>;
   saveCustomCollection: (params: {
     id?: string;
     name: string;
@@ -102,6 +105,19 @@ interface MediaContextType {
   approveCustomCollection: (
     collectionId: string,
     approvalStatus: "APPROVED" | "REJECTED"
+  ) => Promise<boolean>;
+  promoteCustomCollection: (
+    collectionId: string,
+    officialCategory: "franchise" | "director" | null
+  ) => Promise<{ ok: boolean; message?: string; error?: string }>;
+  addMovieToOfficialCollection: (
+    collectionId: string,
+    movie: CollectionMovie
+  ) => Promise<{ ok: boolean; message?: string; error?: string }>;
+  removeMovieFromOfficialCollection: (
+    collectionId: string,
+    tmdbId: number,
+    mediaType?: "movie" | "tv"
   ) => Promise<boolean>;
   upvoteCustomCollection: (collectionId: string) => Promise<void>;
   addCustomCollectionComment: (collectionId: string, text: string) => Promise<void>;
@@ -204,6 +220,7 @@ export function MediaProvider({ children }: { children: React.ReactNode }) {
       pendingSent: FriendRequestItem[];
     };
     customCollections?: AppCustomCollection[];
+    officialCollectionAdditions?: Record<string, CollectionMovie[]>;
     userBadges?: Record<string, AppUserBadge[]>;
   }>({
     mediaStatuses: [],
@@ -214,6 +231,7 @@ export function MediaProvider({ children }: { children: React.ReactNode }) {
       pendingSent: [],
     },
     customCollections: [],
+    officialCollectionAdditions: {},
     userBadges: {},
   });
 
@@ -879,6 +897,58 @@ export function MediaProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const postCommunityWithFeedback = async (
+    body: Record<string, unknown>,
+    fallbackError: string
+  ): Promise<{ ok: boolean; message?: string; error?: string }> => {
+    try {
+      const res = await fetch("/api/community", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setCommunityData(data);
+        return { ok: true, message: data.actionMessage };
+      }
+      return { ok: false, error: data.error || fallbackError };
+    } catch (err) {
+      console.error("Error in community action:", body.action, err);
+      return { ok: false, error: "Netzwerkfehler." };
+    }
+  };
+
+  const promoteCustomCollection = (
+    collectionId: string,
+    officialCategory: "franchise" | "director" | null
+  ) =>
+    postCommunityWithFeedback(
+      { action: "promote_custom_collection", collectionId, officialCategory },
+      "Konnte nicht aktualisiert werden."
+    );
+
+  const addMovieToOfficialCollection = (
+    collectionId: string,
+    movie: CollectionMovie
+  ) =>
+    postCommunityWithFeedback(
+      { action: "add_official_collection_movie", collectionId, movie },
+      "Titel konnte nicht hinzugefügt werden."
+    );
+
+  const removeMovieFromOfficialCollection = async (
+    collectionId: string,
+    tmdbId: number,
+    mediaType: "movie" | "tv" = "movie"
+  ): Promise<boolean> =>
+    (
+      await postCommunityWithFeedback(
+        { action: "remove_official_collection_movie", collectionId, tmdbId, mediaType },
+        "Titel konnte nicht entfernt werden."
+      )
+    ).ok;
+
   const upvoteCustomCollection = async (collectionId: string) => {
     try {
       const res = await fetch("/api/community", {
@@ -1220,9 +1290,13 @@ export function MediaProvider({ children }: { children: React.ReactNode }) {
         deleteFriendGroup,
         communityData,
         customCollections: communityData.customCollections || [],
+        officialCollectionAdditions: communityData.officialCollectionAdditions || {},
         saveCustomCollection,
         deleteCustomCollection,
         approveCustomCollection,
+        promoteCustomCollection,
+        addMovieToOfficialCollection,
+        removeMovieFromOfficialCollection,
         upvoteCustomCollection,
         addCustomCollectionComment,
         deleteCustomCollectionComment,

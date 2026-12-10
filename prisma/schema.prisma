@@ -170,9 +170,10 @@ model CustomCollection {
   posterPath     String?
   backdropPath   String?
   moviesJson     String   // JSON array of CollectionMovie items
-  visibility     String   @default("PRIVATE") // "PRIVATE" | "FRIENDS" | "PUBLIC"
-  approvalStatus String   @default("NONE")    // "NONE" | "PENDING" | "APPROVED" | "REJECTED"
-  targetType     String?  @default("ALL")     // "ALL" | "CUSTOM"
+  visibility       String   @default("PRIVATE") // "PRIVATE" | "FRIENDS" | "PUBLIC"
+  approvalStatus   String   @default("NONE")    // "NONE" | "PENDING" | "APPROVED" | "REJECTED"
+  officialCategory String?  // null | "franchise" | "director" (promoted to Official Lists by Admin)
+  targetType       String?  @default("ALL")     // "ALL" | "CUSTOM"
   targetNames    String?  // JSON array of target friend/group names
   targetGroupIds String?  // JSON array of group IDs
   targetUserIds  String?  // JSON array of user IDs
@@ -180,6 +181,25 @@ model CustomCollection {
   commentsJson   String?  // JSON array of comment objects
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
+}
+
+model OfficialCollectionAddition {
+  id           String   @id @default(cuid())
+  collectionId String   // ID from COLLECTIONS_DATA (e.g. "star-wars", "mcu", "christopher-nolan")
+  tmdbId       Int
+  mediaType    String   @default("movie") // "movie" | "tv"
+  title        String
+  releaseYear  String   @default("")
+  posterPath   String?
+  backdropPath String?
+  voteAverage  Float    @default(0)
+  overview     String?
+  subGroup     String?
+  addedById    String?
+  createdAt    DateTime @default(now())
+
+  @@unique([collectionId, tmdbId, mediaType])
+  @@index([collectionId])
 }
 
 model StreamingProviderSnapshot {

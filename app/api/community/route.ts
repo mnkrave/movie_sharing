@@ -26,6 +26,10 @@ import {
   saveCustomCollection,
   deleteCustomCollection,
   reviewCustomCollectionApproval,
+  promoteCustomCollectionToOfficial,
+  getOfficialCollectionAdditions,
+  addMovieToOfficialCollection,
+  removeMovieFromOfficialCollection,
   toggleCustomCollectionUpvote,
   addCustomCollectionComment,
   deleteCustomCollectionComment,
@@ -33,6 +37,8 @@ import {
   sanitizeTargetStringList,
   normalizeRecommendationTargetType,
 } from "@/lib/store";
+import { sendCollectionPromotedEmail } from "@/lib/email";
+import { normalizeOfficialCategory } from "@/lib/collections";
 
 function sanitizeWatchedSeasons(raw: unknown): number[] | undefined {
   if (!Array.isArray(raw)) return undefined;
@@ -52,7 +58,10 @@ export async function GET() {
   const auth = await requireUserSession();
 
   if (!auth) {
-    const publicCollections = await getVisibleCustomCollections(undefined, undefined, false);
+    const [publicCollections, officialCollectionAdditions] = await Promise.all([
+      getVisibleCustomCollections(undefined, undefined, false),
+      getOfficialCollectionAdditions(),
+    ]);
     return NextResponse.json({
       mediaStatuses: [],
       recommendations: [],
@@ -60,18 +69,27 @@ export async function GET() {
       friendRequests: { pendingReceived: [], pendingSent: [] },
       friendGroups: [],
       customCollections: publicCollections,
+      officialCollectionAdditions,
       userBadges: {},
     });
   }
 
   const { userId, userName: currentUserName, isAdmin } = auth;
 
-  const [community, friends, friendRequests, friendGroups, customCollections] = await Promise.all([
+  const [
+    community,
+    friends,
+    friendRequests,
+    friendGroups,
+    customCollections,
+    officialCollectionAdditions,
+  ] = await Promise.all([
     getAllCommunityData(userId, currentUserName),
     getAllFriendsWithStats(userId),
     getUserFriendRequests(userId),
     getUserFriendGroups(userId, currentUserName),
     getVisibleCustomCollections(userId, currentUserName, isAdmin),
+    getOfficialCollectionAdditions(),
   ]);
 
   return NextResponse.json({
@@ -80,6 +98,7 @@ export async function GET() {
     friendRequests,
     friendGroups,
     customCollections,
+    officialCollectionAdditions,
   });
 }
 
@@ -363,6 +382,94 @@ export async function POST(req: Request) {
             ? "Öffentliche Freigabe abgelehnt."
             : "Kollektion für alle freigegeben!";
       }
+    } else if (action === "promote_custom_collection") {
+      if (!isAdmin) {
+        return NextResponse.json(
+          { error: "Nur Admins dürfen Listen als offiziell aufnehmen." },
+          { status: 403 }
+        );
+      }
+      if (!body.collectionId) {
+        return NextResponse.json({ error: "collectionId fehlt." }, { status: 400 });
+      }
+      const nextCategory = normalizeOfficialCategory(body.officialCategory);
+      const promoResult = await promoteCustomCollectionToOfficial({
+        collectionId: String(body.collectionId),
+        officialCategory: nextCategory,
+        isAdmin,
+      });
+      if (!promoResult.ok) {
+        return NextResponse.json(
+          { error: promoResult.error || "Liste konnte nicht aktualisiert werden." },
+          { status: 400 }
+        );
+      }
+      let emailSent = false;
+      if (
+        promoResult.newlyPromoted &&
+        promoResult.ownerEmail &&
+        promoResult.collection &&
+        nextCategory
+      ) {
+        const mailRes = await sendCollectionPromotedEmail({
+          to: promoResult.ownerEmail,
+          ownerName: promoResult.ownerName,
+          collectionId: promoResult.collection.id,
+          collectionName: promoResult.collection.name,
+          collectionEmoji: promoResult.collection.emoji,
+          officialCategory: nextCategory,
+        });
+        emailSent = mailRes.sent;
+      }
+      if (nextCategory) {
+        const catLabel = nextCategory === "franchise" ? "Universen" : "Regisseure";
+        actionMessage = promoResult.newlyPromoted
+          ? emailSent
+            ? `In Offizielle (${catLabel}) aufgenommen & E-Mail an ${promoResult.ownerName || "Ersteller"} gesendet!`
+            : `In Offizielle (${catLabel}) aufgenommen!`
+          : `Kategorie auf ${catLabel} geändert.`;
+      } else {
+        actionMessage = "Aus den offiziellen Listen entfernt.";
+      }
+    } else if (action === "add_official_collection_movie") {
+      if (!isAdmin) {
+        return NextResponse.json(
+          { error: "Nur Admins dürfen Titel zu offiziellen Listen hinzufügen." },
+          { status: 403 }
+        );
+      }
+      if (!body.collectionId || !body.movie || typeof body.movie !== "object") {
+        return NextResponse.json({ error: "Ungültige Filmdaten." }, { status: 400 });
+      }
+      const addRes = await addMovieToOfficialCollection({
+        collectionId: String(body.collectionId),
+        movie: body.movie,
+        userId,
+        isAdmin,
+      });
+      if (!addRes.ok) {
+        return NextResponse.json(
+          { error: addRes.error || "Titel konnte nicht hinzugefügt werden." },
+          { status: 400 }
+        );
+      }
+      actionMessage = "Titel zur offiziellen Kollektion hinzugefügt!";
+    } else if (action === "remove_official_collection_movie") {
+      if (!isAdmin) {
+        return NextResponse.json(
+          { error: "Nur Admins dürfen Titel aus offiziellen Listen entfernen." },
+          { status: 403 }
+        );
+      }
+      if (body.collectionId && body.tmdbId) {
+        await removeMovieFromOfficialCollection({
+          collectionId: String(body.collectionId),
+          tmdbId: Number(body.tmdbId),
+          mediaType: body.mediaType === "tv" ? "tv" : "movie",
+          isAdmin,
+        });
+        actionMessage = "Titel aus der offiziellen Kollektion entfernt.";
+      }
     } else if (action === "upvote_custom_collection") {
       if (body.collectionId) {
         await toggleCustomCollectionUpvote(userId, String(body.collectionId), userName);
@@ -388,12 +495,20 @@ export async function POST(req: Request) {
       }
     }
 
-    const [community, friends, friendRequests, friendGroups, customCollections] = await Promise.all([
+    const [
+      community,
+      friends,
+      friendRequests,
+      friendGroups,
+      customCollections,
+      officialCollectionAdditions,
+    ] = await Promise.all([
       getAllCommunityData(userId, userName),
       getAllFriendsWithStats(userId),
       getUserFriendRequests(userId),
       getUserFriendGroups(userId, userName),
       getVisibleCustomCollections(userId, userName, isAdmin),
+      getOfficialCollectionAdditions(),
     ]);
 
     return NextResponse.json({
@@ -402,6 +517,7 @@ export async function POST(req: Request) {
       friendRequests,
       friendGroups,
       customCollections,
+      officialCollectionAdditions,
       actionMessage,
     });
   } catch (err) {

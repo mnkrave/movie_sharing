@@ -5,7 +5,8 @@ import Image from "next/image";
 import { useSession } from "next-auth/react";
 import { useMedia } from "./MediaContext";
 import type { AppCustomCollection, AppCustomCollectionMovie } from "@/lib/store";
-import { SUPER_ADMIN_EMAIL } from "@/lib/constants";
+import { isSessionAdmin } from "@/lib/constants";
+import { useTmdbQuickSearch } from "@/lib/useTmdbQuickSearch";
 import { BottomSheetDialog } from "./BottomSheetDialog";
 import { EmojiPicker } from "./EmojiPicker";
 import {
@@ -80,17 +81,16 @@ export function CustomCollectionModal({
 
   // TMDB Search & Quick-Add from user's watched movies
   const [searchQuery, setSearchQuery] = useState("");
-  const [searchResults, setSearchResults] = useState<any[]>([]);
-  const [isSearching, setIsSearching] = useState(false);
+  const { results: searchResults, isSearching, resetResults } = useTmdbQuickSearch(searchQuery, {
+    limit: 8,
+  });
   const [showQuickAddFromWatched, setShowQuickAddFromWatched] = useState(false);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
   const myUserId = (session?.user as any)?.id;
   const myName = session?.user?.name;
-  const isAdmin =
-    session?.user?.email?.toLowerCase() === SUPER_ADMIN_EMAIL ||
-    (session?.user as any)?.role === "ADMIN";
+  const isAdmin = isSessionAdmin(session);
 
   // My top watched items for 1-click quick-add
   const myTopWatched = useMemo(() => {
@@ -145,34 +145,8 @@ export function CustomCollectionModal({
       setSelectedTargetFriends([]);
     }
     setSearchQuery("");
-    setSearchResults([]);
+    resetResults();
   }, [editingCollection, isOpen]);
-
-  // Debounced TMDB search
-  useEffect(() => {
-    const q = searchQuery.trim();
-    if (q.length < 2) {
-      setSearchResults([]);
-      return;
-    }
-
-    const timer = setTimeout(async () => {
-      setIsSearching(true);
-      try {
-        const res = await fetch(`/api/tmdb/search?q=${encodeURIComponent(q)}`);
-        if (res.ok) {
-          const data = await res.json();
-          setSearchResults((data.results || []).slice(0, 8));
-        }
-      } catch {
-        setSearchResults([]);
-      } finally {
-        setIsSearching(false);
-      }
-    }, 260);
-
-    return () => clearTimeout(timer);
-  }, [searchQuery]);
 
   if (!isOpen) return null;
 
@@ -431,7 +405,25 @@ export function CustomCollectionModal({
               Wer darf diese Kollektion sehen?
             </label>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            {editingCollection?.officialCategory && !isAdmin ? (
+              <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/35 flex items-start gap-2.5 text-xs text-foreground">
+                <Sparkles className="w-4 h-4 text-amber-500 flex-shrink-0 mt-0.5" />
+                <div className="space-y-1">
+                  <p className="font-bold">
+                    Offizielle CineCircle-Kollektion (
+                    {editingCollection.officialCategory === "franchise"
+                      ? "🪐 Filmreihen & Universen"
+                      : "🎬 Regisseure & Schöpfer"}
+                    )
+                  </p>
+                  <p className="text-muted-foreground leading-relaxed">
+                    Deine Liste wurde in die offiziellen Kollektionen aufgenommen und ist für alle sichtbar. Du kannst Titel, Beschreibung und Filme jederzeit weiter bearbeiten – der offizielle Status bleibt dabei erhalten.
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               {/* Option A: Private */}
               <button
                 type="button"
@@ -602,6 +594,8 @@ export function CustomCollectionModal({
                 </span>
               </div>
             )}
+              </>
+            )}
           </div>
 
           {/* 3. Add Movies & Series Section */}
@@ -689,7 +683,7 @@ export function CustomCollectionModal({
                   type="button"
                   onClick={() => {
                     setSearchQuery("");
-                    setSearchResults([]);
+                    resetResults();
                   }}
                   aria-label="Suche leeren"
                   className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center absolute right-1 sm:right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
