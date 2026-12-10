@@ -897,85 +897,57 @@ export function MediaProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const promoteCustomCollection = async (
-    collectionId: string,
-    officialCategory: "franchise" | "director" | null
+  const postCommunityWithFeedback = async (
+    body: Record<string, unknown>,
+    fallbackError: string
   ): Promise<{ ok: boolean; message?: string; error?: string }> => {
     try {
       const res = await fetch("/api/community", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "promote_custom_collection",
-          collectionId,
-          officialCategory,
-        }),
+        body: JSON.stringify(body),
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok) {
         setCommunityData(data);
         return { ok: true, message: data.actionMessage };
       }
-      return { ok: false, error: data.error || "Konnte nicht aktualisiert werden." };
+      return { ok: false, error: data.error || fallbackError };
     } catch (err) {
-      console.error("Error promoting custom collection:", err);
+      console.error("Error in community action:", body.action, err);
       return { ok: false, error: "Netzwerkfehler." };
     }
   };
 
-  const addMovieToOfficialCollection = async (
+  const promoteCustomCollection = (
+    collectionId: string,
+    officialCategory: "franchise" | "director" | null
+  ) =>
+    postCommunityWithFeedback(
+      { action: "promote_custom_collection", collectionId, officialCategory },
+      "Konnte nicht aktualisiert werden."
+    );
+
+  const addMovieToOfficialCollection = (
     collectionId: string,
     movie: CollectionMovie
-  ): Promise<{ ok: boolean; message?: string; error?: string }> => {
-    try {
-      const res = await fetch("/api/community", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "add_official_collection_movie",
-          collectionId,
-          movie,
-        }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (res.ok) {
-        setCommunityData(data);
-        return { ok: true, message: data.actionMessage };
-      }
-      return { ok: false, error: data.error || "Titel konnte nicht hinzugefügt werden." };
-    } catch (err) {
-      console.error("Error adding movie to official collection:", err);
-      return { ok: false, error: "Netzwerkfehler." };
-    }
-  };
+  ) =>
+    postCommunityWithFeedback(
+      { action: "add_official_collection_movie", collectionId, movie },
+      "Titel konnte nicht hinzugefügt werden."
+    );
 
   const removeMovieFromOfficialCollection = async (
     collectionId: string,
     tmdbId: number,
     mediaType: "movie" | "tv" = "movie"
-  ): Promise<boolean> => {
-    try {
-      const res = await fetch("/api/community", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "remove_official_collection_movie",
-          collectionId,
-          tmdbId,
-          mediaType,
-        }),
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setCommunityData(data);
-        return true;
-      }
-      return false;
-    } catch (err) {
-      console.error("Error removing movie from official collection:", err);
-      return false;
-    }
-  };
+  ): Promise<boolean> =>
+    (
+      await postCommunityWithFeedback(
+        { action: "remove_official_collection_movie", collectionId, tmdbId, mediaType },
+        "Titel konnte nicht entfernt werden."
+      )
+    ).ok;
 
   const upvoteCustomCollection = async (collectionId: string) => {
     try {

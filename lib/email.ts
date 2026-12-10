@@ -2,6 +2,7 @@ import crypto from "crypto";
 import { Resend } from "resend";
 import type { DeStreamingProvider } from "./tmdb";
 import type { UserInviteQuota } from "./store";
+import { OFFICIAL_CATEGORY_META, type OfficialCategory } from "./collections";
 
 export interface WatchlistDigestEmailItem {
   tmdbId: number;
@@ -628,18 +629,16 @@ export async function sendCollectionPromotedEmail(params: {
   collectionId: string;
   collectionName: string;
   collectionEmoji?: string | null;
-  officialCategory: "franchise" | "director";
+  officialCategory: OfficialCategory;
 }): Promise<{ sent: boolean; error?: string }> {
   const baseUrl = getBaseUrl();
   const firstName = formatEmailFirstName(params.ownerName);
   const rawName = sanitizeHeaderText(params.collectionName).slice(0, 120) || "Deine Kollektion";
   const safeName = escapeHtml(rawName);
   const safeEmoji = escapeHtml((params.collectionEmoji || "🎬").slice(0, 16));
-  const categoryLabel =
-    params.officialCategory === "franchise"
-      ? "Filmreihen & Universen"
-      : "Regisseure & Schöpfer";
-  const categoryEmoji = params.officialCategory === "franchise" ? "🪐" : "🎬";
+  const categoryMeta = OFFICIAL_CATEGORY_META[params.officialCategory];
+  const categoryLabel = categoryMeta.longLabel;
+  const categoryEmoji = categoryMeta.icon;
   const collectionUrl = `${baseUrl}/collections/${encodeURIComponent(params.collectionId)}`;
 
   const html = wrapEmailLayout({

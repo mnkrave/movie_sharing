@@ -2,7 +2,8 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { MediaItem, PersonSearchResult, formatGermanReleaseDate } from "@/lib/tmdb";
+import { formatGermanReleaseDate } from "@/lib/tmdb";
+import { useTmdbQuickSearch } from "@/lib/useTmdbQuickSearch";
 import {
   Search,
   X,
@@ -19,6 +20,8 @@ import {
 import Image from "next/image";
 import { BottomSheetDialog } from "./BottomSheetDialog";
 
+import type { MediaItem } from "@/lib/tmdb";
+
 interface SearchModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -32,9 +35,16 @@ export function SearchModal({
   onSelectMedia,
 }: SearchModalProps) {
   const [query, setQuery] = useState("");
-  const [results, setResults] = useState<MediaItem[]>([]);
-  const [persons, setPersons] = useState<PersonSearchResult[]>([]);
-  const [loading, setLoading] = useState(false);
+  const {
+    results,
+    persons,
+    isSearching: loading,
+    resetResults,
+  } = useTmdbQuickSearch(query, {
+    minLength: 1,
+    debounceMs: 280,
+    includePersons: true,
+  });
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -42,48 +52,9 @@ export function SearchModal({
       setTimeout(() => inputRef.current?.focus(), 50);
     } else {
       setQuery("");
-      setResults([]);
-      setPersons([]);
+      resetResults();
     }
   }, [isOpen]);
-
-  useEffect(() => {
-    if (!query.trim()) {
-      setResults([]);
-      setPersons([]);
-      setLoading(false);
-      return;
-    }
-
-    const controller = new AbortController();
-    const timer = setTimeout(async () => {
-      setLoading(true);
-      try {
-        const res = await fetch(`/api/tmdb/search?q=${encodeURIComponent(query)}`, {
-          signal: controller.signal,
-        });
-        if (!res.ok) {
-          throw new Error(`Search failed (${res.status})`);
-        }
-        const data = await res.json();
-        setResults(data.results || []);
-        setPersons((data.persons || []).slice(0, 4));
-      } catch (err) {
-        if ((err as Error)?.name !== "AbortError") {
-          console.error("Search error:", err);
-        }
-      } finally {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-        }
-      }
-    }, 280);
-
-    return () => {
-      clearTimeout(timer);
-      controller.abort();
-    };
-  }, [query]);
 
   if (!isOpen) return null;
 

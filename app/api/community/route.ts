@@ -38,6 +38,7 @@ import {
   normalizeRecommendationTargetType,
 } from "@/lib/store";
 import { sendCollectionPromotedEmail } from "@/lib/email";
+import { normalizeOfficialCategory } from "@/lib/collections";
 
 function sanitizeWatchedSeasons(raw: unknown): number[] | undefined {
   if (!Array.isArray(raw)) return undefined;
@@ -391,10 +392,7 @@ export async function POST(req: Request) {
       if (!body.collectionId) {
         return NextResponse.json({ error: "collectionId fehlt." }, { status: 400 });
       }
-      const nextCategory =
-        body.officialCategory === "franchise" || body.officialCategory === "director"
-          ? body.officialCategory
-          : null;
+      const nextCategory = normalizeOfficialCategory(body.officialCategory);
       const promoResult = await promoteCustomCollectionToOfficial({
         collectionId: String(body.collectionId),
         officialCategory: nextCategory,

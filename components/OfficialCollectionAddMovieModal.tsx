@@ -3,6 +3,8 @@
 import React, { useState, useEffect, useMemo } from "react";
 import Image from "next/image";
 import type { CollectionMovie, CollectionUniverse } from "@/lib/collections";
+import type { MediaItem } from "@/lib/tmdb";
+import { useTmdbQuickSearch } from "@/lib/useTmdbQuickSearch";
 import { useMedia } from "./MediaContext";
 import { BottomSheetDialog } from "./BottomSheetDialog";
 import {
@@ -36,8 +38,9 @@ export function OfficialCollectionAddMovieModal({
   const { addMovieToOfficialCollection, removeMovieFromOfficialCollection, showToast } = useMedia();
 
   const [searchQuery, setSearchQuery] = useState("");
-  const [searchResults, setSearchResults] = useState<any[]>([]);
-  const [isSearching, setIsSearching] = useState(false);
+  const { results: searchResults, isSearching, resetResults } = useTmdbQuickSearch(searchQuery, {
+    limit: 10,
+  });
   const [selectedSubGroup, setSelectedSubGroup] = useState("");
   const [addingKey, setAddingKey] = useState<string | null>(null);
   const [removingKey, setRemovingKey] = useState<string | null>(null);
@@ -53,35 +56,10 @@ export function OfficialCollectionAddMovieModal({
   useEffect(() => {
     if (!isOpen) {
       setSearchQuery("");
-      setSearchResults([]);
+      resetResults();
       setSelectedSubGroup("");
     }
   }, [isOpen]);
-
-  useEffect(() => {
-    const q = searchQuery.trim();
-    if (q.length < 2) {
-      setSearchResults([]);
-      return;
-    }
-
-    const timer = setTimeout(async () => {
-      setIsSearching(true);
-      try {
-        const res = await fetch(`/api/tmdb/search?q=${encodeURIComponent(q)}`);
-        if (res.ok) {
-          const data = await res.json();
-          setSearchResults((data.results || []).slice(0, 10));
-        }
-      } catch {
-        setSearchResults([]);
-      } finally {
-        setIsSearching(false);
-      }
-    }, 260);
-
-    return () => clearTimeout(timer);
-  }, [searchQuery]);
 
   if (!isOpen) return null;
 
@@ -90,7 +68,7 @@ export function OfficialCollectionAddMovieModal({
     return existingMovies.some((m) => m.id === id && (m.mediaType || "movie") === mt);
   };
 
-  const handleAdd = async (item: any) => {
+  const handleAdd = async (item: MediaItem) => {
     const mediaType: "movie" | "tv" = item.mediaType === "tv" ? "tv" : "movie";
     const key = `${mediaType}_${item.id}`;
     if (addingKey || isAlreadyInCollection(item.id, mediaType)) return;
@@ -99,7 +77,7 @@ export function OfficialCollectionAddMovieModal({
     try {
       const res = await addMovieToOfficialCollection(collection.id, {
         id: Number(item.id),
-        title: String(item.title || item.name || ""),
+        title: String(item.title || ""),
         releaseYear: String(item.releaseYear || ""),
         posterPath: item.posterPath || null,
         backdropPath: item.backdropPath || null,
@@ -143,19 +121,19 @@ export function OfficialCollectionAddMovieModal({
       onClose={onClose}
       ariaLabel={`Titel zu ${collection.name} hinzufügen`}
       maxWidthClass="max-w-2xl"
-      panelClassName="bg-[var(--bg-card)] border border-[var(--border-subtle)] text-[var(--text-primary)] rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[88dvh]"
+      panelClassName="bg-card border border-border text-foreground rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[88dvh]"
     >
       {/* Header */}
-      <div className="flex items-start justify-between gap-4 px-5 py-4 border-b border-[var(--border-subtle)]">
+      <div className="flex items-start justify-between gap-4 px-5 py-4 border-b border-border">
         <div className="min-w-0">
-          <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-500 mb-0.5">
+          <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-primary-text mb-0.5">
             <Layers className="w-3.5 h-3.5" />
             <span>Admin • Offizielle Kollektion erweitern</span>
           </div>
-          <h2 className="text-lg sm:text-xl font-black text-[var(--text-primary)] truncate">
+          <h2 className="text-lg sm:text-xl font-black text-foreground truncate">
             {collection.name}
           </h2>
-          <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+          <p className="text-xs text-muted-foreground mt-0.5">
             Suche Filme oder Serien über TMDB und füge sie direkt dieser offiziellen Liste hinzu.
           </p>
         </div>
@@ -163,7 +141,7 @@ export function OfficialCollectionAddMovieModal({
           type="button"
           onClick={onClose}
           aria-label="Schließen"
-          className="p-2 rounded-xl text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-muted)] transition cursor-pointer shrink-0"
+          className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted transition cursor-pointer shrink-0"
         >
           <X className="w-5 h-5" />
         </button>
@@ -174,33 +152,22 @@ export function OfficialCollectionAddMovieModal({
         {/* Optional SubGroup selector (for franchises with phases/actors) */}
         {(existingSubGroups.length > 0 || collection.subGroupLabel) && (
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-[var(--text-secondary)] block">
+            <label className="text-xs font-bold text-muted-foreground block">
               {collection.subGroupLabel || "Untergruppe"} (optional für neue Titel)
             </label>
             <div className="flex flex-wrap gap-1.5 mb-2">
-              <button
-                type="button"
-                onClick={() => setSelectedSubGroup("")}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition cursor-pointer ${
-                  selectedSubGroup === ""
-                    ? "bg-amber-500 text-black border-amber-500"
-                    : "bg-[var(--bg-muted)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)]"
-                }`}
-              >
-                Keine
-              </button>
-              {existingSubGroups.map((sg) => (
+              {["", ...existingSubGroups].map((sg) => (
                 <button
-                  key={sg}
+                  key={sg || "__none__"}
                   type="button"
                   onClick={() => setSelectedSubGroup(sg)}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition cursor-pointer ${
+                  className={`min-h-[44px] sm:min-h-0 px-3 py-1.5 sm:px-2.5 sm:py-1 rounded-lg text-xs sm:text-[11px] font-bold border transition cursor-pointer ${
                     selectedSubGroup === sg
-                      ? "bg-amber-500 text-black border-amber-500"
-                      : "bg-[var(--bg-muted)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)]"
+                      ? "bg-primary text-primary-foreground border-primary"
+                      : "bg-muted text-muted-foreground border-border hover:text-foreground"
                   }`}
                 >
-                  {sg}
+                  {sg || "Keine"}
                 </button>
               ))}
             </div>
@@ -210,7 +177,7 @@ export function OfficialCollectionAddMovieModal({
               onChange={(e) => setSelectedSubGroup(e.target.value)}
               placeholder="Oder eigene Untergruppe eingeben..."
               maxLength={80}
-              className="w-full px-3.5 py-2 rounded-xl bg-[var(--bg-input)] border border-[var(--border-subtle)] focus:border-amber-500 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
+              className="w-full px-3.5 py-2 rounded-xl bg-input border border-border focus:border-primary text-xs text-foreground placeholder:text-muted-foreground focus:outline-none"
             />
           </div>
         )}
@@ -218,17 +185,18 @@ export function OfficialCollectionAddMovieModal({
         {/* TMDB Search Input */}
         <div className="space-y-2.5">
           <div className="relative">
-            <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
-              type="text"
+              type="search"
+              enterKeyHint="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Film oder Serie auf TMDB suchen (z. B. Andor, The Odyssey)..."
               autoFocus
-              className="w-full pl-10 pr-10 py-3 rounded-2xl bg-[var(--bg-input)] border border-[var(--border-subtle)] focus:border-amber-500 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none transition"
+              className="w-full pl-10 pr-10 py-3 rounded-2xl bg-input border border-border focus:border-primary text-sm text-foreground placeholder:text-muted-foreground focus:outline-none transition"
             />
             {isSearching && (
-              <Loader2 className="w-4 h-4 text-amber-500 animate-spin absolute right-3.5 top-1/2 -translate-y-1/2" />
+              <Loader2 className="w-4 h-4 text-primary-text animate-spin absolute right-3.5 top-1/2 -translate-y-1/2" />
             )}
           </div>
 
@@ -236,7 +204,7 @@ export function OfficialCollectionAddMovieModal({
           {searchQuery.trim().length >= 2 && (
             <div className="space-y-2">
               {!isSearching && searchResults.length === 0 ? (
-                <div className="p-4 rounded-2xl bg-[var(--bg-muted)]/60 border border-[var(--border-subtle)] text-center text-xs text-[var(--text-secondary)]">
+                <div className="p-4 rounded-2xl bg-muted/60 border border-border text-center text-xs text-muted-foreground">
                   Keine passenden Filme oder Serien gefunden.
                 </div>
               ) : (
@@ -249,10 +217,10 @@ export function OfficialCollectionAddMovieModal({
                   return (
                     <div
                       key={key}
-                      className="flex items-center justify-between gap-3 p-2.5 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-subtle)]"
+                      className="flex items-center justify-between gap-3 p-2.5 rounded-2xl bg-secondary border border-border"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-10 h-14 rounded-lg overflow-hidden bg-[var(--bg-muted)] shrink-0 relative border border-[var(--border-subtle)]">
+                        <div className="w-10 h-14 rounded-lg overflow-hidden bg-muted shrink-0 relative border border-border">
                           {item.posterPath ? (
                             <Image
                               src={`https://image.tmdb.org/t/p/w154${item.posterPath}`}
@@ -262,7 +230,7 @@ export function OfficialCollectionAddMovieModal({
                               className="object-cover"
                             />
                           ) : (
-                            <div className="w-full h-full flex items-center justify-center text-[var(--text-muted)]">
+                            <div className="w-full h-full flex items-center justify-center text-muted-foreground">
                               {mediaType === "tv" ? (
                                 <Tv className="w-4 h-4" />
                               ) : (
@@ -272,27 +240,29 @@ export function OfficialCollectionAddMovieModal({
                           )}
                         </div>
                         <div className="min-w-0">
-                          <div className="text-sm font-bold text-[var(--text-primary)] truncate">
+                          <div className="text-sm font-bold text-foreground truncate">
                             {item.title}
                           </div>
-                          <div className="flex items-center gap-2 text-[11px] text-[var(--text-secondary)] mt-0.5">
+                          <div className="flex items-center gap-2 text-[11px] text-muted-foreground mt-0.5">
                             <span className="inline-flex items-center gap-1">
                               {mediaType === "tv" ? (
                                 <>
-                                  <Tv className="w-3 h-3 text-purple-400" />
+                                  <Tv className="w-3 h-3 text-purple-700 dark:text-purple-300" />
                                   <span>Serie</span>
                                 </>
                               ) : (
                                 <>
-                                  <Film className="w-3 h-3 text-amber-500" />
+                                  <Film className="w-3 h-3 text-primary-text" />
                                   <span>Film</span>
                                 </>
                               )}
                             </span>
-                            {item.releaseYear && <span>• {item.releaseYear}</span>}
+                            {item.releaseYear && (
+                              <span className="tabular-nums">• {item.releaseYear}</span>
+                            )}
                             {typeof item.voteAverage === "number" && item.voteAverage > 0 && (
-                              <span className="inline-flex items-center gap-0.5 text-amber-500 font-semibold">
-                                <Star className="w-3 h-3 fill-amber-500" />
+                              <span className="inline-flex items-center gap-0.5 text-primary-text font-semibold tabular-nums">
+                                <Star className="w-3 h-3 fill-primary text-primary" />
                                 {item.voteAverage.toFixed(1)}
                               </span>
                             )}
@@ -301,7 +271,7 @@ export function OfficialCollectionAddMovieModal({
                       </div>
 
                       {alreadyAdded ? (
-                        <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-500 text-xs font-bold shrink-0">
+                        <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-bold shrink-0">
                           <Check className="w-3.5 h-3.5" />
                           <span>Enthalten</span>
                         </span>
@@ -310,7 +280,7 @@ export function OfficialCollectionAddMovieModal({
                           type="button"
                           onClick={() => handleAdd(item)}
                           disabled={Boolean(addingKey)}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-black text-xs font-black transition shrink-0 cursor-pointer"
+                          className="min-h-[44px] sm:min-h-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary hover:bg-primary-hover disabled:opacity-50 text-primary-foreground text-xs font-black transition shrink-0 cursor-pointer"
                         >
                           {isAdding ? (
                             <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -330,10 +300,11 @@ export function OfficialCollectionAddMovieModal({
 
         {/* List of Admin-Added Movies in this Collection */}
         {adminAddedMovies.length > 0 && (
-          <div className="pt-4 border-t border-[var(--border-subtle)] space-y-2.5">
+          <div className="pt-4 border-t border-border space-y-2.5">
             <div className="flex items-center justify-between">
-              <h3 className="text-xs font-black uppercase tracking-wider text-[var(--text-secondary)]">
-                Vom Admin ergänzte Titel ({adminAddedMovies.length})
+              <h3 className="text-xs font-black uppercase tracking-wider text-muted-foreground">
+                Vom Admin ergänzte Titel (
+                <span className="tabular-nums">{adminAddedMovies.length}</span>)
               </h3>
             </div>
             <div className="space-y-2">
@@ -345,10 +316,10 @@ export function OfficialCollectionAddMovieModal({
                 return (
                   <div
                     key={key}
-                    className="flex items-center justify-between gap-3 p-2 rounded-xl bg-[var(--bg-muted)]/60 border border-[var(--border-subtle)]"
+                    className="flex items-center justify-between gap-3 p-2 rounded-xl bg-muted/60 border border-border"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="w-8 h-11 rounded overflow-hidden bg-[var(--bg-secondary)] shrink-0 relative">
+                      <div className="w-8 h-11 rounded overflow-hidden bg-secondary shrink-0 relative">
                         {movie.posterPath ? (
                           <Image
                             src={`https://image.tmdb.org/t/p/w154${movie.posterPath}`}
@@ -358,16 +329,16 @@ export function OfficialCollectionAddMovieModal({
                             className="object-cover"
                           />
                         ) : (
-                          <div className="w-full h-full flex items-center justify-center text-[var(--text-muted)]">
+                          <div className="w-full h-full flex items-center justify-center text-muted-foreground">
                             <Film className="w-3.5 h-3.5" />
                           </div>
                         )}
                       </div>
                       <div className="min-w-0">
-                        <div className="text-xs font-bold text-[var(--text-primary)] truncate">
+                        <div className="text-xs font-bold text-foreground truncate">
                           {movie.title}
                         </div>
-                        <div className="text-[11px] text-[var(--text-secondary)] truncate">
+                        <div className="text-[11px] text-muted-foreground truncate tabular-nums">
                           {mediaType === "tv" ? "Serie" : "Film"}
                           {movie.releaseYear ? ` • ${movie.releaseYear}` : ""}
                           {movie.subGroup ? ` • ${movie.subGroup}` : ""}
@@ -380,7 +351,8 @@ export function OfficialCollectionAddMovieModal({
                       onClick={() => handleRemove(movie)}
                       disabled={Boolean(removingKey)}
                       title="Aus dieser Kollektion entfernen"
-                      className="p-2 rounded-lg text-rose-400 hover:bg-rose-500/15 transition cursor-pointer shrink-0 disabled:opacity-50"
+                      aria-label={`${movie.title} aus Kollektion entfernen`}
+                      className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-2 rounded-lg text-rose-700 dark:text-rose-300 hover:bg-rose-500/15 transition cursor-pointer shrink-0 disabled:opacity-50"
                     >
                       {isRemoving ? (
                         <Loader2 className="w-4 h-4 animate-spin" />
@@ -397,11 +369,11 @@ export function OfficialCollectionAddMovieModal({
       </div>
 
       {/* Footer */}
-      <div className="px-5 py-3.5 border-t border-[var(--border-subtle)] flex items-center justify-end bg-[var(--bg-secondary)]/50">
+      <div className="px-5 pt-3.5 pb-[calc(0.875rem+env(safe-area-inset-bottom))] sm:pb-3.5 border-t border-border flex items-center justify-end bg-secondary/50">
         <button
           type="button"
           onClick={onClose}
-          className="px-5 py-2 rounded-xl bg-[var(--bg-muted)] hover:bg-[var(--border-subtle)] text-[var(--text-primary)] text-xs font-bold transition cursor-pointer"
+          className="min-h-[44px] sm:min-h-0 px-5 py-2 rounded-xl bg-muted hover:bg-border text-foreground text-xs font-bold transition cursor-pointer"
         >
           Fertig
         </button>
