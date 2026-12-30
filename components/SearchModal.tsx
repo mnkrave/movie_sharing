@@ -49,7 +49,10 @@ export function SearchModal({
 
   useEffect(() => {
     if (isOpen) {
-      setTimeout(() => inputRef.current?.focus(), 50);
+      const timer = window.setTimeout(() => {
+        inputRef.current?.focus({ preventScroll: true });
+      }, 50);
+      return () => window.clearTimeout(timer);
     } else {
       setQuery("");
       resetResults();
@@ -85,7 +88,7 @@ export function SearchModal({
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Filme, Serien oder Stars suchen..."
           aria-label="Filme, Serien oder Schauspieler suchen"
-          className="w-full min-w-0 flex-1 bg-transparent text-foreground placeholder:text-muted-foreground focus:outline-none text-sm sm:text-base"
+          className="w-full min-w-0 flex-1 bg-transparent text-foreground placeholder:text-muted-foreground focus:outline-none text-base [&::-webkit-search-cancel-button]:appearance-none"
         />
         {loading && <Loader2 className="w-5 h-5 text-primary-text animate-spin flex-shrink-0" />}
         {query && (
