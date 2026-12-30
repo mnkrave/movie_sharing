@@ -745,40 +745,43 @@ export function FriendProfileClient({
         : "group-hover:text-sky-700 dark:group-hover:text-sky-300";
 
     return (
-      <div
+      <article
         key={item.id}
-        onClick={() =>
-          openMediaModal({
-            id: item.tmdbId,
-            mediaType: mediaTypeOverride ?? item.mediaType,
-            title: item.title,
-            posterPath: item.posterPath,
-          })
-        }
-        className={`group cursor-pointer rounded-2xl bg-card border border-border ${borderHover} overflow-hidden flex flex-col justify-between transition duration-300 hover:-translate-y-0.5 shadow-xs ${
+        className={`group rounded-2xl bg-card border border-border ${borderHover} overflow-hidden flex flex-col justify-between transition duration-300 hover:-translate-y-0.5 shadow-xs ${
           index >= 10 ? "[content-visibility:auto] [contain-intrinsic-size:auto_260px]" : ""
         }`}
       >
-        <div className="relative aspect-[2/3] w-full bg-muted overflow-hidden">
-          {item.posterPath ? (
-            <Image
-              src={`https://image.tmdb.org/t/p/w342${item.posterPath}`}
-              alt={item.title}
-              fill
-              sizes="(max-width: 768px) 50vw, 20vw"
-              className="object-cover group-hover:scale-105 transition duration-300"
-            />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center text-muted-foreground">
-              {fallbackIcon ?? <Film className="w-8 h-8" />}
-            </div>
-          )}
-          {badge}
-          {topRightBadge}
-        </div>
+        <button
+          type="button"
+          onClick={() =>
+            openMediaModal({
+              id: item.tmdbId,
+              mediaType: mediaTypeOverride ?? item.mediaType,
+              title: item.title,
+              posterPath: item.posterPath,
+            })
+          }
+          className="flex-1 flex flex-col text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
+        >
+          <div className="relative aspect-[2/3] w-full bg-muted overflow-hidden">
+            {item.posterPath ? (
+              <Image
+                src={`https://image.tmdb.org/t/p/w342${item.posterPath}`}
+                alt={item.title}
+                fill
+                sizes="(max-width: 768px) 50vw, 20vw"
+                className="object-cover group-hover:scale-105 transition duration-300"
+              />
+            ) : (
+              <div className="w-full h-full flex items-center justify-center text-muted-foreground">
+                {fallbackIcon ?? <Film className="w-8 h-8" aria-hidden="true" />}
+              </div>
+            )}
+            {badge}
+            {topRightBadge}
+          </div>
 
-        <div className="p-3 space-y-2">
-          <div>
+          <div className="px-3 pt-3 pb-2 w-full">
             <div className="flex items-center justify-between gap-1 text-[11px] text-muted-foreground font-semibold tabular-nums">
               <span>{item.releaseYear || ""}</span>
               {isAdminView && item.updatedAt && (
@@ -791,9 +794,10 @@ export function FriendProfileClient({
               {item.title}
             </h3>
           </div>
-          {footerContent}
-        </div>
-      </div>
+        </button>
+
+        {footerContent && <div className="px-3 pb-3">{footerContent}</div>}
+      </article>
     );
   };
 
@@ -1216,8 +1220,9 @@ export function FriendProfileClient({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {friendWatching.slice(0, 6).map((item) => (
-              <div
+              <button
                 key={item.id}
+                type="button"
                 onClick={() =>
                   openMediaModal({
                     id: item.tmdbId,
@@ -1226,7 +1231,7 @@ export function FriendProfileClient({
                     posterPath: item.posterPath,
                   })
                 }
-                className="group cursor-pointer flex items-center gap-3 p-3 rounded-2xl bg-muted/50 hover:bg-muted border border-border hover:border-cyan-500/45 transition"
+                className="group w-full text-left cursor-pointer flex items-center gap-3 p-3 rounded-2xl bg-muted/50 hover:bg-muted border border-border hover:border-cyan-500/45 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <div className="relative w-12 h-16 rounded-xl overflow-hidden bg-muted flex-shrink-0 border border-border">
                   {item.posterPath ? (
@@ -1259,7 +1264,7 @@ export function FriendProfileClient({
                     )}
                   </div>
                 </div>
-              </div>
+              </button>
             ))}
           </div>
         </div>
@@ -1769,8 +1774,9 @@ export function FriendProfileClient({
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 {friendRecommendations.map((rec) => (
-                  <div
+                  <button
                     key={rec.id}
+                    type="button"
                     onClick={() =>
                       openMediaModal({
                         id: rec.tmdbId,
@@ -1779,7 +1785,7 @@ export function FriendProfileClient({
                         posterPath: rec.posterPath,
                       })
                     }
-                    className="p-5 rounded-3xl bg-card border border-border hover:border-rose-500/40 cursor-pointer transition shadow-xs space-y-3.5 group"
+                    className="w-full text-left p-5 rounded-3xl bg-card border border-border hover:border-rose-500/40 cursor-pointer transition shadow-xs space-y-3.5 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
                     <div className="flex gap-4">
                       {rec.posterPath ? (
@@ -1859,7 +1865,7 @@ export function FriendProfileClient({
                         ))}
                       </div>
                     )}
-                  </div>
+                  </button>
                 ))}
               </div>
             )}

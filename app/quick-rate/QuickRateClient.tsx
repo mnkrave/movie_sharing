@@ -546,9 +546,11 @@ export function QuickRateClient({ initialItems }: QuickRateClientProps) {
                     )}
 
                     {/* Poster Area - Tap opens full MediaModal (Details, Trailer, Recommend) */}
-                    <div
+                    <button
+                      type="button"
                       onClick={() => handleOpenDetails(currentSwipeItem)}
-                      className="relative aspect-[2/3] max-h-[52dvh] w-full bg-black cursor-pointer group mx-auto"
+                      aria-label={`Details für ${currentSwipeItem.title} öffnen`}
+                      className="block relative aspect-[2/3] max-h-[52dvh] w-full bg-black cursor-pointer group mx-auto text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
                     >
                       {currentSwipeItem.posterPath && (
                         <Image
@@ -575,18 +577,11 @@ export function QuickRateClient({ initialItems }: QuickRateClientProps) {
                           {currentSwipeItem.releaseYear}
                         </span>
 
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleOpenDetails(currentSwipeItem);
-                          }}
-                          className="flex items-center gap-1.5 min-h-[44px] md:min-h-0 px-3 py-1.5 rounded-xl bg-black/75 hover:bg-black text-white text-xs font-bold border border-white/15 backdrop-blur-md transition cursor-pointer"
-                        >
-                          <Info className="w-3.5 h-3.5 text-amber-400" />
+                        <span className="flex items-center gap-1.5 min-h-[44px] md:min-h-0 px-3 py-1.5 rounded-xl bg-black/75 group-hover:bg-black text-white text-xs font-bold border border-white/15 backdrop-blur-md transition">
+                          <Info className="w-3.5 h-3.5 text-amber-400" aria-hidden="true" />
                           <span className="sm:hidden">Details</span>
                           <span className="hidden sm:inline">Details / Trailer / Empfehlen</span>
-                        </button>
+                        </span>
                       </div>
 
                       {/* Title & Genres Overlay at bottom of poster */}
@@ -615,12 +610,12 @@ export function QuickRateClient({ initialItems }: QuickRateClientProps) {
                           {currentSwipeItem.title}
                         </h2>
                         {currentSwipeItem.overview && (
-                          <p className="text-xs text-slate-200 line-clamp-2 leading-relaxed">
+                          <p className="text-xs text-white/85 line-clamp-2 leading-relaxed">
                             {currentSwipeItem.overview}
                           </p>
                         )}
                       </div>
-                    </div>
+                    </button>
 
                     {/* 1-10 Instant Star Tap Grid */}
                     <div className="p-4 space-y-3 bg-card">
@@ -726,25 +721,31 @@ export function QuickRateClient({ initialItems }: QuickRateClientProps) {
               {candidateItems.slice(0, visibleGridCount).map((item) => {
                 const genres = resolveItemGenres(item.mediaType, item.genreIds).slice(0, 2);
                 return (
-                  <div
+                  <article
                     key={`${item.mediaType}_${item.id}`}
-                    onClick={() => handleOpenDetails(item)}
-                    className="group relative rounded-2xl bg-card border border-border hover:border-primary/60 overflow-hidden shadow-sm transition-all duration-200 flex flex-col cursor-pointer"
+                    className="group relative rounded-2xl bg-card border border-border hover:border-primary/60 overflow-hidden shadow-sm transition-all duration-200 flex flex-col"
                   >
                     {/* Poster */}
                     <div className="relative aspect-[2/3] w-full bg-muted overflow-hidden">
-                      {item.posterPath && (
-                        <Image
-                          src={`https://image.tmdb.org/t/p/w500${item.posterPath}`}
-                          alt={item.title}
-                          fill
-                          sizes="(max-width: 1024px) 33vw, 18vw"
-                          className="object-cover group-hover:scale-105 transition-transform duration-300"
-                        />
-                      )}
+                      <button
+                        type="button"
+                        onClick={() => handleOpenDetails(item)}
+                        aria-label={`Details für ${item.title} öffnen`}
+                        className="absolute inset-0 w-full h-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
+                      >
+                        {item.posterPath && (
+                          <Image
+                            src={`https://image.tmdb.org/t/p/w500${item.posterPath}`}
+                            alt={item.title}
+                            fill
+                            sizes="(max-width: 1024px) 33vw, 18vw"
+                            className="object-cover group-hover:scale-105 transition-transform duration-300"
+                          />
+                        )}
+                      </button>
 
                       {/* Top row: Type badge + Skip button */}
-                      <div className="absolute top-2 inset-x-2 flex items-center justify-between z-20">
+                      <div className="absolute top-2 inset-x-2 flex items-center justify-between z-20 pointer-events-none">
                         <span
                           className={`px-2 py-0.5 rounded-lg text-[10px] font-bold backdrop-blur-md border tabular-nums ${
                             item.mediaType === "tv"
@@ -752,26 +753,23 @@ export function QuickRateClient({ initialItems }: QuickRateClientProps) {
                               : "bg-black/75 text-amber-300 border-amber-400/35"
                           }`}
                         >
-                          {item.mediaType === "tv" ? "Serie" : "Film"} • {item.releaseYear}
+                          {item.mediaType === "tv" ? "Serie" : "Film"} · {item.releaseYear}
                         </span>
 
                         <button
                           type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleSkipItem(item);
-                          }}
+                          onClick={() => handleSkipItem(item)}
                           title="Nicht gesehen / Ausblenden"
-                          aria-label="Nicht gesehen / Ausblenden"
-                          className="min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 flex items-center justify-center p-1.5 rounded-lg bg-black/75 hover:bg-rose-600 text-slate-200 hover:text-white border border-white/15 transition cursor-pointer"
+                          aria-label={`${item.title} ausblenden`}
+                          className="pointer-events-auto min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 flex items-center justify-center p-1.5 rounded-lg bg-black/75 hover:bg-rose-600 text-white border border-white/15 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                         >
-                          <X className="w-3.5 h-3.5" />
+                          <X className="w-3.5 h-3.5" aria-hidden="true" />
                         </button>
                       </div>
 
-                      {/* Desktop Hover Overlay: 1-10 Quick Rating + Watchlist + Details/Trailer (hover-only to prevent iOS double-tap) */}
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/85 to-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-200 hidden [@media(hover:hover)]:flex flex-col justify-end p-3 z-10">
-                        <div className="space-y-2" onClick={(e) => e.stopPropagation()}>
+                      {/* Desktop Hover & Focus-Within Overlay: 1-10 Quick Rating + Watchlist + Details/Trailer */}
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/85 to-black/60 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto focus-within:opacity-100 focus-within:pointer-events-auto transition-opacity duration-200 hidden [@media(hover:hover)]:flex flex-col justify-end p-3 z-10">
+                        <div className="space-y-2">
                           <p className="text-[11px] font-bold text-amber-300 text-center">
                             Schnell bewerten (1–10 ★):
                           </p>
@@ -818,19 +816,20 @@ export function QuickRateClient({ initialItems }: QuickRateClientProps) {
 
                     {/* Footer: Title + compact mobile/always-visible action bar */}
                     <div className="p-2.5 flex-1 flex flex-col justify-between gap-1.5">
-                      <div>
+                      <button
+                        type="button"
+                        onClick={() => handleOpenDetails(item)}
+                        className="text-left w-full cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      >
                         <h3 className="text-xs font-bold text-foreground line-clamp-1 group-hover:text-primary-text transition">
                           {item.title}
                         </h3>
                         <p className="text-[10px] text-muted-foreground line-clamp-1">
-                          {genres.map((g) => g.name).join(" • ") || "Klassiker"}
+                          {genres.map((g) => g.name).join(" · ") || "Klassiker"}
                         </p>
-                      </div>
+                      </button>
 
-                      <div
-                        className="flex items-center justify-between gap-1 pt-1 border-t border-border"
-                        onClick={(e) => e.stopPropagation()}
-                      >
+                      <div className="flex items-center justify-between gap-1 pt-1 border-t border-border">
                         <button
                           type="button"
                           onClick={() =>
@@ -858,7 +857,7 @@ export function QuickRateClient({ initialItems }: QuickRateClientProps) {
                         </button>
                       </div>
                     </div>
-                  </div>
+                  </article>
                 );
               })}
             </div>

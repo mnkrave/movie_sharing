@@ -614,7 +614,8 @@ export function StreamingHistoryImporter() {
                     </button>
 
                     {/* Poster thumbnail (click opens details/trailer) */}
-                    <div
+                    <button
+                      type="button"
                       onClick={() =>
                         openMediaModal({
                           id: cand.item.id,
@@ -624,7 +625,8 @@ export function StreamingHistoryImporter() {
                           genreIds: cand.item.genreIds,
                         })
                       }
-                      className="relative w-10 h-14 rounded-lg overflow-hidden bg-muted flex-shrink-0 cursor-pointer border border-border"
+                      aria-label={`Details für ${cand.item.title} öffnen`}
+                      className="relative w-10 h-14 rounded-lg overflow-hidden bg-muted flex-shrink-0 cursor-pointer border border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
                       {cand.item.posterPath && (
                         <Image
@@ -635,7 +637,7 @@ export function StreamingHistoryImporter() {
                           className="object-cover"
                         />
                       )}
-                    </div>
+                    </button>
 
                     {/* Title & Season info */}
                     <div className="flex-1 min-w-0">
@@ -658,7 +660,8 @@ export function StreamingHistoryImporter() {
                           </span>
                         )}
                       </div>
-                      <p
+                      <button
+                        type="button"
                         onClick={() =>
                           openMediaModal({
                             id: cand.item.id,
@@ -668,10 +671,10 @@ export function StreamingHistoryImporter() {
                             genreIds: cand.item.genreIds,
                           })
                         }
-                        className="text-xs font-bold text-foreground truncate hover:text-primary-text cursor-pointer"
+                        className="block max-w-full text-left text-xs font-bold text-foreground truncate hover:text-primary-text cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       >
                         {cand.item.title}
-                      </p>
+                      </button>
 
                       {/* Compact 1-10 Star Quick Selector */}
                       <div className="grid grid-cols-5 sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-0.5 mt-1.5">

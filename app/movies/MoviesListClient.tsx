@@ -60,28 +60,30 @@ export function MoviesListClient({ initialMovies }: MoviesListClientProps) {
         <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
           {/* Search inside list */}
           <div className="relative flex-1 max-w-md">
-            <Search className="w-4 h-4 text-muted-foreground absolute left-3.5 top-3" />
+            <Search className="w-4 h-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
             <input
               type="search"
               enterKeyHint="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
+              aria-label="In den Top-Filmen suchen"
               placeholder="In dieser Liste suchen (z. B. Pate, Batman, Pulp)..."
-              className="w-full min-h-[44px] sm:min-h-0 bg-input border border-border rounded-xl py-2 pl-10 pr-9 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary"
+              className="w-full min-h-[44px] sm:min-h-0 bg-input border border-border rounded-xl py-2 pl-10 pr-11 text-xs text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:border-primary"
             />
             {query && (
               <button
                 type="button"
                 onClick={() => setQuery("")}
-                className="absolute right-2.5 top-2.5 text-muted-foreground hover:text-foreground"
+                aria-label="Suche leeren"
+                className="absolute right-1 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 sm:p-1.5 flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
-                <X className="w-3.5 h-3.5" />
+                <X className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
             )}
           </div>
 
           {/* Decade Filter Tabs */}
-          <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-1 md:pb-0">
+          <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none scroll-fade-x pb-1 md:pb-0">
             {[
               { key: "ALL", label: "Alle Jahre" },
               { key: "2020s", label: "2020er" },
@@ -94,7 +96,7 @@ export function MoviesListClient({ initialMovies }: MoviesListClientProps) {
                 key={tab.key}
                 type="button"
                 onClick={() => setSelectedDecade(tab.key)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer ${
+                className={`min-h-[44px] sm:min-h-0 px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                   selectedDecade === tab.key
                     ? "bg-primary text-primary-foreground shadow-sm font-bold"
                     : "bg-muted text-muted-foreground hover:text-foreground"
@@ -116,7 +118,7 @@ export function MoviesListClient({ initialMovies }: MoviesListClientProps) {
               key={String(g.id)}
               type="button"
               onClick={() => setSelectedGenre(g.id as any)}
-              className={`px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap transition cursor-pointer ${
+              className={`min-h-[44px] sm:min-h-0 px-3 sm:px-2.5 py-1.5 sm:py-1 rounded-lg text-xs font-medium whitespace-nowrap transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                 selectedGenre === g.id
                   ? "bg-primary-soft text-primary-text border border-primary/35 font-bold"
                   : "bg-muted/70 text-muted-foreground border border-border hover:text-foreground"

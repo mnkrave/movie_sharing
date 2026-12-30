@@ -342,8 +342,9 @@ export function CustomCollectionModal({
           </button>
         </div>
 
-        {/* Scrollable Body */}
-        <form onSubmit={handleSave} className="flex-1 overflow-y-auto overscroll-contain p-5 sm:p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:pb-6 space-y-6">
+        {/* Scrollable Body + Pinned Footer */}
+        <form onSubmit={handleSave} className="flex flex-col flex-1 min-h-0 overflow-hidden">
+          <div className="flex-1 overflow-y-auto overscroll-contain p-5 sm:p-6 space-y-6">
           {/* 1. Name, Emoji, Tagline & Description */}
           <div className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
@@ -701,8 +702,10 @@ export function CustomCollectionModal({
                 {searchResults.map((item) => {
                   const added = isMovieAdded(item.id, item.mediaType);
                   return (
-                    <div
+                    <button
+                      type="button"
                       key={`${item.mediaType}_${item.id}`}
+                      aria-pressed={added}
                       onClick={() =>
                         added
                           ? handleRemoveMovie(item.id, item.mediaType)
@@ -716,7 +719,7 @@ export function CustomCollectionModal({
                               mediaType: item.mediaType,
                             })
                       }
-                      className={`p-2 rounded-xl border flex items-center justify-between gap-2.5 cursor-pointer transition ${
+                      className={`w-full text-left p-2 rounded-xl border flex items-center justify-between gap-2.5 cursor-pointer transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                         added
                           ? "bg-emerald-500/15 border-emerald-500/40"
                           : "bg-card border-border hover:border-primary/50"
@@ -767,7 +770,7 @@ export function CustomCollectionModal({
                           </>
                         )}
                       </span>
-                    </div>
+                    </button>
                   );
                 })}
               </div>
@@ -842,9 +845,10 @@ export function CustomCollectionModal({
               </div>
             )}
           </div>
+          </div>
 
-          {/* Modal Footer */}
-          <div className="pt-4 border-t border-border flex items-center justify-between gap-3">
+          {/* Pinned Modal Footer */}
+          <div className="px-5 sm:px-6 py-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:pb-4 border-t border-border bg-card flex flex-wrap items-center justify-between gap-3 flex-shrink-0">
             {editingCollection ? (
               <button
                 type="button"

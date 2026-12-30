@@ -302,10 +302,12 @@ export function Navbar() {
           <button
             type="button"
             onClick={openSearch}
-            className="hidden md:flex items-center gap-2 px-3 py-2 rounded-xl bg-card border border-border hover:border-border-strong text-muted-foreground hover:text-foreground text-xs font-medium transition cursor-pointer"
+            title="Schnellsuche öffnen (⌘K)"
+            aria-label="Schnellsuche öffnen"
+            className="hidden md:flex items-center gap-2 px-2.5 lg:px-3 py-2 rounded-xl bg-card border border-border hover:border-border-strong text-muted-foreground hover:text-foreground text-xs font-medium transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <Search className="w-3.5 h-3.5 text-primary-text" aria-hidden="true" />
-            <span>Suchen…</span>
+            <span className="hidden lg:inline">Suchen…</span>
             <kbd className="hidden lg:inline-block px-1.5 py-0.5 text-[10px] bg-muted text-muted-foreground rounded border border-border font-mono">
               ⌘K
             </kbd>
@@ -316,11 +318,11 @@ export function Navbar() {
             onClick={openSubscriptions}
             title="Deine Streaming-Abos verwalten"
             aria-label={`Deine Streaming-Abos verwalten (${userSubscriptions.length} aktiv)`}
-            className="hidden md:flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-card border border-border hover:border-primary/40 text-foreground text-xs font-semibold transition cursor-pointer"
+            className="hidden md:flex items-center justify-center gap-1.5 px-2.5 lg:px-3 py-2 rounded-xl bg-card border border-border hover:border-primary/40 text-foreground text-xs font-semibold transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <Tv className="w-4 h-4 text-primary-text" aria-hidden="true" />
-            <span>Abos</span>
-            <span className="text-[11px] bg-primary-soft text-primary-text px-1.5 py-0.5 rounded font-mono font-bold leading-none">
+            <span className="hidden lg:inline">Abos</span>
+            <span className="text-[11px] bg-primary-soft text-primary-text px-1.5 py-0.5 rounded font-mono font-bold leading-none tabular-nums">
               {userSubscriptions.length}
             </span>
           </button>
