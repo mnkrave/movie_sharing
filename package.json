@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "prisma generate && ([ \"$VERCEL_ENV\" = \"production\" ] && (prisma db push || echo 'DB push skipped') || echo 'Skipping DB push outside production') && next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "vitest run"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",
@@ -30,7 +31,8 @@
     "eslint": "^9",
     "eslint-config-next": "^16.4.6",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^3.2.7"
   },
   "overrides": {
     "zod": "^4.6.7"

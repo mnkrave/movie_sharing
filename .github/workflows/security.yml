@@ -83,5 +83,12 @@ jobs:
       - name: Run TypeScript Typecheck
         run: npx tsc --noEmit
 
-      - name: Run NPM Security Audit (High/Critical)
-        run: npm audit --omit=dev --audit-level=high || true
+      - name: Run ESLint
+        run: npx eslint --quiet
+
+      - name: Run Unit & Security Tests
+        run: npm test
+
+      - name: Run NPM Security Audit (Advisory — PR deltas enforced by Dependency Review)
+        continue-on-error: true
+        run: npm audit --omit=dev --audit-level=high
