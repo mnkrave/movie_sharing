@@ -197,6 +197,8 @@
   html {
     background-color: var(--bg-primary);
     accent-color: var(--accent);
+    overflow-x: clip;
+    touch-action: manipulation;
   }
 
   /* Mobile-only scroll safety: keep focused controls clear of bottom bar & avoid double pull-to-refresh */
@@ -225,23 +227,19 @@
     min-height: 100dvh;
     overflow-x: clip;
     overflow-wrap: break-word;
+    touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
   }
 
   /* Eliminate tap delay & double-tap zoom delay on interactive elements */
   button,
   a,
-  [role="button"] {
+  [role="button"],
+  input,
+  textarea,
+  select,
+  label {
     touch-action: manipulation;
-  }
-
-  /* Prevent automatic iOS Safari zoom when focusing inputs/selects/textareas on touch devices */
-  @media (hover: none) and (pointer: coarse) {
-    input:not([type="checkbox"]):not([type="radio"]),
-    textarea,
-    select {
-      font-size: max(16px, 1rem);
-    }
   }
 
   /* Native Top-Layer Modal & Bottom-Sheet scroll containment (per modern-web-guidance) */
@@ -252,6 +250,17 @@
   dialog::backdrop {
     overflow: hidden;
     overscroll-behavior: contain;
+  }
+}
+
+/* Prevent automatic iOS Safari/PWA zoom when focusing form controls on touch devices.
+   Intentionally unlayered so it overrides Tailwind v4 @layer utilities (text-xs / text-sm)
+   without disabling pinch-to-zoom accessibility. */
+@media (hover: none) and (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="hidden"]):not(.text-lg):not(.text-xl):not(.text-2xl):not(.text-3xl),
+  textarea:not(.text-lg):not(.text-xl):not(.text-2xl):not(.text-3xl),
+  select:not(.text-lg):not(.text-xl):not(.text-2xl):not(.text-3xl) {
+    font-size: max(16px, 1rem);
   }
 }
 
