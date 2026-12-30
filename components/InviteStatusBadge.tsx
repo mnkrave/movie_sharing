@@ -71,14 +71,14 @@ const APPROVAL_STYLES: Record<DisplayApprovalStatus, string> = {
 
 const APPROVAL_LABELS: Record<"user" | "admin", Record<DisplayApprovalStatus, string>> = {
   user: {
-    APPROVED: "✓ Vom Admin freigegeben",
+    APPROVED: "Vom Admin freigegeben",
     REJECTED: "Abgelehnt",
-    PENDING: "⏳ Wartet auf Admin-Freigabe",
+    PENDING: "Wartet auf Admin-Freigabe",
   },
   admin: {
-    APPROVED: "✓ Freigegeben",
+    APPROVED: "Freigegeben",
     REJECTED: "Abgelehnt",
-    PENDING: "⏳ Wartet auf Freigabe",
+    PENDING: "Wartet auf Freigabe",
   },
 };
 
@@ -94,8 +94,14 @@ export function ApprovalStatusBadge({ status, variant = "admin" }: ApprovalStatu
   const label = APPROVAL_LABELS[variant][normalizedStatus];
   const variantClass =
     variant === "admin"
-      ? "px-2 py-0.5 rounded-full text-[10px] font-black uppercase border"
+      ? "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase border"
       : "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border";
 
-  return <span className={`${variantClass} ${toneClass}`}>{label}</span>;
+  return (
+    <span className={`${variantClass} ${toneClass}`}>
+      {normalizedStatus === "APPROVED" && <Check className="w-3 h-3" aria-hidden="true" />}
+      {normalizedStatus === "PENDING" && <Clock className="w-3 h-3" aria-hidden="true" />}
+      <span>{label}</span>
+    </span>
+  );
 }

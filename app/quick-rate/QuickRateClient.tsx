@@ -20,7 +20,6 @@ import {
   Layers,
   Check,
   Search,
-  Sparkles,
   Trophy,
 } from "lucide-react";
 
@@ -296,7 +295,7 @@ export function QuickRateClient({ initialItems }: QuickRateClientProps) {
             <div className="flex items-center justify-between text-[11px] text-muted-foreground tabular-nums">
               <span>
                 {watchedCount >= GOAL_COUNT
-                  ? "🎉 250er-Ziel erreicht! Dein KI-Profil ist maximal kalibriert."
+                  ? "250er-Ziel erreicht — dein Profil ist vollständig kalibriert."
                   : `Noch ${GOAL_COUNT - watchedCount} Titel bis zum vollen KI-Profil`}
               </span>
               <Link
@@ -314,7 +313,7 @@ export function QuickRateClient({ initialItems }: QuickRateClientProps) {
           {/* Media Type Filter */}
           <div className="flex items-center gap-1 p-1 rounded-xl bg-muted border border-border">
             {[
-              { key: "ALL", label: "Alle Klassiker", icon: Sparkles },
+              { key: "ALL", label: "Alle Klassiker", icon: Trophy },
               { key: "movie", label: "Filme", icon: Film },
               { key: "tv", label: "Serien", icon: Tv },
             ].map((tab) => {
@@ -467,7 +466,7 @@ export function QuickRateClient({ initialItems }: QuickRateClientProps) {
 
       {candidateItems.length === 0 ? (
         <div className="p-12 rounded-3xl bg-card border border-border text-center space-y-4 shadow-sm">
-          <Sparkles className="w-10 h-10 text-primary-text mx-auto" />
+          <Trophy className="w-10 h-10 text-primary-text mx-auto" aria-hidden="true" />
           <h2 className="text-xl font-black text-foreground">
             Keine unbewerteten Titel für diesen Filter übrig!
           </h2>
@@ -572,7 +571,7 @@ export function QuickRateClient({ initialItems }: QuickRateClientProps) {
                               : "bg-black/75 text-amber-300 border-amber-400/40"
                           }`}
                         >
-                          {currentSwipeItem.mediaType === "tv" ? "📺 Serie" : "🎬 Film"} •{" "}
+                          {currentSwipeItem.mediaType === "tv" ? "Serie" : "Film"} ·{" "}
                           {currentSwipeItem.releaseYear}
                         </span>
 

@@ -20,7 +20,6 @@ import {
   Users,
   Globe,
   Check,
-  Sparkles,
   ArrowUp,
   ArrowDown,
   Save,
@@ -406,14 +405,14 @@ export function CustomCollectionModal({
             </label>
 
             {editingCollection?.officialCategory && !isAdmin ? (
-              <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/35 flex items-start gap-2.5 text-xs text-foreground">
-                <Sparkles className="w-4 h-4 text-amber-500 flex-shrink-0 mt-0.5" />
+              <div className="p-3.5 rounded-2xl bg-primary-soft border border-primary/35 flex items-start gap-2.5 text-xs text-foreground">
+                <ShieldCheck className="w-4 h-4 text-primary-text flex-shrink-0 mt-0.5" aria-hidden="true" />
                 <div className="space-y-1">
                   <p className="font-bold">
                     Offizielle CineCircle-Kollektion (
                     {editingCollection.officialCategory === "franchise"
-                      ? "🪐 Filmreihen & Universen"
-                      : "🎬 Regisseure & Schöpfer"}
+                      ? "Filmreihen & Universen"
+                      : "Regisseure & Schöpfer"}
                     )
                   </p>
                   <p className="text-muted-foreground leading-relaxed">
@@ -614,7 +613,7 @@ export function CustomCollectionModal({
                   onClick={() => setShowQuickAddFromWatched((prev) => !prev)}
                   className="min-h-[44px] sm:min-h-0 text-xs font-bold text-primary-text hover:underline flex items-center gap-1 cursor-pointer"
                 >
-                  <Sparkles className="w-3.5 h-3.5" />
+                  <Star className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>
                     {showQuickAddFromWatched
                       ? "Eigene Favoriten ausblenden"
@@ -742,9 +741,9 @@ export function CustomCollectionModal({
                         <div className="min-w-0">
                           <p className="text-xs font-bold text-foreground truncate">{item.title}</p>
                           <p className="text-[10px] text-muted-foreground tabular-nums">
-                            {item.mediaType === "tv" ? "📺 Serie" : "🎬 Film"}
-                            {item.releaseYear ? ` • ${item.releaseYear}` : ""}
-                            {item.voteAverage ? ` • ${item.voteAverage}★` : ""}
+                            {item.mediaType === "tv" ? "Serie" : "Film"}
+                            {item.releaseYear ? ` · ${item.releaseYear}` : ""}
+                            {item.voteAverage ? ` · ${item.voteAverage}★` : ""}
                           </p>
                         </div>
                       </div>

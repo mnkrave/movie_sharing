@@ -11,7 +11,6 @@ import {
   Play,
   Bookmark,
   Check,
-  Sparkles,
   Award,
   Star,
   Film,
@@ -231,7 +230,7 @@ export function HomeHero({
         ? {
             item: recM1,
             badgeLabel: matchedMovies.length > 0 ? "Empfehlung für dich" : "Kino-Highlight",
-            badgeIcon: Sparkles,
+            badgeIcon: Flame,
           }
         : null,
       xmas1
@@ -273,7 +272,7 @@ export function HomeHero({
         ? {
             item: m3,
             badgeLabel: "Klassiker & Perle",
-            badgeIcon: Sparkles,
+            badgeIcon: Award,
           }
         : null,
     ];
@@ -438,7 +437,7 @@ export function HomeHero({
                 <button
                   type="button"
                   onClick={() => openMediaModal(currentItem)}
-                  className="flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground font-bold text-xs sm:text-sm transition shadow-lg shadow-amber-500/20 cursor-pointer"
+                  className="flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground font-bold text-xs sm:text-sm transition shadow-sm cursor-pointer"
                 >
                   <Play className="w-4 h-4 fill-current" aria-hidden="true" />
                   <span>Details & Stream</span>

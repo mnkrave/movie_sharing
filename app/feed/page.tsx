@@ -2,7 +2,7 @@
 
 import React from "react";
 import { useMedia } from "@/components/MediaContext";
-import { Sparkles, Plus } from "lucide-react";
+import { MessageSquareQuote, Plus } from "lucide-react";
 import { PullToRefresh } from "@/components/PullToRefresh";
 import { RecommendationsFeed } from "@/components/RecommendationsFeed";
 
@@ -25,7 +25,7 @@ export default function FeedPage() {
           <div className="flex flex-col lg:flex-row items-start lg:items-end justify-between gap-4 sm:gap-6 pb-4 border-b border-border">
             <div className="space-y-1.5 max-w-xl">
               <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary-text flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+                <MessageSquareQuote className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Community-Feed</span>
               </p>
               <h1 className="text-2xl sm:text-4xl font-black text-foreground tracking-tight">

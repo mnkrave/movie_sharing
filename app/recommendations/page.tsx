@@ -4,7 +4,7 @@ import React, { useState, useEffect, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { AiMovieAdvisor } from "@/components/AiMovieAdvisor";
 import { AlgorithmRecommendations } from "@/components/AlgorithmRecommendations";
-import { Sparkles, SlidersHorizontal } from "lucide-react";
+import { MessageSquareQuote, SlidersHorizontal } from "lucide-react";
 
 function RecommendationsContent() {
   const searchParams = useSearchParams();
@@ -68,7 +68,7 @@ function RecommendationsContent() {
                 : "text-muted-foreground hover:text-foreground border border-transparent"
             }`}
           >
-            <Sparkles className="w-4 h-4 text-primary-text" aria-hidden="true" />
+            <MessageSquareQuote className="w-4 h-4 text-primary-text" aria-hidden="true" />
             <span>KI-Berater</span>
           </button>
 
@@ -105,8 +105,13 @@ export default function RecommendationsPage() {
   return (
     <Suspense
       fallback={
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center text-muted-foreground animate-pulse">
-          Lade Empfehlungen…
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
+          <div className="space-y-3 max-w-md">
+            <div className="h-3 w-32 rounded bg-muted animate-pulse" />
+            <div className="h-9 w-56 rounded-lg bg-muted animate-pulse" />
+            <div className="h-4 w-full rounded bg-muted animate-pulse" />
+          </div>
+          <div className="h-48 rounded-2xl bg-card border border-border animate-pulse" />
         </div>
       }
     >

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { useMedia } from "./MediaContext";
-import { Sparkles, Tv, Zap, X, Check } from "lucide-react";
+import { Clapperboard, Tv, Zap, X, Check } from "lucide-react";
 
 const DISMISS_KEY = "cinecircle_mobile_onboarding_dismissed_v1";
 
@@ -52,7 +52,7 @@ export function MobileOnboardingBanner() {
     <div className="md:hidden rounded-2xl bg-card border border-border p-4 shadow-sm space-y-3">
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Sparkles className="w-4 h-4 text-primary-text flex-shrink-0" />
+          <Clapperboard className="w-4 h-4 text-primary-text flex-shrink-0" aria-hidden="true" />
           <p className="text-sm font-bold text-foreground leading-tight">
             Starte in 2 schnellen Schritten
           </p>

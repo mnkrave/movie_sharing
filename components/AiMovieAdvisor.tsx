@@ -10,6 +10,7 @@ import type {
 import { isCurrentUserMatch, isSamePerson } from "@/lib/auth-match";
 import {
   Sparkles,
+  Loader2,
   Users,
   Clock,
   Star,
@@ -310,7 +311,11 @@ export function AiMovieAdvisor({ initialPrompt }: { initialPrompt?: string }) {
               disabled={loading || !prompt.trim()}
               className="w-full py-3 px-4 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground font-bold text-sm transition shadow-sm flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
             >
-              <Sparkles className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} aria-hidden="true" />
+              {loading ? (
+                <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <Sparkles className="w-4 h-4" aria-hidden="true" />
+              )}
               <span>{loading ? "CineBot analysiert…" : "Empfehlungen finden"}</span>
             </button>
           </form>

@@ -10,7 +10,7 @@ import {
   UserPlus,
   Plus,
   Trash2,
-  Wand2,
+  Film,
   Search,
   Clock,
   Shield,
@@ -709,7 +709,7 @@ function FriendsContent() {
                       )}`}
                       className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-bold transition"
                     >
-                      <Wand2 className="w-3.5 h-3.5" />
+                      <Film className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>Mit @{grp.name} matchen</span>
                     </Link>
                   </div>

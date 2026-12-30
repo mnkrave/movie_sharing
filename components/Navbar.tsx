@@ -16,7 +16,7 @@ import {
   Search,
   Tv,
   Award,
-  Sparkles,
+  MessageSquareQuote,
   Users,
   Shield,
   LogIn,
@@ -272,7 +272,7 @@ export function Navbar() {
                   : "text-muted-foreground hover:text-foreground hover:bg-muted border border-transparent"
               }`}
             >
-              <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+              <MessageSquareQuote className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Empfehlungen</span>
             </Link>
 

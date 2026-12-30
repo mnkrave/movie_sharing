@@ -11,7 +11,6 @@ import {
   Film,
   Info,
   LogIn,
-  Sparkles,
   Star,
   Tv,
   X,
@@ -262,7 +261,7 @@ export function AdventDoorModal({ entry, onClose }: AdventDoorModalProps) {
         </div>
 
         {/* Playful Easter-Egg Ornament Bar (e.g. Blue French Horn, Nakatomi Plaza, Central Perk) */}
-        <div className="px-5 py-2.5 bg-gradient-to-r from-amber-500/10 via-rose-500/10 to-emerald-500/10 border-b border-border/80 flex items-center gap-3">
+        <div className="px-5 py-2.5 bg-muted/60 border-b border-border/80 flex items-center gap-3">
           <span className="w-10 h-10 flex items-center justify-center flex-shrink-0 -rotate-6">
             <AdventMotifSvg motifKey={entry.motifKey} className="w-9 h-9 advent-prop-3d" />
           </span>
@@ -281,7 +280,7 @@ export function AdventDoorModal({ entry, onClose }: AdventDoorModalProps) {
           <div className="px-5 pt-3 pb-1 bg-card border-b border-border/70">
             {entry.specialDetails && (
               <div className="mb-2.5 flex items-center gap-2 px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-600/25 text-xs font-semibold text-emerald-800 dark:text-emerald-300">
-                <Sparkles className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
+                <Info className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
                 <span>{entry.specialDetails}</span>
               </div>
             )}

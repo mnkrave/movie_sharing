@@ -9,7 +9,6 @@ import {
   Upload,
   ExternalLink,
   Check,
-  Sparkles,
   FileSpreadsheet,
   ChevronDown,
   ChevronUp,
@@ -543,9 +542,9 @@ export function StreamingHistoryImporter() {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-muted/50 border border-border">
                 <div>
                   <p className="text-xs sm:text-sm font-black text-foreground flex items-center gap-2 tabular-nums">
-                    <Sparkles className="w-4 h-4 text-primary-text" />
+                    <FileSpreadsheet className="w-4 h-4 text-primary-text" aria-hidden="true" />
                     <span>
-                      {candidates.length} neue Filme & Serien aus {sourceLabel} erkannt!
+                      {candidates.length} neue Filme & Serien aus {sourceLabel} erkannt
                     </span>
                   </p>
                   <p className="text-[11px] text-muted-foreground">
@@ -566,7 +565,7 @@ export function StreamingHistoryImporter() {
                     type="button"
                     onClick={handleBulkSave}
                     disabled={isSaving || selectedCandidates.length === 0}
-                    className="min-h-[44px] sm:min-h-0 flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-black font-black text-xs transition cursor-pointer tabular-nums"
+                    className="min-h-[44px] sm:min-h-0 flex items-center gap-2 px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover disabled:opacity-50 text-primary-foreground font-black text-xs transition cursor-pointer tabular-nums"
                   >
                     {isSaving ? (
                       <>
@@ -606,7 +605,7 @@ export function StreamingHistoryImporter() {
                         aria-hidden="true"
                         className={`w-5 h-5 rounded-lg flex items-center justify-center border transition ${
                           cand.selected
-                            ? "bg-emerald-500 border-emerald-500 text-black"
+                            ? "bg-primary border-primary text-primary-foreground"
                             : "bg-input border-border-strong text-transparent"
                         }`}
                       >

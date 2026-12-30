@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { Gift, Lock, Mail, Send, Sparkles, CheckCircle2 } from "lucide-react";
+import { Gift, Lock, Mail, Send, CheckCircle2 } from "lucide-react";
 import { useMedia } from "./MediaContext";
 
 interface NewsletterHistoryItem {
@@ -151,7 +151,7 @@ export function AdminNewsletterCard() {
               </>
             ) : statusData.configured ? (
               <>
-                <Sparkles className="w-3 h-3" aria-hidden="true" />
+                <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
                 <span>Bereit ({statusData.fromEmail})</span>
               </>
             ) : (

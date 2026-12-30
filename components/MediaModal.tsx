@@ -32,7 +32,7 @@ import {
   Share2,
   ThumbsUp,
   MessageSquare,
-  Sparkles,
+  MessageSquareQuote,
   ExternalLink,
   ChevronRight,
   Filter,
@@ -779,7 +779,7 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                   </span>
                   {details?.isUpcoming ? (
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-black bg-primary text-primary-foreground">
-                      <Sparkles className="w-3 h-3 fill-current" />
+                      <Calendar className="w-3 h-3" aria-hidden="true" />
                       <span>{details.releaseDate ? "NOCH NICHT ERSCHIENEN" : "UPCOMING"}</span>
                     </span>
                   ) : details?.releaseYear ? (
@@ -848,7 +848,7 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                 <div className="flex flex-wrap items-center gap-3 mt-3">
                   {details?.isUpcoming ? (
                     <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-muted border border-border text-primary-text font-semibold text-xs">
-                      <Sparkles className="w-3.5 h-3.5 text-primary-text" />
+                      <Calendar className="w-3.5 h-3.5 text-primary-text" aria-hidden="true" />
                       <span className="tabular-nums">
                         {details.releaseDate
                           ? `Start: ${formatGermanReleaseDate(details.releaseDate)}`
@@ -884,11 +884,11 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                   {/* Targeted Recommendation Badge */}
                   {targetedRecForMe && (
                     <div className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-primary-soft border border-primary/35 text-primary-text text-xs font-bold">
-                      <Sparkles className="w-3.5 h-3.5 text-primary-text" />
+                      <MessageSquareQuote className="w-3.5 h-3.5 text-primary-text" aria-hidden="true" />
                       <span>
                         {targetedRecForMe.targetNames?.some((t) => t.startsWith("@"))
-                          ? `Für ${targetedRecForMe.targetNames.find((t) => t.startsWith("@"))} empfohlen!`
-                          : `Tipp speziell für dich von ${targetedRecForMe.userName}!`}
+                          ? `Für ${targetedRecForMe.targetNames.find((t) => t.startsWith("@"))} empfohlen`
+                          : `Tipp speziell für dich von ${targetedRecForMe.userName}`}
                       </span>
                     </div>
                   )}
@@ -896,7 +896,7 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                   {/* Recommendation Badge */}
                   {(myRec || otherFriendsRecs.length > 0) && (
                     <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs font-semibold tabular-nums">
-                      <Sparkles className="w-3.5 h-3.5" />
+                      <MessageSquareQuote className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>
                         {myRec && otherFriendsRecs.length === 0
                           ? "Von dir empfohlen"
@@ -1030,7 +1030,7 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                   </>
                 ) : (
                   <>
-                    <Sparkles className="w-4 h-4" />
+                    <MessageSquareQuote className="w-4 h-4" aria-hidden="true" />
                     <span>Freunden empfehlen</span>
                   </>
                 )}
@@ -1171,7 +1171,7 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                       </>
                     ) : (
                       <>
-                        <Sparkles className="w-4 h-4 text-primary-text" />
+                        <MessageSquareQuote className="w-4 h-4 text-primary-text" aria-hidden="true" />
                         Empfehlung für {mediaNoun} verfassen
                       </>
                     )}
@@ -1216,10 +1216,10 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                     </label>
                     <span className="text-[11px] text-primary-text font-medium tabular-nums">
                       {recAudience === "ALL"
-                        ? "👥 An alle Freunde"
+                        ? "An alle Freunde"
                         : selectedTargetGroups.length + selectedTargetFriends.length > 0
-                        ? `🎯 ${selectedTargetGroups.length + selectedTargetFriends.length} gewählt`
-                        : "🎯 Bitte Empfänger wählen"}
+                        ? `${selectedTargetGroups.length + selectedTargetFriends.length} gewählt`
+                        : "Bitte Empfänger wählen"}
                     </span>
                   </div>
 
@@ -1246,7 +1246,7 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                           : "bg-card text-muted-foreground border-border hover:border-border-strong hover:text-foreground"
                       }`}
                     >
-                      <Sparkles className="w-3.5 h-3.5" />
+                      <User className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>Gruppe oder Freund(e)</span>
                     </button>
                   </div>
@@ -1258,7 +1258,7 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                       {friendGroups.length > 0 && (
                         <div className="space-y-1.5">
                           <span className="text-[11px] font-bold uppercase tracking-wider text-primary-text flex items-center gap-1">
-                            <span>🛋️ Filmabend-Gruppen (CineCrews):</span>
+                            <span>Filmabend-Gruppen (CineCrews):</span>
                           </span>
                           <div className="flex flex-wrap gap-1.5">
                             {friendGroups.map((grp) => {
@@ -1956,7 +1956,7 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                 <div>
                   <div className="flex items-center justify-between mb-4 gap-2">
                     <h4 className="text-base font-bold text-foreground flex items-center gap-2 tabular-nums">
-                      <Sparkles className="w-4 h-4 text-primary-text" />
+                      <MessageSquareQuote className="w-4 h-4 text-primary-text" aria-hidden="true" />
                       Empfehlungen & Meinungen ({allRecs.length})
                     </h4>
                     <button
@@ -2001,13 +2001,13 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                                   )}
                                   {rec.targetNames && rec.targetNames.length > 0 ? (
                                     <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-md bg-primary-soft text-primary-text font-bold border border-primary/30">
-                                      <Sparkles className="w-2.5 h-2.5 text-primary-text flex-shrink-0" />
+                                      <MessageSquareQuote className="w-2.5 h-2.5 text-primary-text flex-shrink-0" aria-hidden="true" />
                                       <span>
                                         {rec.targetNames.some((t) => t.startsWith("@"))
                                           ? `Für ${rec.targetNames.join(", ")}`
                                           : isMine
                                           ? `An ${rec.targetNames.join(", ")}`
-                                          : `Speziell für dich!`}
+                                          : "Speziell für dich"}
                                       </span>
                                     </span>
                                   ) : (
@@ -2304,7 +2304,7 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                             {/* Upcoming Badge */}
                             {part.isUpcoming && (
                               <div className="absolute top-2 right-2 px-1.5 py-0.5 rounded-md bg-primary text-primary-foreground font-black text-[9px] shadow flex items-center gap-0.5">
-                                <Sparkles className="w-2.5 h-2.5 fill-current" />
+                                <Calendar className="w-2.5 h-2.5" aria-hidden="true" />
                                 <span>Upcoming</span>
                               </div>
                             )}

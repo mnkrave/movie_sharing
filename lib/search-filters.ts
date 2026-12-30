@@ -65,12 +65,12 @@ export const POPULAR_ACTORS = [
 
 export const ERAS = [
   { id: "all", label: "Alle Jahre" },
-  { id: "new", label: "✨ 2024–2026" },
+  { id: "new", label: "2024–2026" },
   { id: "2020s", label: "2020er" },
   { id: "2010s", label: "2010er" },
   { id: "2000s", label: "2000er" },
   { id: "1990s", label: "90er" },
-  { id: "classics", label: "🎞️ Klassiker (<1990)" },
+  { id: "classics", label: "Klassiker (<1990)" },
 ] as const;
 
 export const RATINGS = [

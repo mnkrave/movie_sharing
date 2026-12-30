@@ -13,7 +13,8 @@ import {
   Tv,
   Check,
   Plus,
-  Sparkles,
+  Calendar,
+  MessageSquareQuote,
   BookmarkPlus,
   BookmarkCheck,
   Eye,
@@ -176,13 +177,13 @@ export function MediaCard({ item, priority = false }: MediaCardProps) {
 
           {/* TMDB / IMDb Rating or Upcoming Badge */}
           {item.isUpcoming ? (
-            <span className="flex items-center gap-1 px-2 py-0.5 rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-black text-[10px] shadow-lg">
-              <Sparkles className="w-3 h-3 fill-slate-950" />
+            <span className="flex items-center gap-1 px-2 py-0.5 rounded-lg bg-primary text-primary-foreground font-bold text-[10px] shadow-sm tabular-nums">
+              <Calendar className="w-3 h-3" aria-hidden="true" />
               <span>{item.releaseDate ? formatGermanReleaseDate(item.releaseDate) : "Upcoming"}</span>
             </span>
           ) : item.voteAverage > 0 ? (
-            <span className="flex items-center gap-1 px-2 py-0.5 rounded-lg bg-black/80 backdrop-blur-md text-amber-400 font-extrabold text-xs border border-white/10 shadow">
-              <Star className="w-3 h-3 fill-amber-400" />
+            <span className="flex items-center gap-1 px-2 py-0.5 rounded-lg bg-black/80 backdrop-blur-md text-amber-400 font-extrabold text-xs border border-white/10 shadow tabular-nums">
+              <Star className="w-3 h-3 fill-amber-400" aria-hidden="true" />
               <span>{item.voteAverage}</span>
             </span>
           ) : null}
@@ -193,7 +194,7 @@ export function MediaCard({ item, priority = false }: MediaCardProps) {
           {/* Recommendation Badge */}
           {(myRec || otherFriendsRecs.length > 0) && (
             <span className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-600/90 text-white text-[11px] font-bold backdrop-blur-md shadow truncate">
-              <Sparkles className="w-3 h-3 flex-shrink-0" />
+              <MessageSquareQuote className="w-3 h-3 flex-shrink-0" aria-hidden="true" />
               <span className="truncate sm:hidden">
                 {myRec && otherFriendsRecs.length === 0
                   ? "Dein Tipp"
@@ -290,10 +291,10 @@ export function MediaCard({ item, priority = false }: MediaCardProps) {
                 ? "Auf Merkliste (klicken zum Entfernen)"
                 : "Auf Merkliste setzen"
             }
-            className={`p-3 rounded-full transition-all duration-200 shadow-lg ${
+            className={`p-3 rounded-full transition-all duration-200 shadow-md cursor-pointer ${
               myStatusObj?.status === "WATCHLIST"
-                ? "bg-emerald-500 text-black hover:bg-emerald-400 scale-110 shadow-emerald-500/30 ring-2 ring-emerald-400/50"
-                : "bg-slate-800/90 text-white hover:bg-slate-700 hover:scale-110"
+                ? "bg-emerald-500 text-black hover:bg-emerald-400 scale-110 ring-2 ring-emerald-400/50"
+                : "bg-black/75 text-white border border-white/15 hover:bg-black/90 hover:scale-110"
             }`}
           >
             {myStatusObj?.status === "WATCHLIST" ? (
@@ -313,12 +314,12 @@ export function MediaCard({ item, priority = false }: MediaCardProps) {
                 ? "Gesehen zurücknehmen"
                 : "Als gesehen markieren"
             }
-            className={`p-3 rounded-full transition-all duration-200 shadow-lg ${
+            className={`p-3 rounded-full transition-all duration-200 shadow-md cursor-pointer ${
               myStatusObj?.status === "WATCHING"
-                ? "bg-cyan-400 text-black hover:bg-cyan-300 scale-110 shadow-cyan-500/30 ring-2 ring-cyan-300/50"
+                ? "bg-cyan-400 text-black hover:bg-cyan-300 scale-110 ring-2 ring-cyan-300/50"
                 : myStatusObj?.status === "WATCHED"
-                ? "bg-emerald-500 text-black hover:bg-emerald-400 scale-110 shadow-emerald-500/30 ring-2 ring-emerald-400/50"
-                : "bg-slate-800/90 text-white hover:bg-slate-700 hover:scale-110"
+                ? "bg-emerald-500 text-black hover:bg-emerald-400 scale-110 ring-2 ring-emerald-400/50"
+                : "bg-black/75 text-white border border-white/15 hover:bg-black/90 hover:scale-110"
             }`}
           >
             {myStatusObj?.status === "WATCHING" ? (
