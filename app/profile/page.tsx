@@ -1206,9 +1206,9 @@ function ProfileContent() {
                               });
                             }}
                             title="Bewertung ändern"
-                            className="absolute top-2 right-2 flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500 text-slate-950 font-black text-[11px] shadow cursor-pointer"
+                            className="absolute top-2 right-2 flex items-center gap-1 px-2 py-0.5 rounded-md bg-primary text-primary-foreground font-black text-[11px] shadow cursor-pointer tabular-nums"
                           >
-                            <Star className="w-3 h-3 fill-slate-950" />
+                            <Star className="w-3 h-3 fill-current" aria-hidden="true" />
                             <span>{item.rating || "✓"}</span>
                           </button>
 

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { Sparkles, X } from "lucide-react";
+import { Megaphone, X } from "lucide-react";
 import { BottomSheetDialog } from "./BottomSheetDialog";
 import { getLatestRelease, SEEN_RELEASE_STORAGE_KEY } from "@/lib/changelog";
 
@@ -106,13 +106,13 @@ export function WhatsNewModal() {
     >
       <div className="flex items-start justify-between gap-3 pb-3 border-b border-border">
         <div className="flex items-start gap-3 min-w-0">
-          <div className="w-10 h-10 rounded-xl bg-primary-soft text-primary-text border border-primary/30 flex items-center justify-center flex-shrink-0">
-            <Sparkles className="w-5 h-5" aria-hidden="true" />
+          <div className="w-9 h-9 rounded-xl bg-primary-soft text-primary-text border border-primary/30 flex items-center justify-center flex-shrink-0">
+            <Megaphone className="w-4 h-4" aria-hidden="true" />
           </div>
           <div className="min-w-0 space-y-1">
-            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-primary-soft text-primary-text border border-primary/30">
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-primary-text">
               Neu in CineCircle
-            </span>
+            </p>
             <h2 id="whats-new-title" className="text-lg font-black text-foreground leading-snug">
               {latestRelease.title}
             </h2>
@@ -133,11 +133,11 @@ export function WhatsNewModal() {
         </button>
       </div>
 
-      <ul className="space-y-2.5 max-h-[55dvh] overflow-y-auto pr-0.5">
+      <ul className="divide-y divide-border max-h-[55dvh] overflow-y-auto pr-0.5">
         {latestRelease.highlights.map((item, idx) => (
           <li
             key={`${item.title}-${idx}`}
-            className="flex items-start gap-3 p-3 rounded-2xl bg-muted/60 border border-border"
+            className="flex items-start gap-3 py-3 first:pt-0 last:pb-0"
           >
             {item.emoji && (
               <span className="text-lg leading-none mt-0.5 flex-shrink-0" aria-hidden="true">

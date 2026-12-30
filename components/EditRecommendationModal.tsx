@@ -304,7 +304,7 @@ export function EditRecommendationModal({
           <div className="space-y-2">
             <label className="text-xs sm:text-sm font-bold text-foreground flex items-center justify-between">
               <span className="flex items-center gap-1.5">
-                <MessageSquare className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                <MessageSquare className="w-4 h-4 text-primary-text" aria-hidden="true" />
                 <span>Dein Fazit / Notiz an Freunde</span>
               </span>
               <span className="text-[11px] text-muted-foreground font-normal tabular-nums">
@@ -323,7 +323,7 @@ export function EditRecommendationModal({
           {/* Tags */}
           <div className="space-y-2">
             <label className="text-xs sm:text-sm font-bold text-foreground flex items-center gap-1.5">
-              <Tag className="w-4 h-4 text-emerald-700 dark:text-emerald-300" />
+              <Tag className="w-4 h-4 text-primary-text" aria-hidden="true" />
               <span>Stimmung & Tags wählen</span>
             </label>
             <div className="flex flex-wrap gap-1.5">
@@ -350,7 +350,7 @@ export function EditRecommendationModal({
           {/* Target Audience */}
           <div className="space-y-3 pt-2 border-t border-border">
             <label className="text-xs sm:text-sm font-bold text-foreground flex items-center gap-1.5">
-              <Users className="w-4 h-4 text-cyan-700 dark:text-cyan-300" />
+              <Users className="w-4 h-4 text-primary-text" aria-hidden="true" />
               <span>Zielgruppe der Empfehlung</span>
             </label>
 
@@ -360,13 +360,13 @@ export function EditRecommendationModal({
                 onClick={() => setRecAudience("ALL")}
                 className={`min-h-[44px] sm:min-h-0 p-3 rounded-2xl text-left border transition cursor-pointer ${
                   recAudience === "ALL"
-                    ? "bg-cyan-500/15 border-cyan-500/50 text-cyan-700 dark:text-cyan-300"
+                    ? "bg-primary-soft border-primary/45 text-primary-text"
                     : "bg-secondary/60 border-border text-muted-foreground hover:text-foreground hover:bg-muted"
                 }`}
               >
                 <div className="text-xs font-bold text-foreground flex items-center justify-between">
                   <span>Alle Freunde</span>
-                  {recAudience === "ALL" && <Check className="w-3.5 h-3.5 text-cyan-700 dark:text-cyan-300" />}
+                  {recAudience === "ALL" && <Check className="w-3.5 h-3.5 text-primary-text" aria-hidden="true" />}
                 </div>
                 <p className="text-[11px] text-muted-foreground mt-0.5">Sichtbar im öffentlichen Freunde-Feed</p>
               </button>
@@ -376,13 +376,13 @@ export function EditRecommendationModal({
                 onClick={() => setRecAudience("TARGETED")}
                 className={`min-h-[44px] sm:min-h-0 p-3 rounded-2xl text-left border transition cursor-pointer ${
                   recAudience === "TARGETED"
-                    ? "bg-purple-500/15 border-purple-500/50 text-purple-700 dark:text-purple-300"
+                    ? "bg-primary-soft border-primary/45 text-primary-text"
                     : "bg-secondary/60 border-border text-muted-foreground hover:text-foreground hover:bg-muted"
                 }`}
               >
                 <div className="text-xs font-bold text-foreground flex items-center justify-between">
                   <span>Gezielt</span>
-                  {recAudience === "TARGETED" && <Check className="w-3.5 h-3.5 text-purple-700 dark:text-purple-300" />}
+                  {recAudience === "TARGETED" && <Check className="w-3.5 h-3.5 text-primary-text" aria-hidden="true" />}
                 </div>
                 <p className="text-[11px] text-muted-foreground mt-0.5">Bestimmte Gruppen oder Freunde</p>
               </button>
@@ -405,7 +405,7 @@ export function EditRecommendationModal({
                             onClick={() => toggleTargetGroup(grp)}
                             className={`min-h-[44px] sm:min-h-0 px-2.5 py-1 rounded-lg text-xs font-medium transition cursor-pointer ${
                               isSelected
-                                ? "bg-purple-500/20 text-purple-700 dark:text-purple-200 border border-purple-500/45"
+                                ? "bg-primary-soft text-primary-text border border-primary/45 font-bold"
                                 : "bg-card text-muted-foreground border border-border hover:text-foreground"
                             }`}
                           >

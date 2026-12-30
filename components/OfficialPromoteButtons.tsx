@@ -70,20 +70,14 @@ export function OfficialPromoteButtons({
         let colorClass = "";
         if (isCompact) {
           colorClass = isActive
-            ? cat === "franchise"
-              ? "bg-purple-500/25 border-purple-400/60 text-purple-200 cursor-default"
-              : "bg-sky-500/25 border-sky-400/60 text-sky-200 cursor-default"
-            : cat === "franchise"
-            ? "bg-slate-950 border-slate-700 text-slate-200 hover:border-purple-400 hover:text-purple-200"
-            : "bg-slate-950 border-slate-700 text-slate-200 hover:border-sky-400 hover:text-sky-200";
+            ? "bg-primary-soft border-primary/40 text-primary-text cursor-default"
+            : "bg-card border-border text-foreground hover:border-primary/40 hover:text-primary-text hover:bg-muted";
         } else {
           colorClass = isActive
-            ? cat === "franchise"
-              ? "bg-purple-500/25 border-purple-400/60 text-purple-200 cursor-default"
-              : "bg-sky-500/25 border-sky-400/60 text-sky-200 cursor-default"
+            ? "bg-primary-soft border-primary/40 text-primary-text cursor-default"
             : cat === "franchise"
-            ? "bg-purple-600 hover:bg-purple-500 border-purple-500 text-white"
-            : "bg-sky-500 hover:bg-sky-400 border-sky-400 text-slate-950";
+            ? "bg-primary hover:bg-primary-hover border-primary text-primary-foreground"
+            : "bg-card hover:bg-muted border-border-strong text-foreground hover:border-primary/40";
         }
 
         return (
@@ -112,8 +106,8 @@ export function OfficialPromoteButtons({
           aria-label="Aus offiziellen Listen entfernen"
           className={
             isCompact
-              ? "min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-1.5 sm:p-1 rounded-lg bg-slate-950 border border-slate-700 text-slate-300 hover:text-rose-300 hover:border-rose-500/40 transition cursor-pointer disabled:opacity-50"
-              : "min-h-[44px] sm:min-h-0 px-3 py-2 sm:py-1.5 rounded-xl bg-slate-950 hover:bg-rose-950/60 text-slate-300 hover:text-rose-300 border border-slate-700 hover:border-rose-500/40 text-xs font-bold flex items-center gap-1 transition cursor-pointer disabled:opacity-50"
+              ? "min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-1.5 sm:p-1 rounded-lg bg-card border border-border text-muted-foreground hover:text-rose-700 dark:hover:text-rose-300 hover:border-rose-500/40 hover:bg-rose-500/10 transition cursor-pointer disabled:opacity-50"
+              : "min-h-[44px] sm:min-h-0 px-3 py-2 sm:py-1.5 rounded-xl bg-card hover:bg-rose-500/10 text-muted-foreground hover:text-rose-700 dark:hover:text-rose-300 border border-border hover:border-rose-500/40 text-xs font-bold flex items-center gap-1 transition cursor-pointer disabled:opacity-50"
           }
         >
           <X className={isCompact ? "w-3.5 h-3.5 sm:w-3 sm:h-3" : "w-3.5 h-3.5"} />

@@ -13,7 +13,7 @@ import {
   Loader2,
   Award,
   SlidersHorizontal,
-  Sparkles,
+  Calendar,
   ChevronRight,
   User,
 } from "lucide-react";
@@ -132,7 +132,7 @@ export function SearchModal({
           {persons.length > 0 && (
             <div className="pb-3 mb-2">
               <div className="flex items-center gap-1.5 px-1 py-1 text-[11px] font-bold text-primary-text uppercase tracking-wider mb-2">
-                <Sparkles className="w-3.5 h-3.5 text-primary-text" />
+                <User className="w-3.5 h-3.5 text-primary-text" aria-hidden="true" />
                 <span>Schauspieler:innen & Filmschaffende</span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -228,8 +228,8 @@ export function SearchModal({
                     </span>
 
                     {item.isUpcoming ? (
-                      <span className="flex items-center gap-1 text-[11px] font-bold text-primary-text bg-primary-soft px-1.5 py-0.5 rounded border border-primary/30">
-                        <Sparkles className="w-2.5 h-2.5 text-primary-text" />
+                      <span className="flex items-center gap-1 text-[11px] font-bold text-primary-text bg-primary-soft px-1.5 py-0.5 rounded border border-primary/30 tabular-nums">
+                        <Calendar className="w-2.5 h-2.5 text-primary-text" aria-hidden="true" />
                         <span>
                           {item.releaseDate
                             ? `Erscheint: ${formatGermanReleaseDate(item.releaseDate)}`

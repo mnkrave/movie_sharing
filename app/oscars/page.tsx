@@ -12,7 +12,6 @@ import {
   Search,
   CheckCircle2,
   Bookmark,
-  Sparkles,
   ArrowUpDown,
   Filter,
   Check,
@@ -90,12 +89,12 @@ export default function OscarsPage() {
 
   // Milestone badge title
   const milestoneBadge = useMemo(() => {
-    if (watchedCount === 0) return { label: "Oscar-Neuling", emoji: "🎬", color: "text-slate-400" };
-    if (watchedCount < 15) return { label: "Filmfan", emoji: "🍿", color: "text-amber-400" };
-    if (watchedCount < 35) return { label: "Kino-Kenner", emoji: "📽️", color: "text-amber-300" };
-    if (watchedCount < 60) return { label: "Cineast", emoji: "🏆", color: "text-amber-200" };
-    if (watchedCount < 97) return { label: "Oscar-Experte", emoji: "🌟", color: "text-yellow-300" };
-    return { label: "Oscar-Legende (Alle gesehen!)", emoji: "👑", color: "text-yellow-400" };
+    if (watchedCount === 0) return { label: "Oscar-Neuling" };
+    if (watchedCount < 15) return { label: "Filmfan" };
+    if (watchedCount < 35) return { label: "Kino-Kenner" };
+    if (watchedCount < 60) return { label: "Cineast" };
+    if (watchedCount < 97) return { label: "Oscar-Experte" };
+    return { label: "Oscar-Legende" };
   }, [watchedCount]);
 
   // Filtered & sorted winners
@@ -185,12 +184,12 @@ export default function OscarsPage() {
         <div className="w-full lg:w-80 p-5 rounded-2xl bg-card border border-border space-y-3 shrink-0 shadow-sm">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="text-base">{milestoneBadge.emoji}</span>
+              <Award className="w-4 h-4 text-primary-text" aria-hidden="true" />
               <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
                 {milestoneBadge.label}
               </span>
             </div>
-            <span className="text-sm font-black text-foreground">{completionPercent}%</span>
+            <span className="text-sm font-black text-foreground tabular-nums">{completionPercent}%</span>
           </div>
 
           <div className="w-full h-2.5 bg-muted rounded-full overflow-hidden border border-border">

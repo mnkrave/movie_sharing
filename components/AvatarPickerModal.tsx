@@ -7,7 +7,6 @@ import type { PersonSearchResult } from "@/lib/tmdb";
 import { BottomSheetDialog } from "./BottomSheetDialog";
 import {
   X,
-  Sparkles,
   Check,
   Search,
   Link as LinkIcon,
@@ -18,6 +17,7 @@ import {
   User,
   Shield,
   Loader2,
+  Star,
 } from "lucide-react";
 
 interface AvatarPickerModalProps {
@@ -139,7 +139,7 @@ export function AvatarPickerModal({
       <div className="p-5 sm:p-6 border-b border-border flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-2xl bg-primary-soft border border-primary/30 flex items-center justify-center text-primary-text">
-            <Sparkles className="w-5 h-5" />
+            <User className="w-5 h-5" aria-hidden="true" />
           </div>
           <div>
             <h2 className="text-lg sm:text-xl font-black text-foreground flex items-center gap-2">
@@ -211,7 +211,7 @@ export function AvatarPickerModal({
             { id: "all", label: "Alle", icon: Film },
             { id: "series", label: "Serien", icon: Tv },
             { id: "movies", label: "Filme", icon: Clapperboard },
-            { id: "scifi_heroes", label: "Sci-Fi & Helden", icon: Sparkles },
+            { id: "scifi_heroes", label: "Sci-Fi & Helden", icon: Star },
             { id: "directors", label: "Regie", icon: User },
             { id: "search", label: "TMDB Suche", icon: Search },
             { id: "custom", label: "Eigene URL", icon: LinkIcon },

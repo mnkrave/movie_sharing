@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { useMedia } from "./MediaContext";
-import { Send, Trash2, MessageSquare, X, Sparkles } from "lucide-react";
+import { Send, Trash2, MessageSquare, X } from "lucide-react";
 
 interface ReplyItem {
   id: string;
@@ -116,7 +116,7 @@ export function RecommendationThread({
       {/* Header */}
       <div className="flex items-center justify-between pb-2 border-b border-border">
         <div className="flex items-center gap-2">
-          <MessageSquare className="w-3.5 h-3.5 text-purple-700 dark:text-purple-300" />
+          <MessageSquare className="w-3.5 h-3.5 text-primary-text" aria-hidden="true" />
           <span className="text-xs font-bold text-foreground tabular-nums">
             Diskussion / Antworten ({replies.length})
           </span>
@@ -155,13 +155,13 @@ export function RecommendationThread({
                 key={rep.id}
                 className={`p-3 rounded-xl border flex items-start justify-between gap-3 group transition ${
                   mine
-                    ? "bg-purple-500/10 border-purple-500/30"
+                    ? "bg-primary-soft border-primary/30"
                     : "bg-secondary/70 border-border hover:border-border-strong"
                 }`}
               >
                 <div className="flex items-start gap-2.5 min-w-0 flex-1">
                   {authorImg ? (
-                    <div className="relative w-6 h-6 rounded-full overflow-hidden border border-purple-500/30 flex-shrink-0 mt-0.5">
+                    <div className="relative w-6 h-6 rounded-full overflow-hidden border border-border flex-shrink-0 mt-0.5">
                       <Image
                         src={authorImg}
                         alt={rep.userName}
@@ -174,8 +174,8 @@ export function RecommendationThread({
                     <div
                       className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold flex-shrink-0 mt-0.5 shadow-xs ${
                         mine
-                          ? "bg-purple-600 text-white"
-                          : "bg-primary text-primary-foreground"
+                          ? "bg-primary text-primary-foreground"
+                          : "bg-muted text-foreground border border-border"
                       }`}
                     >
                       {rep.userName.slice(0, 1)}
@@ -191,7 +191,7 @@ export function RecommendationThread({
                         {rep.userName}
                       </Link>
                       {mine && (
-                        <span className="text-[9px] px-1 py-0.2 rounded bg-purple-500/15 text-purple-700 dark:text-purple-300 font-bold border border-purple-500/30">
+                        <span className="text-[9px] px-1.5 py-0.5 rounded bg-primary-soft text-primary-text font-bold border border-primary/30">
                           Du
                         </span>
                       )}

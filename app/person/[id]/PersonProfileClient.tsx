@@ -20,7 +20,6 @@ import {
   Tv,
   Check,
   Plus,
-  Sparkles,
   Award,
   Calendar,
   MapPin,
@@ -263,22 +262,22 @@ export function PersonProfileClient({
     let tierLabel = "Einsteiger:in";
     let tierColor = "text-muted-foreground";
     if (percentage === 100 && total > 0) {
-      tierLabel = "🏆 Meister-Komplettist";
+      tierLabel = "Meister-Komplettist";
       tierColor = "text-primary-text";
     } else if (percentage >= 75) {
-      tierLabel = "🔥 Superfan";
+      tierLabel = "Superfan";
       tierColor = "text-primary-text";
     } else if (percentage >= 50) {
-      tierLabel = "⭐ Großer Fan";
+      tierLabel = "Großer Fan";
       tierColor = "text-primary-text";
     } else if (percentage >= 25) {
-      tierLabel = "🍿 Filmkenner:in";
+      tierLabel = "Filmkenner:in";
       tierColor = "text-cyan-700 dark:text-cyan-400";
     } else if (watched > 0) {
-      tierLabel = "🌱 Auf Entdeckungsreise";
+      tierLabel = "Auf Entdeckungsreise";
       tierColor = "text-emerald-700 dark:text-emerald-400";
     } else {
-      tierLabel = "✨ Noch unentdeckt";
+      tierLabel = "Noch unentdeckt";
       tierColor = "text-muted-foreground";
     }
 
@@ -383,7 +382,7 @@ export function PersonProfileClient({
   return (
     <div className="min-h-screen bg-background text-foreground pb-24">
       {/* Top Navigation Bar */}
-      <div className="sticky top-0 z-30 bg-background/90 backdrop-blur-md border-b border-border px-4 sm:px-8 py-3 flex items-center justify-between">
+      <div className="sticky top-16 z-30 bg-background/90 backdrop-blur-md border-b border-border px-4 sm:px-8 py-3 flex items-center justify-between">
         <button
           type="button"
           onClick={() => router.back()}
@@ -431,7 +430,7 @@ export function PersonProfileClient({
             <div className="flex-1 min-w-0 space-y-4 text-center md:text-left">
               <div>
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-soft border border-primary/30 text-primary-text text-xs font-bold mb-2">
-                  <Sparkles className="w-3 h-3 text-primary-text" />
+                  <Film className="w-3 h-3 text-primary-text" aria-hidden="true" />
                   <span>{roleTitle}</span>
                 </div>
                 <h1 className="text-2xl sm:text-4xl font-extrabold text-foreground tracking-tight">

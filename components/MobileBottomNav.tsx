@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { Compass, Search, Sparkles, User, Users } from "lucide-react";
+import { Compass, MessageSquareQuote, Search, User, Users } from "lucide-react";
 import { useMedia } from "./MediaContext";
 import { isDiscoverRoute } from "./Navbar";
 
@@ -65,7 +65,7 @@ export function MobileBottomNav() {
               isRecsActive ? "bg-primary-soft" : ""
             }`}
           >
-            <Sparkles className="w-5 h-5" aria-hidden="true" />
+            <MessageSquareQuote className="w-5 h-5" aria-hidden="true" />
           </span>
           <span className="text-[11px] font-semibold leading-none tracking-tight">Tipps</span>
         </Link>

@@ -21,7 +21,6 @@ import {
   Search,
   X,
   RotateCcw,
-  Sparkles,
   Film,
   Tv,
   Loader2,
@@ -286,7 +285,7 @@ function ExtendedSearchContent() {
           <div className="space-y-2">
             <div className="flex items-center justify-between text-xs font-bold text-foreground">
               <span className="flex items-center gap-1.5 text-primary-text">
-                🎬 Regie (Director)
+                Regie (Director)
               </span>
               {director && (
                 <button
@@ -331,7 +330,7 @@ function ExtendedSearchContent() {
           <div className="space-y-2">
             <div className="flex items-center justify-between text-xs font-bold text-foreground">
               <span className="flex items-center gap-1.5 text-cyan-700 dark:text-cyan-400">
-                🎭 Schauspieler:in (Cast)
+                Schauspieler:in (Cast)
               </span>
               {actor && (
                 <button
@@ -414,7 +413,7 @@ function ExtendedSearchContent() {
           {/* Row 5: Herkunftsland */}
           <div className="space-y-2">
             <div className="text-xs font-bold text-foreground flex items-center gap-1.5">
-              <span>🌍 Herkunftsland</span>
+              <span>Herkunftsland</span>
             </div>
             <div className="flex flex-wrap gap-1.5">
               {COUNTRIES.map((c) => {
@@ -441,7 +440,7 @@ function ExtendedSearchContent() {
           {/* Row 6: Kategorien & Genres */}
           <div className="space-y-2">
             <div className="text-xs font-bold text-foreground flex items-center gap-1.5">
-              <span>🏷️ Kategorie &amp; Genre</span>
+              <span>Kategorie &amp; Genre</span>
             </div>
             <div className="flex flex-wrap gap-1.5">
               {EXTENDED_GENRES.map((g) => {
@@ -457,7 +456,6 @@ function ExtendedSearchContent() {
                         : "bg-muted text-muted-foreground hover:text-foreground border border-border hover:border-border-strong"
                     }`}
                   >
-                    <span>{g.emoji}</span>
                     <span>{g.label}</span>
                   </button>
                 );
@@ -470,7 +468,7 @@ function ExtendedSearchContent() {
             {/* Mindestbewertung */}
             <div className="space-y-2">
               <span className="text-xs font-bold text-foreground block">
-                ⭐ Mindestbewertung (TMDB)
+                Mindestbewertung (TMDB)
               </span>
               <div className="flex flex-wrap gap-1.5">
                 {RATINGS.map((r) => {
@@ -496,7 +494,7 @@ function ExtendedSearchContent() {
             {/* Erscheinungsjahr / Ära */}
             <div className="space-y-2">
               <span className="text-xs font-bold text-foreground block">
-                📅 Erscheinungsjahr &amp; Zeitraum
+                Erscheinungsjahr &amp; Zeitraum
               </span>
               <div className="flex flex-wrap gap-1.5">
                 {ERAS.map((itemEra) => {
@@ -606,7 +604,7 @@ function ExtendedSearchContent() {
         {matchingPersons.length > 0 && (
           <div className="p-4 rounded-2xl bg-card border border-primary/30 shadow-sm space-y-2.5">
             <div className="flex items-center gap-2 text-xs font-bold text-primary-text uppercase tracking-wider">
-              <Sparkles className="w-3.5 h-3.5 text-primary-text" />
+              <User className="w-3.5 h-3.5 text-primary-text" aria-hidden="true" />
               <span>Passende Schauspieler:innen &amp; Filmschaffende gefunden:</span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">

@@ -11,7 +11,6 @@ import {
   Lock,
   RotateCcw,
   Snowflake,
-  Sparkles,
   Unlock,
 } from "lucide-react";
 import { AdventDoorModal } from "./AdventDoorModal";
@@ -334,7 +333,7 @@ export function AdventCalendarClient() {
       {calendarData?.canPreview && (
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 rounded-2xl bg-card border border-amber-500/30 text-xs shadow-xs">
           <div className="flex items-center gap-2 text-muted-foreground">
-            <Sparkles className="w-3.5 h-3.5 text-primary-text flex-shrink-0" aria-hidden="true" />
+            <Snowflake className="w-3.5 h-3.5 text-primary-text flex-shrink-0" aria-hidden="true" />
             <span className="font-bold text-foreground">Test- &amp; Vorschau-Steuerung:</span>
             <span>
               {previewDay ? `Simuliere ${previewDay}. Dezember` : "Live-Datum (Europe/Berlin)"}
@@ -504,7 +503,7 @@ export function AdventCalendarClient() {
               if (door.unlocked) {
                 const paletteIndex = door.day % 3;
                 const unlockedPalette = isToday
-                  ? "advent-today-glow bg-gradient-to-b from-rose-700/85 via-rose-800/85 to-emerald-900/85 border-2 border-amber-300 shadow-[0_0_24px_rgba(245,158,11,0.45)]"
+                  ? "bg-gradient-to-b from-rose-700/85 via-rose-800/85 to-emerald-900/85 border-2 border-amber-300 shadow-[0_0_24px_rgba(245,158,11,0.45)]"
                   : paletteIndex === 0
                   ? "bg-gradient-to-b from-rose-700/75 to-rose-900/80 border-2 border-amber-200/75 hover:border-amber-200"
                   : paletteIndex === 1

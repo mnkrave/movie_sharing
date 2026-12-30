@@ -10,12 +10,11 @@ import {
   Star,
   Film,
   Tv,
-  Sparkles,
+  MessageSquareQuote,
   Bookmark,
   Check,
   Plus,
   ArrowLeft,
-  Wand2,
   Trash2,
   Shield,
   Heart,
@@ -840,7 +839,7 @@ export function FriendProfileClient({
             label: "Kollektionen",
             count: profileCollections.length,
             icon: Layers,
-            iconColor: "text-purple-700 dark:text-purple-300",
+            iconColor: "text-primary-text",
           },
           {
             id: "network" as const,
@@ -1081,7 +1080,7 @@ export function FriendProfileClient({
                 )}`}
                 className="min-h-[44px] sm:min-h-0 px-5 py-3 rounded-2xl bg-primary hover:bg-primary-hover text-primary-foreground font-black text-xs sm:text-sm transition shadow-xs flex items-center justify-center gap-2 flex-1 sm:flex-initial"
               >
-                <Wand2 className="w-4 h-4" />
+                <Film className="w-4 h-4" aria-hidden="true" />
                 <span>Filmabend mit @{friend.name} matchen</span>
               </Link>
             )}
@@ -1827,12 +1826,12 @@ export function FriendProfileClient({
 
                     <div className="flex flex-wrap items-center gap-2">
                       {rec.targetNames && rec.targetNames.length > 0 ? (
-                        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-purple-500/15 border border-purple-500/30 text-[10px] text-purple-700 dark:text-purple-300 font-bold w-fit">
-                          <Sparkles className="w-3 h-3" />
+                        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-primary-soft border border-primary/30 text-[10px] text-primary-text font-bold w-fit">
+                          <MessageSquareQuote className="w-3 h-3" aria-hidden="true" />
                           <span>
                             {isAdminView || rec.targetNames.some((t) => t.startsWith("@"))
                               ? `Für ${rec.targetNames.join(", ")} empfohlen`
-                              : "Speziell für dich empfohlen!"}
+                              : "Speziell für dich empfohlen"}
                           </span>
                         </div>
                       ) : isAdminView ? (

@@ -12,7 +12,7 @@ import {
   Pencil,
   Plus,
   RotateCcw,
-  Sparkles,
+  MessageSquareQuote,
   Star,
   ThumbsUp,
   Trash2,
@@ -32,20 +32,20 @@ type AuthorFilter = "ALL" | "FRIENDS" | "TARGETED" | "MINE";
 
 const GENRE_TAGS = [
   { key: "ALL", label: "Alle Genres & Tags" },
-  { key: "Action", label: "💥 Action" },
-  { key: "Abenteuer", label: "🗺️ Abenteuer" },
-  { key: "Animation", label: "✨ Animation" },
-  { key: "Comedy", label: "😂 Comedy / Komödie" },
-  { key: "Krimi", label: "🕵️ Krimi" },
-  { key: "Drama", label: "🎭 Drama" },
-  { key: "Fantasy", label: "🧙‍♂️ Fantasy" },
-  { key: "Horror", label: "🩸 Horror" },
-  { key: "Sci-Fi", label: "🚀 Sci-Fi" },
-  { key: "Thriller", label: "😱 Thriller" },
-  { key: "Doku", label: "🎥 Doku" },
-  { key: "Mindfuck", label: "🤯 Mindfuck" },
-  { key: "Muss", label: "🔥 Must-Watch" },
-  { key: "Oscar", label: "🏆 Oscar" },
+  { key: "Action", label: "Action" },
+  { key: "Abenteuer", label: "Abenteuer" },
+  { key: "Animation", label: "Animation" },
+  { key: "Comedy", label: "Comedy / Komödie" },
+  { key: "Krimi", label: "Krimi" },
+  { key: "Drama", label: "Drama" },
+  { key: "Fantasy", label: "Fantasy" },
+  { key: "Horror", label: "Horror" },
+  { key: "Sci-Fi", label: "Sci-Fi" },
+  { key: "Thriller", label: "Thriller" },
+  { key: "Doku", label: "Doku" },
+  { key: "Mindfuck", label: "Mindfuck" },
+  { key: "Muss", label: "Must-Watch" },
+  { key: "Oscar", label: "Oscar" },
 ] as const;
 
 interface RecommendationsFeedProps {
@@ -227,7 +227,7 @@ export function RecommendationsFeed({
         {
           key: "TARGETED",
           label: `An mich & Gruppen (${targetedToMeCount})`,
-          icon: Sparkles,
+          icon: MessageSquareQuote,
           visible: targetedToMeCount > 0,
         },
         { key: "ALL", label: `Alle (${communityData.recommendations.length})`, visible: true },
@@ -345,7 +345,7 @@ export function RecommendationsFeed({
       resultLabel={`${filteredRecommendations.length} Tipps`}
       onReset={resetFilters}
     >
-      <div className="p-4 sm:p-5 rounded-2xl bg-card border border-border space-y-4 shadow-xl">
+      <div className="p-4 sm:p-5 rounded-2xl bg-card border border-border space-y-4 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3.5">
           <div className="flex flex-wrap items-center gap-3 sm:gap-4 w-full sm:w-auto min-w-0">
             <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2 w-full sm:w-auto min-w-0">
@@ -454,8 +454,8 @@ export function RecommendationsFeed({
           </div>
 
           {(hideWatched || onlyStreamable) && (
-            <span className="text-[11px] text-muted-foreground font-mono">
-              ⚡ Standard-Filter aktiv
+            <span className="text-[11px] text-muted-foreground font-medium">
+              Standard-Filter aktiv
             </span>
           )}
         </div>
@@ -490,7 +490,7 @@ export function RecommendationsFeed({
       }`}
     >
       {isCompact ? (
-        <Sparkles className="w-8 h-8 text-muted-foreground mx-auto" />
+        <MessageSquareQuote className="w-8 h-8 text-muted-foreground mx-auto" aria-hidden="true" />
       ) : (
         <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mx-auto text-muted-foreground">
           <MessageSquare className="w-8 h-8" />
@@ -689,7 +689,7 @@ export function RecommendationsFeed({
                       )}
                       {targetLabel ? (
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary-soft text-primary-text border border-primary/30 text-[10px] font-semibold">
-                          {!isCompact && <Sparkles className="w-2.5 h-2.5 flex-shrink-0" />}
+                          {!isCompact && <MessageSquareQuote className="w-2.5 h-2.5 flex-shrink-0" aria-hidden="true" />}
                           <span>{targetLabel}</span>
                         </span>
                       ) : (
