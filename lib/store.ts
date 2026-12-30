@@ -3376,7 +3376,7 @@ export function sanitizeTargetStringList(raw: unknown, maxItems: number): string
     .filter(Boolean);
 }
 
-function buildGroupVisibilityContext(groups: AppFriendGroup[]): {
+export function buildGroupVisibilityContext(groups: AppFriendGroup[]): {
   myGroupIds: Set<string>;
   myGroupNamesByOwner: Map<string, Set<string>>;
 } {
@@ -3397,7 +3397,7 @@ function buildGroupVisibilityContext(groups: AppFriendGroup[]): {
   return { myGroupIds, myGroupNamesByOwner };
 }
 
-function isRecommendationVisibleToUser(
+export function isRecommendationVisibleToUser(
   rec: {
     userId: string;
     targetType?: string | null;
@@ -4475,7 +4475,7 @@ function mapRawCustomCollection(row: any): AppCustomCollection {
   };
 }
 
-function isCustomCollectionVisibleToUser(
+export function isCustomCollectionVisibleToUser(
   col: AppCustomCollection,
   currentUserId?: string,
   currentUserName?: string,

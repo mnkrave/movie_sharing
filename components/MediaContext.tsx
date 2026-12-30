@@ -629,7 +629,7 @@ export function MediaProvider({ children }: { children: React.ReactNode }) {
           (m.userId === myUserId || (myName && m.userName?.toLowerCase() === myName.toLowerCase()))
       );
 
-      let nextStatuses = [...prev.mediaStatuses];
+      const nextStatuses = [...prev.mediaStatuses];
 
       if (safeStatus === "NONE") {
         if (matchIndex >= 0) {
