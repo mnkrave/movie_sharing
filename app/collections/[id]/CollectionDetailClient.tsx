@@ -13,7 +13,9 @@ import {
 } from "@/lib/collections";
 import type { AppCustomCollection } from "@/lib/store";
 import { isSessionAdmin } from "@/lib/constants";
+import { isCurrentUserMatch } from "@/lib/auth-match";
 import { useMedia } from "@/components/MediaContext";
+import { MobileFilterBar } from "@/components/MobileFilterBar";
 import { CustomCollectionModal } from "@/components/CustomCollectionModal";
 import { OfficialCollectionAddMovieModal } from "@/components/OfficialCollectionAddMovieModal";
 import {
@@ -26,9 +28,7 @@ import {
   Star,
   Check,
   Plus,
-  CheckCircle2,
   Trophy,
-  Sparkles,
   Film,
   Layers,
   Tv,
@@ -44,6 +44,8 @@ import {
   Clock,
   ShieldCheck,
   X,
+  Award,
+  TrendingUp,
 } from "lucide-react";
 
 interface CollectionDetailClientProps {
@@ -81,11 +83,11 @@ export function CollectionDetailClient({
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isAddOfficialMovieOpen, setIsAddOfficialMovieOpen] = useState(false);
 
-  const myId = (session?.user as any)?.id;
+  const myId = (session?.user as { id?: string } | undefined)?.id;
   const myName = session?.user?.name;
   const isAdmin = isSessionAdmin(session);
+  const currentUser = useMemo(() => ({ userId: myId, name: myName }), [myId, myName]);
 
-  // Find custom collection if staticCollection is null
   const customCollection: AppCustomCollection | undefined = useMemo(() => {
     if (staticCollection) return undefined;
     return customCollections.find((c) => c.id === customCollectionId);
@@ -103,35 +105,34 @@ export function CollectionDetailClient({
     return customCollection ? customCollectionToUniverse(customCollection) : null;
   }, [staticCollection, adminAddedMoviesForStatic, customCollection]);
 
-  // Map of watched movies by current user
   const myWatchedMap = useMemo(() => {
     const map = new Map<number, { rating?: number | null }>();
     communityData.mediaStatuses.forEach((m) => {
-      if (m.status === "WATCHED") {
-        if ((myId && m.userId === myId) || (myName && m.userName === myName)) {
-          map.set(m.tmdbId, { rating: m.rating });
-        }
+      if (
+        m.status === "WATCHED" &&
+        isCurrentUserMatch(currentUser, { userId: m.userId, userName: m.userName })
+      ) {
+        map.set(m.tmdbId, { rating: m.rating });
       }
     });
     return map;
-  }, [communityData.mediaStatuses, myId, myName]);
+  }, [communityData.mediaStatuses, currentUser]);
 
-  // Set of watchlist movies by current user
   const myWatchlistSet = useMemo(() => {
     const set = new Set<number>();
     communityData.mediaStatuses.forEach((m) => {
-      if (m.status === "WATCHLIST") {
-        if ((myId && m.userId === myId) || (myName && m.userName === myName)) {
-          set.add(m.tmdbId);
-        }
+      if (
+        m.status === "WATCHLIST" &&
+        isCurrentUserMatch(currentUser, { userId: m.userId, userName: m.userName })
+      ) {
+        set.add(m.tmdbId);
       }
     });
     return set;
-  }, [communityData.mediaStatuses, myId, myName]);
+  }, [communityData.mediaStatuses, currentUser]);
 
   const moviesList = activeCollection?.movies || [];
 
-  // SubGroups (e.g. Actors for Bond, Phases for Marvel)
   const availableSubGroups = useMemo(() => {
     const counts: Record<string, number> = {};
     moviesList.forEach((m) => {
@@ -142,21 +143,16 @@ export function CollectionDetailClient({
     return Object.entries(counts).map(([name, count]) => ({ name, count }));
   }, [moviesList]);
 
-  const hasTvSeries = useMemo(() => {
-    return moviesList.some((m) => m.mediaType === "tv");
-  }, [moviesList]);
-
+  const hasTvSeries = useMemo(() => moviesList.some((m) => m.mediaType === "tv"), [moviesList]);
   const movieCount = moviesList.filter((m) => (m.mediaType || "movie") === "movie").length;
   const tvCount = moviesList.filter((m) => m.mediaType === "tv").length;
 
-  // Progress stats
   const totalCount = moviesList.length;
   const watchedCount = moviesList.filter((m) => myWatchedMap.has(m.id)).length;
   const remainingCount = totalCount - watchedCount;
   const percent = totalCount > 0 ? Math.round((watchedCount / totalCount) * 100) : 0;
   const isComplete = totalCount > 0 && percent === 100;
 
-  // Sorted and filtered movies
   const displayedMovies = useMemo(() => {
     let list = [...moviesList];
 
@@ -186,18 +182,20 @@ export function CollectionDetailClient({
   if (!activeCollection) {
     return (
       <div className="max-w-xl mx-auto px-4 py-20 text-center space-y-4">
-        <div className="w-16 h-16 rounded-3xl bg-slate-900 border border-slate-800 flex items-center justify-center mx-auto text-slate-500">
-          <Layers className="w-8 h-8" />
+        <div className="w-16 h-16 rounded-2xl bg-card border border-border flex items-center justify-center mx-auto text-muted-foreground">
+          <Layers className="w-8 h-8" aria-hidden="true" />
         </div>
-        <h2 className="text-2xl font-black text-white">Kollektion wird geladen oder ist privat</h2>
-        <p className="text-sm text-slate-400">
+        <h2 className="text-2xl font-black text-foreground">
+          Kollektion wird geladen oder ist privat
+        </h2>
+        <p className="text-sm text-muted-foreground">
           Falls es sich um eine private oder für Freunde geteilte Kollektion handelt, logge dich bitte ein.
         </p>
         <Link
           href="/collections"
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-amber-500 text-black font-bold text-xs"
+          className="min-h-[44px] sm:min-h-0 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground font-bold text-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
-          <ArrowLeft className="w-4 h-4" />
+          <ArrowLeft className="w-4 h-4" aria-hidden="true" />
           <span>Zurück zu den Kollektionen</span>
         </Link>
       </div>
@@ -206,16 +204,38 @@ export function CollectionDetailClient({
 
   const isCustom = Boolean(customCollection);
   const isMine =
-    customCollection &&
-    ((myId && customCollection.ownerId === myId) ||
-      (myName && customCollection.ownerName.toLowerCase() === myName.toLowerCase()));
+    Boolean(customCollection) &&
+    isCurrentUserMatch(currentUser, {
+      userId: customCollection?.ownerId,
+      userName: customCollection?.ownerName,
+    });
   const hasUpvoted =
     customCollection && myId ? customCollection.upvoterIds.includes(myId) : false;
 
-  const handleToggleWatched = (movie: CollectionMovie, e: React.MouseEvent) => {
-    e.stopPropagation();
+  const activeFilterCount =
+    (filterMode !== "all" ? 1 : 0) +
+    (selectedSubGroup !== "ALL" ? 1 : 0) +
+    (mediaTypeFilter !== "ALL" ? 1 : 0) +
+    (sortBy !== "custom_order" ? 1 : 0);
+
+  const filterSummaryParts: string[] = [];
+  if (filterMode === "unwatched") filterSummaryParts.push("Ungesehen");
+  else if (filterMode === "watched") filterSummaryParts.push("Gesehen");
+  else filterSummaryParts.push("Alle Titel");
+  if (mediaTypeFilter === "movie") filterSummaryParts.push("Filme");
+  else if (mediaTypeFilter === "tv") filterSummaryParts.push("Serien");
+  if (selectedSubGroup !== "ALL") filterSummaryParts.push(selectedSubGroup);
+
+  const resetFilters = () => {
+    setFilterMode("all");
+    setSelectedSubGroup("ALL");
+    setMediaTypeFilter("ALL");
+    setSortBy("custom_order");
+  };
+
+  const handleToggleWatched = (movie: CollectionMovie) => {
     if (!session) {
-      showToast("Bitte logge dich ein, um Filme als gesehen zu markieren!", {
+      showToast("Bitte logge dich ein, um Filme als gesehen zu markieren.", {
         type: "info",
         actionLabel: "Einloggen",
         actionHref: "/login",
@@ -234,10 +254,9 @@ export function CollectionDetailClient({
     });
   };
 
-  const handleToggleWatchlist = async (movie: CollectionMovie, e: React.MouseEvent) => {
-    e.stopPropagation();
+  const handleToggleWatchlist = async (movie: CollectionMovie) => {
     if (!session) {
-      showToast("Bitte logge dich ein, um Filme auf deiner Watchlist zu speichern!", {
+      showToast("Bitte logge dich ein, um Filme auf deiner Watchlist zu speichern.", {
         type: "info",
         actionLabel: "Einloggen",
         actionHref: "/login",
@@ -259,7 +278,7 @@ export function CollectionDetailClient({
     e.preventDefault();
     if (!customCollection || !commentText.trim() || submittingComment) return;
     if (!session) {
-      showToast("Bitte logge dich ein, um zu kommentieren!", {
+      showToast("Bitte logge dich ein, um zu kommentieren.", {
         type: "info",
         actionLabel: "Einloggen",
         actionHref: "/login",
@@ -273,30 +292,30 @@ export function CollectionDetailClient({
   };
 
   return (
-    <div className="min-h-screen bg-[#07090e] text-slate-100 pb-24">
-      {/* Hero Header with Backdrop */}
-      <div className="relative border-b border-slate-800/80 bg-slate-950 overflow-hidden">
+    <div className="min-h-screen bg-background text-foreground pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-24">
+      {/* Editorial Hero Header with Dual-Theme Backdrop Fade */}
+      <div className="relative border-b border-border bg-card overflow-hidden">
         {activeCollection.backdropPath && (
-          <div className="absolute inset-0 z-0">
+          <div className="absolute inset-0 z-0 pointer-events-none">
             <Image
               src={`https://image.tmdb.org/t/p/w1280${activeCollection.backdropPath}`}
-              alt={activeCollection.name}
+              alt=""
               fill
               priority
-              className="object-cover opacity-25 filter blur-xs"
+              className="object-cover opacity-15 dark:opacity-25 blur-[2px]"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#07090e] via-[#07090e]/80 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-background via-background/85 to-background/45" />
           </div>
         )}
 
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-10">
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 pb-8 sm:pb-10">
           {/* Top navigation & edit button */}
           <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
             <Link
               href="/collections"
-              className="inline-flex items-center gap-2 text-xs font-semibold text-slate-400 hover:text-white transition px-3 py-1.5 rounded-xl bg-slate-900/60 border border-slate-800/80 backdrop-blur-md"
+              className="min-h-[44px] sm:min-h-0 inline-flex items-center gap-2 text-xs font-semibold text-muted-foreground hover:text-foreground transition px-3.5 py-2 sm:py-1.5 rounded-xl bg-card/85 border border-border hover:border-border-strong backdrop-blur-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
+              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Zurück zu allen Kollektionen</span>
             </Link>
 
@@ -304,9 +323,9 @@ export function CollectionDetailClient({
               <button
                 type="button"
                 onClick={() => setIsAddOfficialMovieOpen(true)}
-                className="min-h-[44px] sm:min-h-0 inline-flex items-center gap-1.5 px-3.5 py-2 sm:py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black transition cursor-pointer"
+                className="min-h-[44px] sm:min-h-0 inline-flex items-center gap-1.5 px-3.5 py-2 sm:py-1.5 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-bold transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
-                <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+                <Plus className="w-3.5 h-3.5 stroke-[2.5]" aria-hidden="true" />
                 <span>Film / Serie hinzufügen</span>
               </button>
             )}
@@ -315,9 +334,9 @@ export function CollectionDetailClient({
               <button
                 type="button"
                 onClick={() => setIsEditModalOpen(true)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-xs font-bold transition cursor-pointer"
+                className="min-h-[44px] sm:min-h-0 inline-flex items-center gap-1.5 px-3.5 py-2 sm:py-1.5 rounded-xl bg-primary-soft hover:bg-primary/20 border border-primary/35 text-primary-text text-xs font-bold transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
-                <Edit3 className="w-3.5 h-3.5" />
+                <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Kollektion bearbeiten</span>
               </button>
             )}
@@ -328,9 +347,9 @@ export function CollectionDetailClient({
             isAdmin &&
             customCollection.visibility === "PUBLIC" &&
             customCollection.approvalStatus === "PENDING" && (
-              <div className="mb-6 p-4 rounded-2xl bg-amber-950/50 border border-amber-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5 text-xs sm:text-sm text-amber-200 font-bold">
-                  <ShieldCheck className="w-5 h-5 text-amber-400 flex-shrink-0" />
+              <div className="mb-6 p-4 rounded-2xl bg-card border border-primary/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5 text-xs sm:text-sm text-foreground font-bold">
+                  <ShieldCheck className="w-5 h-5 text-primary-text flex-shrink-0" aria-hidden="true" />
                   <span>
                     @{customCollection.ownerName} möchte diese Kollektion öffentlich mit allen teilen. Jetzt freigeben?
                   </span>
@@ -342,77 +361,80 @@ export function CollectionDetailClient({
                       await approveCustomCollection(customCollection.id, "REJECTED");
                       showToast("Öffentliche Freigabe abgelehnt.", { type: "info" });
                     }}
-                    className="min-h-[44px] sm:min-h-0 px-3 py-2 sm:py-1.5 rounded-xl bg-rose-950 hover:bg-rose-900 text-rose-300 text-xs font-bold border border-rose-500/30 flex items-center gap-1 transition cursor-pointer"
+                    className="min-h-[44px] sm:min-h-0 px-3 py-2 sm:py-1.5 rounded-xl bg-card hover:bg-rose-500/10 text-rose-700 dark:text-rose-300 text-xs font-bold border border-rose-500/35 flex items-center gap-1 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
-                    <X className="w-3.5 h-3.5" />
+                    <X className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Ablehnen</span>
                   </button>
                   <button
                     type="button"
                     onClick={async () => {
                       await approveCustomCollection(customCollection.id, "APPROVED");
-                      showToast("Kollektion ist jetzt für alle freigegeben!", { type: "success" });
+                      showToast("Kollektion ist jetzt für alle freigegeben.", { type: "success" });
                     }}
-                    className="min-h-[44px] sm:min-h-0 px-4 py-2 sm:py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black flex items-center gap-1 transition cursor-pointer"
+                    className="min-h-[44px] sm:min-h-0 px-4 py-2 sm:py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
-                    <Check className="w-3.5 h-3.5 stroke-[3]" />
-                    <span>Freigeben (Approve)</span>
+                    <Check className="w-3.5 h-3.5 stroke-[2.5]" aria-hidden="true" />
+                    <span>Freigeben</span>
                   </button>
                 </div>
               </div>
             )}
 
-          {/* Admin Promote-to-Official Bar for Public User Collections */}
-          {customCollection && isAdmin && customCollection.visibility === "PUBLIC" && (() => {
-            const officialCat = normalizeOfficialCategory(customCollection.officialCategory);
-            return (
-              <div className="mb-6 p-4 rounded-2xl bg-slate-900/85 border border-purple-500/30 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                <div className="space-y-0.5">
-                  <div className="flex items-center gap-2 text-xs sm:text-sm font-black text-white">
-                    <Sparkles className="w-4 h-4 text-amber-400 shrink-0" />
-                    <span>
+          {/* Admin Promote-to-Official Bar */}
+          {customCollection &&
+            isAdmin &&
+            customCollection.visibility === "PUBLIC" &&
+            (() => {
+              const officialCat = normalizeOfficialCategory(customCollection.officialCategory);
+              return (
+                <div className="mb-6 p-4 rounded-2xl bg-card border border-border flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                  <div className="space-y-0.5">
+                    <div className="flex items-center gap-2 text-xs sm:text-sm font-black text-foreground">
+                      <Award className="w-4 h-4 text-primary-text shrink-0" aria-hidden="true" />
+                      <span>
+                        {officialCat
+                          ? `Offizielle Kollektion (${OFFICIAL_CATEGORY_META[officialCat].longLabel})`
+                          : "In Offizielle Listen aufnehmen"}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-muted-foreground">
                       {officialCat
-                        ? `Offizielle Kollektion (${OFFICIAL_CATEGORY_META[officialCat].longLabel})`
-                        : "In Offizielle Listen aufnehmen (Promoten)"}
-                    </span>
+                        ? `@${customCollection.ownerName} kann diese Liste weiterhin bearbeiten.`
+                        : `Beim Aufnehmen erhält @${customCollection.ownerName} eine E-Mail-Benachrichtigung und behält Bearbeitungsrechte.`}
+                    </p>
                   </div>
-                  <p className="text-[11px] text-slate-400">
-                    {officialCat
-                      ? `@${customCollection.ownerName} kann diese Liste weiterhin bearbeiten.`
-                      : `Beim Aufnehmen erhält @${customCollection.ownerName} eine E-Mail-Benachrichtigung und behält Bearbeitungsrechte für diese Liste.`}
-                  </p>
+                  <OfficialPromoteButtons
+                    collectionId={customCollection.id}
+                    currentCategory={officialCat}
+                    promotingId={promotingId}
+                    onPromote={handlePromote}
+                    variant="detail"
+                  />
                 </div>
-                <OfficialPromoteButtons
-                  collectionId={customCollection.id}
-                  currentCategory={officialCat}
-                  promotingId={promotingId}
-                  onPromote={handlePromote}
-                  variant="detail"
-                />
-              </div>
-            );
-          })()}
+              );
+            })()}
 
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
             <div className="max-w-3xl">
               <div className="flex flex-wrap items-center gap-2 mb-3">
                 {customCollection ? (
                   <>
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider backdrop-blur-md bg-emerald-950/70 border border-emerald-500/40 text-emerald-300">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-primary-soft border border-primary/30 text-primary-text">
                       <span>{customCollection.emoji}</span>
                       <span>Kollektion von @{customCollection.ownerName}</span>
                     </span>
 
                     {customCollection.visibility === "PRIVATE" && (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-slate-900 border border-slate-700 text-slate-300">
-                        <Lock className="w-3 h-3" />
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-muted border border-border text-muted-foreground">
+                        <Lock className="w-3 h-3" aria-hidden="true" />
                         <span>Privat (Nur für dich)</span>
                       </span>
                     )}
 
                     {customCollection.visibility === "FRIENDS" && (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-950/80 border border-indigo-500/40 text-indigo-300">
-                        <Users className="w-3 h-3" />
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-muted border border-border text-foreground">
+                        <Users className="w-3 h-3 text-primary-text" aria-hidden="true" />
                         <span>
                           {customCollection.targetType === "CUSTOM" &&
                           customCollection.targetNames?.length
@@ -422,84 +444,72 @@ export function CollectionDetailClient({
                       </span>
                     )}
 
-                    {customCollection.visibility === "PUBLIC" && (() => {
-                      const officialCat = normalizeOfficialCategory(customCollection.officialCategory);
-                      return (
-                        <span
-                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold border ${
-                            officialCat === "franchise"
-                              ? "bg-purple-950/80 border-purple-400/50 text-purple-200"
-                              : officialCat === "director"
-                              ? "bg-sky-950/80 border-sky-400/50 text-sky-200"
-                              : customCollection.approvalStatus === "APPROVED"
-                              ? "bg-purple-950/80 border-purple-500/40 text-purple-300"
-                              : "bg-amber-950/80 border-amber-500/40 text-amber-300"
-                          }`}
-                        >
-                          {officialCat ? (
-                            <>
-                              <Sparkles className="w-3 h-3 text-amber-300" />
-                              <span>{OFFICIAL_CATEGORY_META[officialCat].badgeLabel}</span>
-                            </>
-                          ) : customCollection.approvalStatus === "APPROVED" ? (
-                            <>
-                              <Globe className="w-3 h-3" />
-                              <span>Öffentlich (Freigegeben)</span>
-                            </>
-                          ) : (
-                            <>
-                              <Clock className="w-3 h-3" />
-                              <span>Wartet auf Lukas&apos; Freigabe</span>
-                            </>
-                          )}
-                        </span>
-                      );
-                    })()}
+                    {customCollection.visibility === "PUBLIC" &&
+                      (() => {
+                        const officialCat = normalizeOfficialCategory(
+                          customCollection.officialCategory
+                        );
+                        return (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-muted border border-border text-foreground">
+                            {officialCat ? (
+                              <>
+                                <Award className="w-3 h-3 text-primary-text" aria-hidden="true" />
+                                <span>{OFFICIAL_CATEGORY_META[officialCat].badgeLabel}</span>
+                              </>
+                            ) : customCollection.approvalStatus === "APPROVED" ? (
+                              <>
+                                <Globe className="w-3 h-3 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                                <span>Öffentlich (Freigegeben)</span>
+                              </>
+                            ) : (
+                              <>
+                                <Clock className="w-3 h-3 text-primary-text" aria-hidden="true" />
+                                <span>Wartet auf Freigabe</span>
+                              </>
+                            )}
+                          </span>
+                        );
+                      })()}
                   </>
                 ) : (
-                  <span
-                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider backdrop-blur-md border ${
-                      activeCollection.category === "franchise"
-                        ? "bg-purple-950/70 border-purple-500/40 text-purple-300"
-                        : "bg-sky-950/70 border-sky-500/40 text-sky-300"
-                    }`}
-                  >
-                    <Layers className="w-3.5 h-3.5" />
-                    {activeCollection.category === "franchise"
-                      ? "Universum / Filmreihe"
-                      : "Regisseur-Sammlung"}
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-primary-soft border border-primary/30 text-primary-text">
+                    <Layers className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>
+                      {activeCollection.category === "franchise"
+                        ? "Universum / Filmreihe"
+                        : "Regisseur-Sammlung"}
+                    </span>
                   </span>
                 )}
-                <span className="text-xs text-slate-400">•</span>
-                <span className="text-xs font-bold text-slate-300">{totalCount} Titel</span>
+                <span className="text-xs text-muted-foreground" aria-hidden="true">·</span>
+                <span className="text-xs font-bold text-foreground tabular-nums">{totalCount} Titel</span>
               </div>
 
-              <h1 className="text-3xl sm:text-5xl font-black text-white tracking-tight leading-tight">
+              <h1 className="text-3xl sm:text-5xl font-black text-foreground tracking-tight leading-tight">
                 {customCollection ? `${customCollection.emoji} ` : ""}
                 {activeCollection.name}
               </h1>
               {activeCollection.tagline && (
-                <p className="mt-2 text-base text-amber-400/90 font-medium italic">
-                  &quot;{activeCollection.tagline}&quot;
+                <p className="mt-2 text-base text-primary-text font-medium italic">
+                  &ldquo;{activeCollection.tagline}&rdquo;
                 </p>
               )}
-              <p className="mt-3 text-sm text-slate-300 leading-relaxed max-w-2xl">
+              <p className="mt-3 text-sm text-muted-foreground leading-relaxed max-w-2xl">
                 {activeCollection.description}
               </p>
 
-              {/* Like & Comment Quick Buttons for Custom Collections */}
               {customCollection && (
-                <div className="flex flex-wrap items-center gap-3 mt-5">
+                <div className="flex flex-wrap items-center gap-2.5 mt-5">
                   <button
                     type="button"
                     onClick={() => upvoteCustomCollection(customCollection.id)}
-                    className={`px-4 py-2 rounded-2xl text-xs font-bold flex items-center gap-2 border transition cursor-pointer ${
+                    className={`min-h-[44px] sm:min-h-0 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 border transition cursor-pointer tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                       hasUpvoted
-                        ? "bg-rose-500 text-white border-rose-400 shadow-lg shadow-rose-500/20"
-                        : "bg-slate-900/80 hover:bg-slate-800 text-slate-200 border-slate-700"
+                        ? "bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/40"
+                        : "bg-card hover:bg-muted text-foreground border-border"
                     }`}
                   >
-                    <Heart className={`w-4 h-4 ${hasUpvoted ? "fill-white" : ""}`} />
+                    <Heart className={`w-4 h-4 ${hasUpvoted ? "fill-current" : ""}`} aria-hidden="true" />
                     <span>
                       {hasUpvoted ? "Gefällt dir" : "Kollektion liken"} ({customCollection.upvoterIds.length})
                     </span>
@@ -507,75 +517,74 @@ export function CollectionDetailClient({
 
                   <a
                     href="#comments"
-                    className="px-4 py-2 rounded-2xl text-xs font-bold flex items-center gap-2 bg-slate-900/80 hover:bg-slate-800 text-slate-200 border border-slate-700 transition"
+                    className="min-h-[44px] sm:min-h-0 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 bg-card hover:bg-muted text-foreground border border-border transition tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
-                    <MessageSquare className="w-4 h-4 text-emerald-400" />
+                    <MessageSquare className="w-4 h-4 text-primary-text" aria-hidden="true" />
                     <span>Kommentare ({customCollection.comments.length})</span>
                   </a>
                 </div>
               )}
             </div>
 
-            {/* Giant Progress Card */}
-            <div className="p-5 sm:p-6 rounded-3xl bg-slate-900/90 border border-slate-800/90 shadow-2xl backdrop-blur-xl w-full lg:w-96 lg:flex-shrink-0">
-              <div className="flex items-center justify-between mb-3">
+            {/* Clean Editorial Progress Card (no nested box-in-box, no glow) */}
+            <div className="p-5 rounded-2xl bg-card border border-border shadow-xs w-full lg:w-96 lg:flex-shrink-0 space-y-3">
+              <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   {isComplete ? (
-                    <Trophy className="w-5 h-5 text-emerald-400" />
+                    <Trophy className="w-5 h-5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
                   ) : (
-                    <Sparkles className="w-5 h-5 text-amber-400" />
+                    <TrendingUp className="w-5 h-5 text-primary-text" aria-hidden="true" />
                   )}
-                  <h3 className="text-sm font-bold text-white">Dein Fortschritt</h3>
+                  <h2 className="text-sm font-bold text-foreground">Dein Fortschritt</h2>
                 </div>
                 <span
-                  className={`text-2xl font-black font-mono ${
+                  className={`text-2xl font-black tabular-nums ${
                     isComplete
-                      ? "text-emerald-400"
+                      ? "text-emerald-700 dark:text-emerald-400"
                       : percent > 0
-                      ? "text-amber-400"
-                      : "text-slate-500"
+                      ? "text-primary-text"
+                      : "text-muted-foreground"
                   }`}
                 >
                   {percent}%
                 </span>
               </div>
 
-              {/* Progress Bar */}
-              <div className="w-full h-3.5 bg-slate-800 rounded-full overflow-hidden p-0.5 border border-slate-700/60 shadow-inner">
+              <div className="w-full h-2.5 bg-muted rounded-full overflow-hidden">
                 <div
                   className={`h-full rounded-full transition-all duration-700 ${
                     isComplete
-                      ? "bg-gradient-to-r from-emerald-500 via-emerald-400 to-teal-300 shadow-lg shadow-emerald-500/50"
+                      ? "bg-emerald-600 dark:bg-emerald-500"
                       : percent > 0
-                      ? "bg-gradient-to-r from-amber-500 to-amber-300 shadow-md shadow-amber-500/30"
+                      ? "bg-primary"
                       : "bg-transparent"
                   }`}
                   style={{ width: `${percent}%` }}
                 />
               </div>
 
-              {/* Sub stats */}
-              <div className="flex items-center justify-between text-xs text-slate-300 mt-3 pt-3 border-t border-slate-800/80 font-medium">
+              <div className="flex items-center justify-between text-xs text-muted-foreground pt-1 font-medium tabular-nums">
                 <span>
-                  <strong className="text-white">{watchedCount}</strong> von {totalCount} gesehen
+                  <strong className="text-foreground">{watchedCount}</strong> von {totalCount} gesehen
                 </span>
                 <span>
                   {isComplete ? (
-                    <span className="text-emerald-400 font-bold">100% komplett! 🏆</span>
+                    <span className="text-emerald-700 dark:text-emerald-400 font-bold">
+                      100% komplett
+                    </span>
                   ) : (
                     <span>
-                      Noch <strong>{remainingCount}</strong> übrig
+                      Noch <strong className="text-foreground">{remainingCount}</strong> übrig
                     </span>
                   )}
                 </span>
               </div>
 
-              {/* Motivation quote */}
-              <p className="text-[11px] text-slate-400 mt-2.5 bg-slate-950/60 p-2.5 rounded-xl border border-slate-800/60 leading-tight">
+              <p className="text-xs text-muted-foreground pt-2.5 border-t border-border leading-relaxed">
                 {isComplete
-                  ? "Meisterleistung! Du hast jeden einzelnen Titel dieser Kollektion gesehen."
+                  ? "Du hast jeden einzelnen Titel dieser Kollektion gesehen."
                   : watchedCount > 0
-                  ? `Stark! Dir fehlen nur noch ${remainingCount} Titel bis zur Komplettierung.`
+                  ? `Dir fehlen noch ${remainingCount} Titel bis zur Komplettierung.`
                   : "Du hast noch keinen Titel dieser Kollektion als gesehen markiert."}
               </p>
             </div>
@@ -583,145 +592,158 @@ export function CollectionDetailClient({
         </div>
       </div>
 
-      {/* Filter and Sorting Toolbar */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 space-y-4">
-        {/* Row 1: Status Filter & Media Type & Sort */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 p-2.5 rounded-2xl bg-slate-900/60 border border-slate-800">
-          <div className="flex flex-wrap items-center gap-2 min-w-0">
-            {/* Status Filter */}
-            <div className="flex items-center gap-1 overflow-x-auto scrollbar-none max-w-full">
-              <button
-                type="button"
-                onClick={() => setFilterMode("all")}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap flex-shrink-0 ${
-                  filterMode === "all"
-                    ? "bg-amber-500 text-black shadow"
-                    : "text-slate-400 hover:text-white"
-                }`}
-              >
-                Alle ({totalCount})
-              </button>
-              <button
-                type="button"
-                onClick={() => setFilterMode("unwatched")}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap flex-shrink-0 ${
-                  filterMode === "unwatched"
-                    ? "bg-amber-500 text-black shadow"
-                    : "text-slate-400 hover:text-white"
-                }`}
-              >
-                ⏳ Ungesehen ({remainingCount})
-              </button>
-              <button
-                type="button"
-                onClick={() => setFilterMode("watched")}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap flex-shrink-0 ${
-                  filterMode === "watched"
-                    ? "bg-emerald-500 text-black shadow"
-                    : "text-slate-400 hover:text-white"
-                }`}
-              >
-                ✓ Gesehen ({watchedCount})
-              </button>
+      {/* Filter and Sorting Toolbar (collapsible via MobileFilterBar on < md) */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 sm:mt-8 space-y-5">
+        <MobileFilterBar
+          summary={filterSummaryParts.join(" · ")}
+          activeCount={activeFilterCount}
+          resultLabel={`${displayedMovies.length} Titel`}
+          onReset={resetFilters}
+        >
+          <div className="space-y-3">
+            {/* Row 1: Status Filter & Media Type & Sort */}
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-2.5 rounded-2xl bg-card border border-border">
+              <div className="flex flex-wrap items-center gap-2 min-w-0">
+                <div className="flex items-center gap-1 overflow-x-auto scrollbar-none scroll-fade-x max-w-full">
+                  <button
+                    type="button"
+                    onClick={() => setFilterMode("all")}
+                    className={`min-h-[44px] sm:min-h-0 px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap flex-shrink-0 cursor-pointer tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                      filterMode === "all"
+                        ? "bg-primary text-primary-foreground shadow-xs"
+                        : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                    }`}
+                  >
+                    Alle ({totalCount})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setFilterMode("unwatched")}
+                    className={`min-h-[44px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap flex-shrink-0 cursor-pointer tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                      filterMode === "unwatched"
+                        ? "bg-primary text-primary-foreground shadow-xs"
+                        : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                    }`}
+                  >
+                    <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Ungesehen ({remainingCount})</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setFilterMode("watched")}
+                    className={`min-h-[44px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap flex-shrink-0 cursor-pointer tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                      filterMode === "watched"
+                        ? "bg-emerald-600 text-white shadow-xs"
+                        : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                    }`}
+                  >
+                    <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Gesehen ({watchedCount})</span>
+                  </button>
+                </div>
+
+                {hasTvSeries && (
+                  <div className="flex items-center gap-1 sm:pl-2 sm:border-l sm:border-border overflow-x-auto scrollbar-none scroll-fade-x max-w-full">
+                    <button
+                      type="button"
+                      onClick={() => setMediaTypeFilter("ALL")}
+                      className={`min-h-[44px] sm:min-h-0 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                        mediaTypeFilter === "ALL"
+                          ? "bg-muted text-foreground border border-border-strong"
+                          : "text-muted-foreground hover:text-foreground border border-transparent"
+                      }`}
+                    >
+                      Alles
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setMediaTypeFilter("movie")}
+                      className={`min-h-[44px] sm:min-h-0 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1 cursor-pointer tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                        mediaTypeFilter === "movie"
+                          ? "bg-primary-soft text-primary-text border border-primary/40"
+                          : "text-muted-foreground hover:text-foreground border border-transparent"
+                      }`}
+                    >
+                      <Film className="w-3 h-3" aria-hidden="true" />
+                      <span>Filme ({movieCount})</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setMediaTypeFilter("tv")}
+                      className={`min-h-[44px] sm:min-h-0 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1 cursor-pointer tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                        mediaTypeFilter === "tv"
+                          ? "bg-primary-soft text-primary-text border border-primary/40"
+                          : "text-muted-foreground hover:text-foreground border border-transparent"
+                      }`}
+                    >
+                      <Tv className="w-3 h-3" aria-hidden="true" />
+                      <span>Serien ({tvCount})</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              <div className="flex items-center gap-2 sm:pr-1">
+                <label htmlFor="collection-sort" className="text-xs text-muted-foreground whitespace-nowrap">
+                  Sortieren:
+                </label>
+                <select
+                  id="collection-sort"
+                  value={sortBy}
+                  onChange={(e) =>
+                    setSortBy(e.target.value as "custom_order" | "year_asc" | "rating_desc")
+                  }
+                  className="min-h-[44px] sm:min-h-0 flex-1 sm:flex-initial bg-input border border-border rounded-xl px-3 py-1.5 text-xs text-foreground cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:border-primary"
+                >
+                  <option value="custom_order">Reihenfolge der Kollektion</option>
+                  <option value="year_asc">Chronologisch (Erscheinungsjahr)</option>
+                  <option value="rating_desc">Höchstbewertet (TMDB / IMDb)</option>
+                </select>
+              </div>
             </div>
 
-            {/* Optional Type Filter for collections with series */}
-            {hasTvSeries && (
-              <div className="flex items-center gap-1 sm:pl-2 sm:border-l sm:border-slate-800 overflow-x-auto scrollbar-none max-w-full">
+            {/* Row 2: SubGroup Pills */}
+            {availableSubGroups.length > 0 && (
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none scroll-fade-x">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground pr-2 flex-shrink-0">
+                  <Filter className="w-3.5 h-3.5 text-primary-text" aria-hidden="true" />
+                  <span>{activeCollection.subGroupLabel || "Filter"}:</span>
+                </div>
+
                 <button
                   type="button"
-                  onClick={() => setMediaTypeFilter("ALL")}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition ${
-                    mediaTypeFilter === "ALL"
-                      ? "bg-slate-700 text-white"
-                      : "text-slate-400 hover:text-white"
+                  onClick={() => setSelectedSubGroup("ALL")}
+                  className={`min-h-[44px] sm:min-h-0 px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap cursor-pointer tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                    selectedSubGroup === "ALL"
+                      ? "bg-primary-soft text-primary-text border border-primary/40"
+                      : "bg-card border border-border text-muted-foreground hover:text-foreground"
                   }`}
                 >
-                  Alles
+                  Alle ({totalCount})
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setMediaTypeFilter("movie")}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition flex items-center gap-1 ${
-                    mediaTypeFilter === "movie"
-                      ? "bg-amber-500/20 text-amber-300 border border-amber-500/40"
-                      : "text-slate-400 hover:text-white"
-                  }`}
-                >
-                  <Film className="w-3 h-3" />
-                  <span>Filme ({movieCount})</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setMediaTypeFilter("tv")}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition flex items-center gap-1 ${
-                    mediaTypeFilter === "tv"
-                      ? "bg-sky-500/20 text-sky-300 border border-sky-500/40"
-                      : "text-slate-400 hover:text-white"
-                  }`}
-                >
-                  <Tv className="w-3 h-3" />
-                  <span>Serien ({tvCount})</span>
-                </button>
+
+                {availableSubGroups.map(({ name, count }) => (
+                  <button
+                    key={name}
+                    type="button"
+                    onClick={() => setSelectedSubGroup(name)}
+                    className={`min-h-[44px] sm:min-h-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition whitespace-nowrap cursor-pointer tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                      selectedSubGroup === name
+                        ? "bg-primary-soft text-primary-text border border-primary/40 font-bold"
+                        : "bg-card border border-border text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    <span>{name}</span>
+                    <span className="text-[10px] opacity-75">({count})</span>
+                  </button>
+                ))}
               </div>
             )}
           </div>
+        </MobileFilterBar>
 
-          {/* Sort Selector */}
-          <div className="flex items-center gap-2 pr-2">
-            <span className="text-xs text-slate-400">Sortieren:</span>
-            <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as any)}
-              className="bg-slate-950 border border-slate-700/80 rounded-xl px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-amber-400"
-            >
-              <option value="custom_order">Reihenfolge der Kollektion</option>
-              <option value="year_asc">Chronologisch (Erscheinungsjahr)</option>
-              <option value="rating_desc">Höchstbewertet (TMDB / IMDb)</option>
-            </select>
-          </div>
-        </div>
-
-        {/* Row 2: SubGroup Pills */}
-        {availableSubGroups.length > 0 && (
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-slate-400 pr-2 flex-shrink-0">
-              <Filter className="w-3.5 h-3.5 text-amber-400" />
-              <span>{activeCollection.subGroupLabel || "Filter"}:</span>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setSelectedSubGroup("ALL")}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap ${
-                selectedSubGroup === "ALL"
-                  ? "bg-amber-500/20 text-amber-300 border border-amber-500/40"
-                  : "bg-slate-900 border border-slate-800 text-slate-400 hover:text-white"
-              }`}
-            >
-              Alle ({totalCount})
-            </button>
-
-            {availableSubGroups.map(({ name, count }) => (
-              <button
-                key={name}
-                type="button"
-                onClick={() => setSelectedSubGroup(name)}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition whitespace-nowrap ${
-                  selectedSubGroup === name
-                    ? "bg-amber-500/20 text-amber-300 border border-amber-500/40"
-                    : "bg-slate-900 border border-slate-800 text-slate-400 hover:text-white"
-                }`}
-              >
-                <span>{name}</span>
-                <span className="text-[10px] font-mono text-slate-500">({count})</span>
-              </button>
-            ))}
-          </div>
-        )}
-
-        {/* Movies Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-6 pt-2">
+        {/* Movies Grid — Keyboard-accessible semantic <article> + primary <button> + sibling quick actions */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5 pt-1">
           {displayedMovies.map((movie, idx) => {
             const watchedData = myWatchedMap.get(movie.id);
             const isWatched = myWatchedMap.has(movie.id);
@@ -729,194 +751,194 @@ export function CollectionDetailClient({
             const isTv = movie.mediaType === "tv";
 
             return (
-              <div
+              <article
                 key={`${movie.mediaType || "movie"}_${movie.id}`}
-                onClick={() =>
-                  openMediaModal({
-                    id: movie.id,
-                    mediaType: movie.mediaType || "movie",
-                    title: movie.title,
-                    posterPath: movie.posterPath,
-                  })
-                }
-                className="group relative cursor-pointer flex flex-col rounded-2xl overflow-hidden bg-slate-900/60 border border-slate-800/80 hover:border-amber-500/40 hover:-translate-y-1.5 transition duration-300 shadow-md hover:shadow-2xl"
+                className="group flex flex-col rounded-2xl overflow-hidden bg-card border border-border hover:border-primary/40 transition duration-200 shadow-xs hover:shadow-md"
               >
-                {/* Poster Container */}
-                <div className="relative aspect-[2/3] w-full bg-slate-950 overflow-hidden">
-                  {movie.posterPath ? (
-                    <Image
-                      src={`https://image.tmdb.org/t/p/w500${movie.posterPath}`}
-                      alt={movie.title}
-                      fill
-                      sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
-                      className="object-cover group-hover:scale-105 transition duration-500 ease-out"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex flex-col items-center justify-center p-4 text-center text-slate-600">
-                      {isTv ? <Tv className="w-8 h-8 mb-2" /> : <Film className="w-8 h-8 mb-2" />}
-                      <span className="text-xs">{movie.title}</span>
-                    </div>
-                  )}
+                <button
+                  type="button"
+                  onClick={() =>
+                    openMediaModal({
+                      id: movie.id,
+                      mediaType: movie.mediaType || "movie",
+                      title: movie.title,
+                      posterPath: movie.posterPath,
+                    })
+                  }
+                  className="flex-1 flex flex-col text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
+                >
+                  {/* Poster Container */}
+                  <div className="relative aspect-[2/3] w-full bg-muted overflow-hidden">
+                    {movie.posterPath ? (
+                      <Image
+                        src={`https://image.tmdb.org/t/p/w500${movie.posterPath}`}
+                        alt={movie.title}
+                        fill
+                        sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
+                        className="object-cover group-hover:scale-105 transition duration-500 ease-out"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex flex-col items-center justify-center p-4 text-center text-muted-foreground">
+                        {isTv ? (
+                          <Tv className="w-8 h-8 mb-2" aria-hidden="true" />
+                        ) : (
+                          <Film className="w-8 h-8 mb-2" aria-hidden="true" />
+                        )}
+                        <span className="text-xs">{movie.title}</span>
+                      </div>
+                    )}
 
-                  {/* Gradient overlay */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-60 group-hover:opacity-40 transition" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent opacity-60 group-hover:opacity-40 transition" />
 
-                  {/* Order index */}
-                  <div className="absolute top-2.5 left-2.5 bg-black/75 backdrop-blur-md px-2 py-0.5 rounded-md border border-white/10 text-[10px] font-black text-amber-400 font-mono">
-                    #{idx + 1}
+                    <span className="absolute top-2 left-2 bg-black/75 backdrop-blur-md px-2 py-0.5 rounded-md border border-white/10 text-[10px] font-black text-amber-300 tabular-nums">
+                      #{idx + 1}
+                    </span>
+
+                    <span className="absolute top-2 right-2 flex items-center gap-1 bg-black/75 backdrop-blur-md px-2 py-0.5 rounded-md border border-white/10 text-[10px] font-bold text-amber-300 tabular-nums">
+                      <Star className="w-3 h-3 fill-amber-400 text-amber-400" aria-hidden="true" />
+                      <span>{movie.voteAverage}</span>
+                    </span>
+
+                    {isWatched && (
+                      <span className="absolute bottom-2 left-2 right-2 bg-emerald-600/95 backdrop-blur-md text-white font-bold text-[11px] py-1 px-2 rounded-lg flex items-center justify-center gap-1 shadow tabular-nums">
+                        <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>
+                          Gesehen{watchedData?.rating ? ` (${watchedData.rating}/10)` : ""}
+                        </span>
+                      </span>
+                    )}
+
+                    {!isWatched && isOnWatchlist && (
+                      <span className="absolute bottom-2 left-2 right-2 bg-primary/95 backdrop-blur-md text-primary-foreground font-bold text-[11px] py-1 px-2 rounded-lg flex items-center justify-center gap-1 shadow">
+                        <Check className="w-3.5 h-3.5 stroke-[2.5]" aria-hidden="true" />
+                        <span>Auf Merkliste</span>
+                      </span>
+                    )}
                   </div>
 
-                  {/* Rating Badge */}
-                  <div className="absolute top-2.5 right-2.5 flex items-center gap-1 bg-black/75 backdrop-blur-md px-2 py-0.5 rounded-md border border-white/10 text-[10px] font-bold text-amber-300">
-                    <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
-                    <span>{movie.voteAverage}</span>
-                  </div>
-
-                  {/* Watched / Watchlist Status Tag */}
-                  {isWatched && (
-                    <div className="absolute bottom-2.5 left-2.5 right-2.5 bg-emerald-500/90 backdrop-blur-md text-black font-bold text-xs py-1 px-2 rounded-lg flex items-center justify-center gap-1.5 shadow-lg">
-                      <Check className="w-3.5 h-3.5" />
-                      <span>Gesehen {watchedData?.rating ? `(${watchedData.rating}/10)` : "✓"}</span>
-                    </div>
-                  )}
-
-                  {!isWatched && isOnWatchlist && (
-                    <div className="absolute bottom-2.5 left-2.5 right-2.5 bg-emerald-500/95 backdrop-blur-md text-black font-black text-xs py-1 px-2 rounded-lg flex items-center justify-center gap-1.5 shadow-lg">
-                      <Check className="w-3.5 h-3.5 stroke-[2.5]" />
-                      <span>Auf deiner Merkliste</span>
-                    </div>
-                  )}
-                </div>
-
-                {/* Metadata & Quick Action Bar */}
-                <div className="p-3 flex-1 flex flex-col justify-between">
-                  <div>
-                    <h4 className="text-xs sm:text-sm font-bold text-white group-hover:text-amber-400 transition line-clamp-1 leading-snug">
+                  {/* Title & Meta */}
+                  <div className="px-3 pt-3 pb-2 w-full">
+                    <h3 className="text-xs sm:text-sm font-bold text-foreground group-hover:text-primary-text transition line-clamp-1 leading-snug">
                       {movie.title}
-                    </h4>
-                    <div className="flex items-center gap-1.5 text-[11px] text-slate-400 mt-0.5">
+                    </h3>
+                    <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground mt-0.5 tabular-nums">
                       {isTv ? (
-                        <span className="text-[10px] uppercase font-bold text-sky-400">Serie</span>
+                        <span className="text-[10px] uppercase font-bold text-primary-text">
+                          Serie
+                        </span>
                       ) : (
                         <span>{movie.releaseYear}</span>
                       )}
                       {movie.subGroup && (
                         <>
-                          <span>•</span>
-                          <span className="truncate text-slate-300 font-medium">
-                            {movie.subGroup}
-                          </span>
+                          <span aria-hidden="true">·</span>
+                          <span className="truncate font-medium">{movie.subGroup}</span>
                         </>
                       )}
                     </div>
                   </div>
+                </button>
 
-                  {/* Quick Action buttons */}
-                  <div className="flex items-center gap-1 mt-3 pt-2 border-t border-slate-800/80">
-                    <button
-                      type="button"
-                      onClick={(e) => handleToggleWatched(movie, e)}
-                      title={
-                        isWatched
-                          ? "Als ungesehen markieren"
-                          : "Als gesehen markieren & bewerten"
-                      }
-                      className={`flex-1 py-2 sm:py-1 rounded-lg text-[11px] sm:text-[10px] font-bold flex items-center justify-center gap-1 transition ${
-                        isWatched
-                          ? "bg-emerald-500 text-black shadow-sm"
-                          : "bg-slate-800 hover:bg-slate-700 text-slate-300"
-                      }`}
-                    >
-                      <Check className="w-3 h-3" />
-                      <span>{isWatched ? "Gesehen" : "Gesehen?"}</span>
-                    </button>
+                {/* Sibling Quick Action Buttons */}
+                <div className="flex items-center gap-1.5 px-3 pb-3 pt-2 border-t border-border">
+                  <button
+                    type="button"
+                    onClick={() => handleToggleWatched(movie)}
+                    title={
+                      isWatched
+                        ? "Als ungesehen markieren"
+                        : "Als gesehen markieren & bewerten"
+                    }
+                    className={`flex-1 min-h-[44px] sm:min-h-0 py-2 sm:py-1.5 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                      isWatched
+                        ? "bg-emerald-600 text-white hover:bg-emerald-500"
+                        : "bg-muted hover:bg-secondary text-foreground border border-border"
+                    }`}
+                  >
+                    <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>{isWatched ? "Gesehen" : "Gesehen?"}</span>
+                  </button>
 
-                    <button
-                      type="button"
-                      onClick={(e) => handleToggleWatchlist(movie, e)}
-                      title={isOnWatchlist ? "Von Merkliste entfernen" : "Auf Merkliste setzen"}
-                      className={`py-2 sm:py-1 px-2.5 sm:px-2 rounded-lg text-[11px] sm:text-[10px] font-bold flex items-center justify-center gap-1 transition ${
-                        isOnWatchlist
-                          ? "bg-emerald-500 text-black shadow-md shadow-emerald-500/20 ring-1 ring-emerald-400"
-                          : "bg-slate-800 hover:bg-slate-700 text-slate-300"
-                      }`}
-                    >
-                      {isOnWatchlist ? (
-                        <Check className="w-3 h-3 stroke-[2.5]" />
-                      ) : (
-                        <Plus className="w-3 h-3" />
-                      )}
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleToggleWatchlist(movie)}
+                    title={isOnWatchlist ? "Von Merkliste entfernen" : "Auf Merkliste setzen"}
+                    aria-label={isOnWatchlist ? "Von Merkliste entfernen" : "Auf Merkliste setzen"}
+                    className={`min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 py-2 sm:py-1.5 px-2.5 rounded-lg text-[11px] font-bold flex items-center justify-center transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                      isOnWatchlist
+                        ? "bg-primary text-primary-foreground hover:bg-primary-hover"
+                        : "bg-muted hover:bg-secondary text-foreground border border-border"
+                    }`}
+                  >
+                    {isOnWatchlist ? (
+                      <Check className="w-3.5 h-3.5 stroke-[2.5]" aria-hidden="true" />
+                    ) : (
+                      <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                    )}
+                  </button>
                 </div>
-              </div>
+              </article>
             );
           })}
         </div>
 
         {/* Comments & Likes Section for Custom/Friend Collections */}
         {isCustom && customCollection && (
-          <div
+          <section
             id="comments"
-            className="mt-12 p-5 sm:p-8 rounded-3xl bg-slate-900/60 border border-slate-800 space-y-6"
+            className="mt-10 p-5 sm:p-7 rounded-2xl bg-card border border-border space-y-5"
           >
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-4">
               <div>
-                <h3 className="text-lg sm:text-xl font-black text-white flex items-center gap-2">
-                  <MessageSquare className="w-5 h-5 text-emerald-400" />
-                  <span>
-                    Kommentare & Diskussion ({customCollection.comments.length})
-                  </span>
-                </h3>
-                <p className="text-xs text-slate-400 mt-0.5">
-                  Tauscht euch über die Kollektion von @{customCollection.ownerName} aus oder gebt Tipps für weitere Filme!
+                <h2 className="text-lg sm:text-xl font-black text-foreground flex items-center gap-2 tabular-nums">
+                  <MessageSquare className="w-5 h-5 text-primary-text" aria-hidden="true" />
+                  <span>Kommentare &amp; Diskussion ({customCollection.comments.length})</span>
+                </h2>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Tauscht euch über die Kollektion von @{customCollection.ownerName} aus oder gebt Tipps für weitere Titel.
                 </p>
               </div>
 
               <button
                 type="button"
                 onClick={() => upvoteCustomCollection(customCollection.id)}
-                className={`px-4 py-2 rounded-2xl text-xs font-bold flex items-center gap-2 border transition self-start cursor-pointer ${
+                className={`min-h-[44px] sm:min-h-0 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 border transition self-start cursor-pointer tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                   hasUpvoted
-                    ? "bg-rose-500 text-white border-rose-400 shadow-lg shadow-rose-500/20"
-                    : "bg-slate-950 hover:bg-slate-800 text-slate-300 border-slate-800"
+                    ? "bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/40"
+                    : "bg-muted hover:bg-secondary text-foreground border-border"
                 }`}
               >
-                <Heart className={`w-4 h-4 ${hasUpvoted ? "fill-white" : ""}`} />
+                <Heart className={`w-4 h-4 ${hasUpvoted ? "fill-current" : ""}`} aria-hidden="true" />
                 <span>{customCollection.upvoterIds.length} Likes</span>
               </button>
             </div>
 
-            {/* Comments list */}
             {customCollection.comments.length === 0 ? (
-              <div className="p-8 rounded-2xl bg-slate-950/50 border border-dashed border-slate-800 text-center text-xs text-slate-500">
-                Noch keine Kommentare zu dieser Kollektion. Schreib als Erste(r), wie dir die Auswahl von @{customCollection.ownerName} gefällt!
+              <div className="py-6 text-center text-xs text-muted-foreground">
+                Noch keine Kommentare zu dieser Kollektion. Schreib als Erste(r), wie dir die Auswahl von @{customCollection.ownerName} gefällt.
               </div>
             ) : (
-              <div className="space-y-3">
+              <div className="divide-y divide-border">
                 {customCollection.comments.map((c) => {
-                  const isMyComment =
-                    (myId && c.userId === myId) ||
-                    (myName && c.userName.toLowerCase() === myName.toLowerCase());
+                  const isMyComment = isCurrentUserMatch(currentUser, {
+                    userId: c.userId,
+                    userName: c.userName,
+                  });
 
                   return (
                     <div
                       key={c.id}
-                      className={`p-3.5 rounded-2xl border flex items-start justify-between gap-3 ${
-                        isMyComment
-                          ? "bg-emerald-950/20 border-emerald-500/30"
-                          : "bg-slate-950/80 border-slate-800"
-                      }`}
+                      className="py-3.5 first:pt-0 last:pb-0 flex items-start justify-between gap-3"
                     >
                       <div className="space-y-1 min-w-0 flex-1">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-xs font-black text-white">@{c.userName}</span>
+                          <span className="text-xs font-bold text-foreground">@{c.userName}</span>
                           {c.userId === customCollection.ownerId && (
-                            <span className="px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold border border-amber-500/30">
+                            <span className="px-1.5 py-0.5 rounded bg-primary-soft text-primary-text text-[10px] font-bold border border-primary/30">
                               Ersteller
                             </span>
                           )}
-                          <span className="text-[10px] text-slate-500">
+                          <span className="text-[11px] text-muted-foreground tabular-nums">
                             {new Date(c.createdAt).toLocaleDateString("de-DE", {
                               day: "2-digit",
                               month: "2-digit",
@@ -926,7 +948,7 @@ export function CollectionDetailClient({
                             })}
                           </span>
                         </div>
-                        <p className="text-xs sm:text-sm text-slate-200 leading-relaxed whitespace-pre-wrap">
+                        <p className="text-xs sm:text-sm text-foreground leading-relaxed whitespace-pre-wrap break-words">
                           {c.text}
                         </p>
                       </div>
@@ -945,10 +967,11 @@ export function CollectionDetailClient({
                               await deleteCustomCollectionComment(customCollection.id, c.id);
                             }
                           }}
-                          className="p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-950/30 transition cursor-pointer"
+                          className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-2 sm:p-1.5 rounded-lg text-muted-foreground hover:text-rose-700 dark:hover:text-rose-300 hover:bg-rose-500/10 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                           title="Kommentar löschen"
+                          aria-label="Kommentar löschen"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                         </button>
                       )}
                     </div>
@@ -957,25 +980,25 @@ export function CollectionDetailClient({
               </div>
             )}
 
-            {/* Add Comment Form */}
-            <form onSubmit={handleAddComment} className="flex flex-col sm:flex-row gap-2.5 pt-2">
+            <form onSubmit={handleAddComment} className="flex flex-col sm:flex-row gap-2.5 pt-2 border-t border-border">
               <input
                 type="text"
                 value={commentText}
                 onChange={(e) => setCommentText(e.target.value)}
+                aria-label="Kommentar zur Kollektion schreiben"
                 placeholder={`Kommentar oder Filmvorschlag an @${customCollection.ownerName} schreiben...`}
-                className="flex-1 px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 focus:border-emerald-400 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none"
+                className="min-h-[44px] sm:min-h-0 flex-1 px-4 py-2.5 rounded-xl bg-input border border-border text-xs sm:text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:border-primary"
               />
               <button
                 type="submit"
                 disabled={!commentText.trim() || submittingComment}
-                className="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-black font-black text-xs flex items-center justify-center gap-1.5 shadow cursor-pointer"
+                className="min-h-[44px] sm:min-h-0 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover disabled:opacity-40 text-primary-foreground font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
-                <Send className="w-3.5 h-3.5" />
+                <Send className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{submittingComment ? "Sende..." : "Kommentieren"}</span>
               </button>
             </form>
-          </div>
+          </section>
         )}
       </div>
 
