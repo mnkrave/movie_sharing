@@ -6,6 +6,7 @@ import Image from "next/image";
 import {
   CollectionUniverse,
   CustomCollectionUniverse,
+  CollectionMovie,
   OFFICIAL_CATEGORY_META,
   customCollectionToUniverse,
   mergeCollectionWithAdditions,
@@ -13,6 +14,7 @@ import {
 } from "@/lib/collections";
 import type { AppCustomCollection } from "@/lib/store";
 import { isSessionAdmin } from "@/lib/constants";
+import { isCurrentUserMatch } from "@/lib/auth-match";
 import { useMedia } from "@/components/MediaContext";
 import { CustomCollectionModal } from "@/components/CustomCollectionModal";
 import {
@@ -22,7 +24,6 @@ import {
 import { useSession } from "next-auth/react";
 import {
   Layers,
-  Sparkles,
   Film,
   Search,
   CheckCircle2,
@@ -39,10 +40,116 @@ import {
   Check,
   X,
   Edit3,
+  Award,
+  Clapperboard,
+  Trophy,
 } from "lucide-react";
 
 interface CollectionsClientProps {
   collections: CollectionUniverse[];
+}
+
+function CollectionPosterStrip({
+  movies,
+  watchedIds,
+}: {
+  movies: CollectionMovie[];
+  watchedIds: Set<number>;
+}) {
+  return (
+    <div className="flex items-center gap-2 pt-1">
+      {movies.slice(0, 5).map((m) => (
+        <div
+          key={`${m.mediaType || "movie"}_${m.id}`}
+          className="w-10 h-14 rounded-lg overflow-hidden bg-muted border border-border relative flex-shrink-0"
+        >
+          {m.posterPath ? (
+            <Image
+              src={`https://image.tmdb.org/t/p/w154${m.posterPath}`}
+              alt={m.title}
+              fill
+              sizes="40px"
+              className="object-cover"
+            />
+          ) : (
+            <div className="w-full h-full bg-muted flex items-center justify-center text-muted-foreground">
+              <Film className="w-3.5 h-3.5" aria-hidden="true" />
+            </div>
+          )}
+          {watchedIds.has(m.id) && (
+            <div className="absolute inset-0 bg-emerald-600/45 flex items-center justify-center">
+              <CheckCircle2 className="w-3.5 h-3.5 text-white fill-emerald-600" aria-hidden="true" />
+            </div>
+          )}
+        </div>
+      ))}
+      {movies.length > 5 && (
+        <div className="w-8 h-14 rounded-lg bg-muted border border-border flex items-center justify-center text-[11px] font-bold text-muted-foreground tabular-nums">
+          +{movies.length - 5}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function CollectionProgressMeter({
+  watched,
+  total,
+  completeLabel,
+}: {
+  watched: number;
+  total: number;
+  completeLabel: string;
+}) {
+  const percent = total > 0 ? Math.round((watched / total) * 100) : 0;
+  const isComplete = total > 0 && percent === 100;
+
+  return (
+    <div className="pt-3 border-t border-border">
+      <div className="flex items-center justify-between text-xs mb-1.5 font-medium tabular-nums">
+        <span className="text-muted-foreground flex items-center gap-1.5">
+          {isComplete ? (
+            <Trophy className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+          ) : (
+            <CheckCircle2 className="w-3.5 h-3.5 text-primary-text" aria-hidden="true" />
+          )}
+          <span
+            className={
+              isComplete
+                ? "text-emerald-700 dark:text-emerald-400 font-bold"
+                : "text-foreground"
+            }
+          >
+            {isComplete ? completeLabel : `${watched} von ${total} gesehen`}
+          </span>
+        </span>
+        <span
+          className={`font-bold text-xs tabular-nums ${
+            isComplete
+              ? "text-emerald-700 dark:text-emerald-400"
+              : percent > 0
+              ? "text-primary-text"
+              : "text-muted-foreground"
+          }`}
+        >
+          {percent}%
+        </span>
+      </div>
+
+      <div className="w-full h-1.5 bg-muted rounded-full overflow-hidden">
+        <div
+          className={`h-full rounded-full transition-all duration-500 ${
+            isComplete
+              ? "bg-emerald-600 dark:bg-emerald-500"
+              : percent > 0
+              ? "bg-primary"
+              : "bg-transparent"
+          }`}
+          style={{ width: `${percent}%` }}
+        />
+      </div>
+    </div>
+  );
 }
 
 export function CollectionsClient({ collections }: CollectionsClientProps) {
@@ -57,7 +164,6 @@ export function CollectionsClient({ collections }: CollectionsClientProps) {
   const { data: session } = useSession();
   const { promotingId, handlePromote } = useOfficialPromote();
 
-  // Standard tabs: "all" (Franchises + Directors), "franchise", "director", plus "friends" (User & Friend Collections, NOT shown in standard "all" tab!)
   const [selectedCategory, setSelectedCategory] = useState<
     "all" | "franchise" | "director" | "friends"
   >("all");
@@ -66,11 +172,11 @@ export function CollectionsClient({ collections }: CollectionsClientProps) {
   const [isCreatorOpen, setIsCreatorOpen] = useState(false);
   const [editingCustomCol, setEditingCustomCol] = useState<AppCustomCollection | null>(null);
 
-  const myId = (session?.user as any)?.id;
+  const myId = (session?.user as { id?: string } | undefined)?.id;
   const myName = session?.user?.name;
   const isAdmin = isSessionAdmin(session);
+  const currentUser = useMemo(() => ({ userId: myId, name: myName }), [myId, myName]);
 
-  // Merge static official collections (+ admin additions) with promoted user collections
   const allOfficialCollections: CustomCollectionUniverse[] = useMemo(() => {
     const mergedStatic: CustomCollectionUniverse[] = collections.map((c) =>
       mergeCollectionWithAdditions(c, officialCollectionAdditions[c.id])
@@ -88,20 +194,19 @@ export function CollectionsClient({ collections }: CollectionsClientProps) {
     return [...mergedStatic, ...promotedCustom];
   }, [collections, officialCollectionAdditions, customCollections]);
 
-  // Set of watched tmdbIds by the current user
   const myWatchedIds = useMemo(() => {
     const set = new Set<number>();
     communityData.mediaStatuses.forEach((m) => {
-      if (m.status === "WATCHED") {
-        if ((myId && m.userId === myId) || (myName && m.userName === myName)) {
-          set.add(m.tmdbId);
-        }
+      if (
+        m.status === "WATCHED" &&
+        isCurrentUserMatch(currentUser, { userId: m.userId, userName: m.userName })
+      ) {
+        set.add(m.tmdbId);
       }
     });
     return set;
-  }, [communityData.mediaStatuses, myId, myName]);
+  }, [communityData.mediaStatuses, currentUser]);
 
-  // Overall stats for standard + promoted official collections
   const overallStats = useMemo(() => {
     const allUniqueMovieIds = new Set<number>();
     allOfficialCollections.forEach((c) => c.movies.forEach((m) => allUniqueMovieIds.add(m.id)));
@@ -122,7 +227,15 @@ export function CollectionsClient({ collections }: CollectionsClientProps) {
     };
   }, [allOfficialCollections, myWatchedIds]);
 
-  // Filtered official collections ("all" | "franchise" | "director")
+  const franchiseCount = useMemo(
+    () => allOfficialCollections.filter((c) => c.category === "franchise").length,
+    [allOfficialCollections]
+  );
+  const directorCount = useMemo(
+    () => allOfficialCollections.filter((c) => c.category === "director").length,
+    [allOfficialCollections]
+  );
+
   const filteredCollections = useMemo(() => {
     if (selectedCategory === "friends") return [];
     return allOfficialCollections.filter((col) => {
@@ -131,17 +244,17 @@ export function CollectionsClient({ collections }: CollectionsClientProps) {
       }
       if (searchQuery.trim()) {
         const query = searchQuery.toLowerCase();
-        const matchesName = col.name.toLowerCase().includes(query);
-        const matchesDesc = col.description.toLowerCase().includes(query);
-        const matchesOwner = col.ownerName?.toLowerCase().includes(query);
-        const matchesMovie = col.movies.some((m) => m.title.toLowerCase().includes(query));
-        return matchesName || matchesDesc || matchesOwner || matchesMovie;
+        return (
+          col.name.toLowerCase().includes(query) ||
+          col.description.toLowerCase().includes(query) ||
+          Boolean(col.ownerName?.toLowerCase().includes(query)) ||
+          col.movies.some((m) => m.title.toLowerCase().includes(query))
+        );
       }
       return true;
     });
   }, [allOfficialCollections, selectedCategory, searchQuery]);
 
-  // Pending approvals for Admin (Lukas)
   const pendingApprovalCollections = useMemo(() => {
     if (!isAdmin) return [];
     return customCollections.filter(
@@ -149,31 +262,32 @@ export function CollectionsClient({ collections }: CollectionsClientProps) {
     );
   }, [customCollections, isAdmin]);
 
-  // Filtered custom/friend collections
   const filteredCustomCollections = useMemo(() => {
     return customCollections.filter((col) => {
-      const isMine =
-        (myId && col.ownerId === myId) ||
-        (myName && col.ownerName.toLowerCase() === myName.toLowerCase());
+      const isMine = isCurrentUserMatch(currentUser, {
+        userId: col.ownerId,
+        userName: col.ownerName,
+      });
 
       if (friendSubFilter === "MINE" && !isMine) return false;
       if (friendSubFilter === "SHARED" && isMine) return false;
 
       if (searchQuery.trim()) {
         const query = searchQuery.toLowerCase();
-        const matchesName = col.name.toLowerCase().includes(query);
-        const matchesDesc = col.description.toLowerCase().includes(query);
-        const matchesOwner = col.ownerName.toLowerCase().includes(query);
-        const matchesMovie = col.movies.some((m) => m.title.toLowerCase().includes(query));
-        return matchesName || matchesDesc || matchesOwner || matchesMovie;
+        return (
+          col.name.toLowerCase().includes(query) ||
+          col.description.toLowerCase().includes(query) ||
+          col.ownerName.toLowerCase().includes(query) ||
+          col.movies.some((m) => m.title.toLowerCase().includes(query))
+        );
       }
       return true;
     });
-  }, [customCollections, friendSubFilter, searchQuery, myId, myName]);
+  }, [customCollections, friendSubFilter, searchQuery, currentUser]);
 
   const handleOpenCreate = () => {
     if (!session) {
-      showToast("Bitte logge dich ein, um eigene Kollektionen zu erstellen!", {
+      showToast("Bitte logge dich ein, um eigene Kollektionen zu erstellen.", {
         type: "info",
         actionLabel: "Einloggen",
         actionHref: "/login",
@@ -185,132 +299,152 @@ export function CollectionsClient({ collections }: CollectionsClientProps) {
   };
 
   return (
-    <div className="min-h-screen bg-[#07090e] text-slate-100 pb-20">
-      {/* Hero Header */}
-      <div className="relative border-b border-slate-800/80 bg-gradient-to-b from-[#0f172a]/60 via-[#0a0f1d] to-[#07090e] py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-background text-foreground pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-20">
+      {/* Editorial Header */}
+      <div className="border-b border-border bg-card/60 py-8 sm:py-10 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-            <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/15 border border-purple-500/30 text-purple-300 text-xs font-semibold uppercase tracking-wider mb-3">
-                <Layers className="w-3.5 h-3.5" />
-                <span>Kino-Universen & Freunde-Kollektionen</span>
-              </div>
-              <h1 className="text-3xl sm:text-5xl font-black text-white tracking-tight">
-                Kollektionen & Universen
+            <div className="space-y-2 max-w-2xl">
+              <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.18em] text-primary-text">
+                <Layers className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Kino-Universen &amp; Freunde-Kollektionen</span>
+              </p>
+              <h1 className="text-3xl sm:text-5xl font-black text-foreground tracking-tight">
+                Kollektionen &amp; Universen
               </h1>
-              <p className="mt-2 text-sm sm:text-base text-slate-400 max-w-2xl">
-                Tauche ein in die größten Film-Sagas, legendäre Regisseur-Werkschauen oder erstelle und teile deine eigenen persönlichen Kollektionen (z. B. Top Animes, Klassiker oder Mindfuck-Filme) mit deinen Freunden!
+              <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
+                Entdecke große Film-Sagas, Regisseur-Werkschauen oder erstelle und teile deine eigenen kuratierten Listen mit Freunden.
               </p>
             </div>
 
-            {/* Right Action & Progress Area */}
+            {/* Primary CTA & Overall Progress */}
             <div className="flex flex-col sm:flex-row md:flex-col items-stretch sm:items-center md:items-end gap-3 w-full md:w-auto">
               <button
                 type="button"
                 onClick={handleOpenCreate}
-                className="flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-black font-black text-xs sm:text-sm shadow-xl shadow-amber-500/20 transition hover:scale-105 cursor-pointer"
+                className="min-h-[44px] sm:min-h-0 flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground font-bold text-xs sm:text-sm shadow-xs transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
-                <Plus className="w-4 h-4 stroke-[2.5]" />
+                <Plus className="w-4 h-4 stroke-[2.5]" aria-hidden="true" />
                 <span>Eigene Kollektion erstellen</span>
               </button>
 
-              {/* Total progress banner */}
-              <div className="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 shadow-xl w-full md:w-auto md:flex-shrink-0 md:min-w-[280px]">
-                <div className="flex items-center justify-between text-xs mb-1.5">
-                  <span className="font-bold text-slate-300 flex items-center gap-1.5">
-                    <TrendingUp className="w-4 h-4 text-amber-400" />
-                    Dein Universen-Fortschritt
+              <div className="p-4 rounded-2xl bg-card border border-border w-full md:w-auto md:flex-shrink-0 md:min-w-[280px] space-y-2">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-bold text-foreground flex items-center gap-1.5">
+                    <TrendingUp className="w-4 h-4 text-primary-text" aria-hidden="true" />
+                    <span>Dein Universen-Fortschritt</span>
                   </span>
-                  <span className="font-extrabold text-amber-400 font-mono text-sm">
+                  <span className="font-black text-primary-text text-sm tabular-nums">
                     {overallStats.percent}%
                   </span>
                 </div>
-                <div className="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden p-0.5 border border-slate-700/50">
+                <div className="w-full h-2 bg-muted rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-gradient-to-r from-amber-500 to-emerald-400 rounded-full transition-all duration-700 shadow-sm"
+                    className="h-full bg-primary rounded-full transition-all duration-700"
                     style={{ width: `${Math.min(100, Math.max(0, overallStats.percent))}%` }}
                   />
                 </div>
-                <div className="flex items-center justify-between text-[11px] text-slate-400 mt-1.5 font-medium">
+                <div className="flex items-center justify-between text-[11px] text-muted-foreground font-medium tabular-nums">
                   <span>
                     {overallStats.watchedMovies} von {overallStats.totalMovies} Filmen gesehen
                   </span>
-                  <span>{allOfficialCollections.length} Offizielle Listen</span>
+                  <span>{allOfficialCollections.length} Offizielle</span>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Filter Tabs and Search */}
-          <div className="mt-8 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
-            {/* Category Tabs */}
-            <div className="flex items-center gap-1.5 bg-slate-900/80 p-1 rounded-2xl border border-slate-800 overflow-x-auto scrollbar-none max-w-full">
-              <button
-                type="button"
-                onClick={() => setSelectedCategory("all")}
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap cursor-pointer ${
-                  selectedCategory === "all"
-                    ? "bg-amber-500 text-black shadow-md shadow-amber-500/20"
-                    : "text-slate-400 hover:text-white hover:bg-slate-800/60"
-                }`}
-              >
-                ✨ Offizielle ({allOfficialCollections.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => setSelectedCategory("franchise")}
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap cursor-pointer ${
-                  selectedCategory === "franchise"
-                    ? "bg-purple-500 text-white shadow-md shadow-purple-500/20"
-                    : "text-slate-400 hover:text-white hover:bg-slate-800/60"
-                }`}
-              >
-                🪐 Filmreihen & Universen ({allOfficialCollections.filter((c) => c.category === "franchise").length})
-              </button>
-              <button
-                type="button"
-                onClick={() => setSelectedCategory("director")}
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap cursor-pointer ${
-                  selectedCategory === "director"
-                    ? "bg-sky-500 text-black shadow-md shadow-sky-500/20"
-                    : "text-slate-400 hover:text-white hover:bg-slate-800/60"
-                }`}
-              >
-                🎬 Regisseure & Schöpfer ({allOfficialCollections.filter((c) => c.category === "director").length})
-              </button>
-              <button
-                type="button"
-                onClick={() => setSelectedCategory("friends")}
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
-                  selectedCategory === "friends"
-                    ? "bg-emerald-500 text-black shadow-md shadow-emerald-500/20 font-black"
-                    : "text-emerald-300 hover:text-white hover:bg-slate-800/60"
-                }`}
-              >
-                <Users className="w-3.5 h-3.5" />
-                <span>Von Freunden & Mir ({customCollections.length})</span>
-                {pendingApprovalCollections.length > 0 && (
-                  <span className="px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[10px] font-black">
-                    {pendingApprovalCollections.length} neu
-                  </span>
-                )}
-              </button>
+          {/* Filter Tabs and Live Search */}
+          <div className="mt-7 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+            <div
+              role="tablist"
+              aria-label="Kollektions-Kategorien"
+              className="flex items-center gap-1 bg-muted p-1 rounded-xl border border-border overflow-x-auto scrollbar-none scroll-fade-x max-w-full"
+            >
+              {(
+                [
+                  {
+                    id: "all" as const,
+                    label: `Offizielle (${allOfficialCollections.length})`,
+                    icon: Award,
+                  },
+                  {
+                    id: "franchise" as const,
+                    label: `Filmreihen (${franchiseCount})`,
+                    icon: Layers,
+                  },
+                  {
+                    id: "director" as const,
+                    label: `Regisseure (${directorCount})`,
+                    icon: Clapperboard,
+                  },
+                  {
+                    id: "friends" as const,
+                    label: `Freunde & Mir (${customCollections.length})`,
+                    icon: Users,
+                  },
+                ]
+              ).map((tab) => {
+                const Icon = tab.icon;
+                const active = selectedCategory === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setSelectedCategory(tab.id)}
+                    className={`min-h-[44px] sm:min-h-0 px-3.5 py-2 rounded-lg text-xs font-bold transition whitespace-nowrap flex items-center gap-1.5 flex-shrink-0 cursor-pointer tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                      active
+                        ? "bg-primary text-primary-foreground shadow-xs"
+                        : "text-muted-foreground hover:text-foreground hover:bg-card/80"
+                    }`}
+                  >
+                    <Icon className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>{tab.label}</span>
+                    {tab.id === "friends" && pendingApprovalCollections.length > 0 && (
+                      <span
+                        className={`px-1.5 py-0.5 rounded-full text-[10px] font-black leading-none ${
+                          active
+                            ? "bg-primary-foreground/20 text-primary-foreground"
+                            : "bg-rose-600 text-white"
+                        }`}
+                      >
+                        {pendingApprovalCollections.length} neu
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
             </div>
 
-            {/* Live Search */}
             <div className="relative w-full lg:w-auto lg:min-w-[280px]">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search
+                className="w-4 h-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                aria-hidden="true"
+              />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
+                aria-label="Kollektionen durchsuchen"
                 placeholder={
                   selectedCategory === "friends"
                     ? "Freunde-Kollektion, Ersteller oder Film suchen..."
                     : "Kollektion oder Film suchen..."
                 }
-                className="w-full bg-slate-900/90 border border-slate-800 focus:border-amber-400 rounded-xl pl-9 pr-4 py-2 text-xs text-white placeholder-slate-500 focus:outline-none transition"
+                className="w-full min-h-[44px] sm:min-h-0 bg-input border border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:border-primary rounded-xl pl-9 pr-9 py-2 text-xs sm:text-sm text-foreground placeholder:text-muted-foreground transition"
               />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  aria-label="Suche leeren"
+                  className="absolute right-1 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 sm:p-1.5 flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                >
+                  <X className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+              )}
             </div>
           </div>
         </div>
@@ -318,62 +452,62 @@ export function CollectionsClient({ collections }: CollectionsClientProps) {
 
       {/* Main Content Area */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 space-y-8">
-        {/* Admin Approval Queue Banner (Only visible to Lukas when public collections await approval) */}
+        {/* Admin Approval Queue */}
         {isAdmin && pendingApprovalCollections.length > 0 && (
-          <div className="p-5 sm:p-6 rounded-3xl bg-amber-950/30 border border-amber-500/40 space-y-4 shadow-xl">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div className="flex items-center gap-2.5 text-amber-300">
-                <ShieldCheck className="w-5 h-5" />
-                <h3 className="text-sm sm:text-base font-black">
-                  Admin-Freigabe: Öffentliche Kollektionen warten auf dein Approval ({pendingApprovalCollections.length})
-                </h3>
+          <section className="p-5 sm:p-6 rounded-2xl bg-card border border-primary/40 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-border">
+              <div className="flex items-center gap-2 text-primary-text">
+                <ShieldCheck className="w-5 h-5 flex-shrink-0" aria-hidden="true" />
+                <h2 className="text-sm sm:text-base font-black text-foreground tabular-nums">
+                  Admin-Freigabe: Öffentliche Kollektionen warten auf Prüfung ({pendingApprovalCollections.length})
+                </h2>
               </div>
-              <span className="text-xs text-slate-400">
-                Prüfe kurz den Inhalt, bevor die Kollektion für alle Nutzer öffentlich sichtbar wird.
+              <span className="text-xs text-muted-foreground">
+                Prüfe kurz den Inhalt vor der öffentlichen Freigabe.
               </span>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="divide-y divide-border">
               {pendingApprovalCollections.map((pCol) => (
                 <div
                   key={pCol.id}
-                  className="p-4 rounded-2xl bg-slate-950/90 border border-amber-500/30 flex flex-col justify-between gap-3"
+                  className="py-4 first:pt-0 last:pb-0 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
                 >
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between gap-2">
+                  <div className="space-y-1.5 min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
                       <Link
                         href={`/collections/${pCol.id}`}
-                        className="text-sm font-black text-white hover:text-amber-400 transition flex items-center gap-1.5"
+                        className="text-sm font-black text-foreground hover:text-primary-text transition flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
                       >
                         <span>{pCol.emoji}</span>
                         <span>{pCol.name}</span>
                       </Link>
-                      <span className="text-[11px] font-bold text-amber-300">
-                        von @{pCol.ownerName} • {pCol.movies.length} Titel
+                      <span className="text-[11px] font-semibold text-primary-text tabular-nums">
+                        von @{pCol.ownerName} · {pCol.movies.length} Titel
                       </span>
                     </div>
-                    <p className="text-xs text-slate-400 line-clamp-2">{pCol.description}</p>
-                    <div className="flex flex-wrap gap-1 pt-1">
+                    <p className="text-xs text-muted-foreground line-clamp-2">{pCol.description}</p>
+                    <div className="flex flex-wrap gap-1 pt-0.5">
                       {pCol.movies.slice(0, 6).map((m) => (
                         <span
                           key={m.id}
-                          className="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-[10px] text-slate-300"
+                          className="px-2 py-0.5 rounded bg-muted text-[10px] text-foreground font-medium"
                         >
                           {m.title}
                         </span>
                       ))}
                       {pCol.movies.length > 6 && (
-                        <span className="text-[10px] text-slate-500 self-center">
+                        <span className="text-[10px] text-muted-foreground self-center tabular-nums">
                           +{pCol.movies.length - 6} weitere
                         </span>
                       )}
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-border">
+                  <div className="flex flex-wrap items-center gap-2 flex-shrink-0">
                     <Link
                       href={`/collections/${pCol.id}`}
-                      className="min-h-[44px] sm:min-h-0 inline-flex items-center justify-center px-3 py-2 sm:py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 text-xs font-bold border border-slate-700 transition"
+                      className="min-h-[44px] sm:min-h-0 inline-flex items-center justify-center px-3 py-2 sm:py-1.5 rounded-xl bg-muted hover:bg-secondary text-foreground text-xs font-bold border border-border transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
                       Ansehen
                     </Link>
@@ -385,22 +519,22 @@ export function CollectionsClient({ collections }: CollectionsClientProps) {
                           type: "info",
                         });
                       }}
-                      className="min-h-[44px] sm:min-h-0 px-3 py-2 sm:py-1.5 rounded-xl bg-rose-950/60 hover:bg-rose-900 text-rose-300 text-xs font-bold border border-rose-500/30 flex items-center gap-1 transition cursor-pointer"
+                      className="min-h-[44px] sm:min-h-0 px-3 py-2 sm:py-1.5 rounded-xl bg-card hover:bg-rose-500/10 text-rose-700 dark:text-rose-300 text-xs font-bold border border-rose-500/35 flex items-center gap-1 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
-                      <X className="w-3.5 h-3.5" />
+                      <X className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>Ablehnen</span>
                     </button>
                     <button
                       type="button"
                       onClick={async () => {
                         await approveCustomCollection(pCol.id, "APPROVED");
-                        showToast(`„${pCol.name}“ ist jetzt für alle freigegeben!`, {
+                        showToast(`„${pCol.name}“ ist jetzt für alle freigegeben.`, {
                           type: "success",
                         });
                       }}
-                      className="min-h-[44px] sm:min-h-0 px-3 py-2 sm:py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black flex items-center gap-1 transition cursor-pointer"
+                      className="min-h-[44px] sm:min-h-0 px-3 py-2 sm:py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
-                      <Check className="w-3.5 h-3.5 stroke-[3]" />
+                      <Check className="w-3.5 h-3.5 stroke-[2.5]" aria-hidden="true" />
                       <span>Freigeben</span>
                     </button>
                     <OfficialPromoteButtons
@@ -413,92 +547,68 @@ export function CollectionsClient({ collections }: CollectionsClientProps) {
                 </div>
               ))}
             </div>
-          </div>
+          </section>
         )}
 
-        {/* TAB 3: VON FREUNDEN & MIR (User & Friend Custom Collections) */}
+        {/* TAB: VON FREUNDEN & MIR */}
         {selectedCategory === "friends" ? (
           <div className="space-y-6">
-            {/* Sub-header & Sub-filter bar */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 sm:p-5 rounded-3xl bg-slate-900/60 border border-slate-800">
+            {/* Editorial Sub-header & Sub-filter bar (no duplicate CTA) */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border">
               <div className="space-y-0.5">
-                <h2 className="text-lg sm:text-xl font-black text-white flex items-center gap-2">
-                  <Users className="w-5 h-5 text-emerald-400" />
-                  <span>Kollektionen von Freunden & dir</span>
+                <h2 className="text-lg sm:text-xl font-black text-foreground flex items-center gap-2">
+                  <Users className="w-5 h-5 text-primary-text" aria-hidden="true" />
+                  <span>Kollektionen von Freunden &amp; dir</span>
                 </h2>
-                <p className="text-xs text-slate-400">
-                  Entdecke empfohlene Listen deiner Freunde (z. B. Lieblings-Animes, Kult-Klassiker), like & kommentiere sie oder erstelle eigene!
+                <p className="text-xs text-muted-foreground">
+                  Entdecke kuratierte Listen deiner Freunde, like und kommentiere sie oder verwalte deine eigenen.
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
-                <div className="flex items-center p-1 rounded-xl bg-slate-950 border border-slate-800">
+              <div className="flex items-center p-1 rounded-xl bg-muted border border-border self-start sm:self-auto">
+                {(
+                  [
+                    { id: "ALL" as const, label: `Alle (${customCollections.length})` },
+                    { id: "SHARED" as const, label: "Von Freunden" },
+                    { id: "MINE" as const, label: "Meine Listen" },
+                  ]
+                ).map((sub) => (
                   <button
+                    key={sub.id}
                     type="button"
-                    onClick={() => setFriendSubFilter("ALL")}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
-                      friendSubFilter === "ALL"
-                        ? "bg-emerald-500 text-black"
-                        : "text-slate-400 hover:text-white"
+                    onClick={() => setFriendSubFilter(sub.id)}
+                    className={`min-h-[44px] sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                      friendSubFilter === sub.id
+                        ? "bg-card text-foreground shadow-xs border border-border"
+                        : "text-muted-foreground hover:text-foreground border border-transparent"
                     }`}
                   >
-                    Alle ({customCollections.length})
+                    {sub.label}
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => setFriendSubFilter("SHARED")}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
-                      friendSubFilter === "SHARED"
-                        ? "bg-emerald-500 text-black"
-                        : "text-slate-400 hover:text-white"
-                    }`}
-                  >
-                    Von Freunden
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setFriendSubFilter("MINE")}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
-                      friendSubFilter === "MINE"
-                        ? "bg-amber-500 text-black"
-                        : "text-slate-400 hover:text-white"
-                    }`}
-                  >
-                    Meine Listen
-                  </button>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={handleOpenCreate}
-                  className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-black text-xs flex items-center gap-1.5 shadow cursor-pointer"
-                >
-                  <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
-                  <span>Neue Kollektion</span>
-                </button>
+                ))}
               </div>
             </div>
 
             {filteredCustomCollections.length === 0 ? (
-              <div className="p-12 text-center rounded-3xl bg-slate-900/40 border border-dashed border-slate-800 space-y-4">
-                <div className="w-14 h-14 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 flex items-center justify-center mx-auto">
-                  <Users className="w-7 h-7" />
+              <div className="p-10 sm:p-12 text-center rounded-2xl bg-card border border-dashed border-border space-y-4">
+                <div className="w-12 h-12 rounded-2xl bg-primary-soft border border-primary/30 text-primary-text flex items-center justify-center mx-auto">
+                  <Users className="w-6 h-6" aria-hidden="true" />
                 </div>
                 <div className="space-y-1 max-w-md mx-auto">
-                  <h3 className="text-lg font-black text-white">
+                  <h3 className="text-base sm:text-lg font-black text-foreground">
                     Noch keine Freunde-Kollektionen hier
                   </h3>
-                  <p className="text-xs text-slate-400 leading-relaxed">
-                    Erstelle deine erste eigene Kollektion (z. B. „Meine Top 10 Anime-Klassiker“ oder „Beste Filme für den Freitagabend“) – nur für dich oder zum Teilen mit deinen Freunden!
+                  <p className="text-xs text-muted-foreground leading-relaxed">
+                    Erstelle deine erste eigene Kollektion – privat für dich oder zum Teilen mit deinen Freunden.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={handleOpenCreate}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-black font-black text-xs shadow-lg shadow-amber-500/20 cursor-pointer"
+                  className="min-h-[44px] sm:min-h-0 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground font-bold text-xs cursor-pointer transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
-                  <Plus className="w-4 h-4" />
-                  <span>Jetzt erste Kollektion erstellen</span>
+                  <Plus className="w-4 h-4" aria-hidden="true" />
+                  <span>Erste Kollektion erstellen</span>
                 </button>
               </div>
             ) : (
@@ -506,23 +616,21 @@ export function CollectionsClient({ collections }: CollectionsClientProps) {
                 {filteredCustomCollections.map((col) => {
                   const totalInCol = col.movies.length;
                   const watchedInCol = col.movies.filter((m) => myWatchedIds.has(m.id)).length;
-                  const percentInCol =
-                    totalInCol > 0 ? Math.round((watchedInCol / totalInCol) * 100) : 0;
-                  const isComplete = totalInCol > 0 && percentInCol === 100;
-                  const isMine =
-                    (myId && col.ownerId === myId) ||
-                    (myName && col.ownerName.toLowerCase() === myName.toLowerCase());
+                  const isMine = isCurrentUserMatch(currentUser, {
+                    userId: col.ownerId,
+                    userName: col.ownerName,
+                  });
                   const hasUpvoted = myId ? col.upvoterIds.includes(myId) : false;
 
                   return (
-                    <div
+                    <article
                       key={col.id}
-                      className="group relative flex flex-col rounded-3xl overflow-hidden bg-slate-900/70 border border-slate-800/80 hover:border-emerald-500/40 transition duration-300 hover:-translate-y-1 shadow-lg hover:shadow-2xl"
+                      className="group relative flex flex-col rounded-2xl overflow-hidden bg-card border border-border hover:border-primary/40 transition duration-200 shadow-xs hover:shadow-md"
                     >
                       {/* Backdrop Header */}
                       <Link
                         href={`/collections/${col.id}`}
-                        className="relative h-48 w-full bg-slate-950 overflow-hidden block"
+                        className="relative h-48 w-full bg-muted overflow-hidden block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
                       >
                         {col.backdropPath ? (
                           <Image
@@ -530,32 +638,32 @@ export function CollectionsClient({ collections }: CollectionsClientProps) {
                             alt={col.name}
                             fill
                             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                            className="object-cover group-hover:scale-105 transition duration-700 ease-out"
+                            className="object-cover group-hover:scale-105 transition duration-500 ease-out"
                           />
                         ) : (
-                          <div className="w-full h-full bg-slate-900 flex items-center justify-center text-4xl">
+                          <div className="w-full h-full bg-secondary flex items-center justify-center text-4xl">
                             {col.emoji}
                           </div>
                         )}
-                        <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/60 to-black/30" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-black/25" />
 
-                        {/* Visibility & Creator Badge */}
-                        <div className="absolute top-3.5 left-3.5 flex flex-wrap items-center gap-1.5">
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider backdrop-blur-md bg-emerald-950/80 border border-emerald-500/40 text-emerald-300">
+                        {/* Visibility & Creator Badges over Dark Scrim */}
+                        <div className="absolute top-3 left-3 right-20 flex flex-wrap items-center gap-1.5">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold backdrop-blur-md bg-black/70 border border-white/15 text-white">
                             <span>{col.emoji}</span>
                             <span>Von @{col.ownerName}</span>
                           </span>
 
                           {col.visibility === "PRIVATE" && (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-900/90 border border-slate-700 text-slate-300">
-                              <Lock className="w-2.5 h-2.5" />
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-black/70 border border-white/15 text-white/85">
+                              <Lock className="w-2.5 h-2.5" aria-hidden="true" />
                               <span>Privat</span>
                             </span>
                           )}
 
                           {col.visibility === "FRIENDS" && (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-950/90 border border-indigo-500/40 text-indigo-300">
-                              <Users className="w-2.5 h-2.5" />
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-black/70 border border-white/15 text-white/90">
+                              <Users className="w-2.5 h-2.5" aria-hidden="true" />
                               <span>
                                 {col.targetType === "CUSTOM" && col.targetNames?.length
                                   ? col.targetNames.slice(0, 2).join(", ")
@@ -564,162 +672,96 @@ export function CollectionsClient({ collections }: CollectionsClientProps) {
                             </span>
                           )}
 
-                          {col.visibility === "PUBLIC" && (() => {
-                            const officialCat = normalizeOfficialCategory(col.officialCategory);
-                            return (
-                              <span
-                                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${
-                                  officialCat === "franchise"
-                                    ? "bg-purple-950/90 border-purple-400/50 text-purple-200"
-                                    : officialCat === "director"
-                                    ? "bg-sky-950/90 border-sky-400/50 text-sky-200"
-                                    : col.approvalStatus === "APPROVED"
-                                    ? "bg-purple-950/90 border-purple-500/40 text-purple-300"
-                                    : "bg-amber-950/90 border-amber-500/40 text-amber-300"
-                                }`}
-                              >
-                                {officialCat ? (
-                                  <>
-                                    <Sparkles className="w-2.5 h-2.5 text-amber-300" />
-                                    <span>{OFFICIAL_CATEGORY_META[officialCat].shortBadgeLabel}</span>
-                                  </>
-                                ) : col.approvalStatus === "APPROVED" ? (
-                                  <>
-                                    <Globe className="w-2.5 h-2.5" />
-                                    <span>Öffentlich</span>
-                                  </>
-                                ) : (
-                                  <>
-                                    <Clock className="w-2.5 h-2.5" />
-                                    <span>Wartet auf Freigabe</span>
-                                  </>
-                                )}
-                              </span>
-                            );
-                          })()}
+                          {col.visibility === "PUBLIC" &&
+                            (() => {
+                              const officialCat = normalizeOfficialCategory(col.officialCategory);
+                              return (
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold backdrop-blur-md bg-black/75 border border-white/20 text-white">
+                                  {officialCat ? (
+                                    <>
+                                      <Award className="w-2.5 h-2.5 text-amber-300" aria-hidden="true" />
+                                      <span>{OFFICIAL_CATEGORY_META[officialCat].shortBadgeLabel}</span>
+                                    </>
+                                  ) : col.approvalStatus === "APPROVED" ? (
+                                    <>
+                                      <Globe className="w-2.5 h-2.5 text-emerald-300" aria-hidden="true" />
+                                      <span>Öffentlich</span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Clock className="w-2.5 h-2.5 text-amber-300" aria-hidden="true" />
+                                      <span>Prüfung offen</span>
+                                    </>
+                                  )}
+                                </span>
+                              );
+                            })()}
                         </div>
 
-                        {/* Movie Count Badge */}
-                        <div className="absolute top-3.5 right-3.5 bg-black/60 backdrop-blur-md border border-white/10 px-2.5 py-1 rounded-full text-[11px] font-bold text-white">
+                        <div className="absolute top-3 right-3 bg-black/70 backdrop-blur-md border border-white/15 px-2.5 py-0.5 rounded-full text-[11px] font-bold text-white tabular-nums">
                           {totalInCol} Titel
                         </div>
 
-                        {/* Collection Title over Backdrop */}
                         <div className="absolute bottom-3 left-4 right-4">
-                          <h3 className="text-xl font-black text-white tracking-tight group-hover:text-emerald-400 transition leading-snug">
+                          <h3 className="text-lg font-black text-white tracking-tight group-hover:text-amber-300 transition leading-snug line-clamp-1">
                             {col.name}
                           </h3>
-                          <p className="text-xs text-slate-300 font-medium truncate mt-0.5">
-                            {col.tagline}
-                          </p>
+                          {col.tagline && (
+                            <p className="text-xs text-white/80 font-medium truncate mt-0.5">
+                              {col.tagline}
+                            </p>
+                          )}
                         </div>
                       </Link>
 
                       {/* Body Content */}
                       <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
-                        <p className="text-xs text-slate-400 line-clamp-2 leading-relaxed">
+                        <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
                           {col.description}
                         </p>
 
-                        {/* Movie Poster Previews */}
-                        <Link href={`/collections/${col.id}`} className="flex items-center gap-2 pt-1">
-                          {col.movies.slice(0, 5).map((m) => (
-                            <div
-                              key={`${m.mediaType || "movie"}_${m.id}`}
-                              className="w-10 h-14 rounded-lg overflow-hidden bg-slate-800 border border-slate-700/60 relative flex-shrink-0 shadow"
-                            >
-                              {m.posterPath ? (
-                                <Image
-                                  src={`https://image.tmdb.org/t/p/w154${m.posterPath}`}
-                                  alt={m.title}
-                                  fill
-                                  sizes="40px"
-                                  className="object-cover"
-                                />
-                              ) : (
-                                <div className="w-full h-full bg-slate-800" />
-                              )}
-                              {myWatchedIds.has(m.id) && (
-                                <div className="absolute inset-0 bg-emerald-500/40 flex items-center justify-center">
-                                  <CheckCircle2 className="w-3.5 h-3.5 text-white fill-emerald-500" />
-                                </div>
-                              )}
-                            </div>
-                          ))}
-                          {col.movies.length > 5 && (
-                            <div className="w-8 h-14 rounded-lg bg-slate-800/80 border border-slate-700/50 flex items-center justify-center text-[11px] font-bold text-slate-400">
-                              +{col.movies.length - 5}
-                            </div>
-                          )}
+                        <Link
+                          href={`/collections/${col.id}`}
+                          className="block rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                          aria-label={`Film-Vorschau von ${col.name} öffnen`}
+                        >
+                          <CollectionPosterStrip movies={col.movies} watchedIds={myWatchedIds} />
                         </Link>
 
-                        {/* Live Progress Bar */}
-                        <div className="pt-2 border-t border-slate-800/80">
-                          <div className="flex items-center justify-between text-xs mb-1.5 font-medium">
-                            <span className="text-slate-300 flex items-center gap-1.5">
-                              {isComplete ? (
-                                <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                              ) : (
-                                <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                              )}
-                              <span className={isComplete ? "text-emerald-400 font-bold" : "text-slate-300"}>
-                                {isComplete
-                                  ? "Komplett gesehen! 🏆"
-                                  : `${watchedInCol} von ${totalInCol} gesehen`}
-                              </span>
-                            </span>
-                            <span
-                              className={`font-mono font-bold text-xs ${
-                                isComplete
-                                  ? "text-emerald-400"
-                                  : percentInCol > 0
-                                  ? "text-amber-400"
-                                  : "text-slate-500"
-                              }`}
-                            >
-                              {percentInCol}%
-                            </span>
-                          </div>
+                        <CollectionProgressMeter
+                          watched={watchedInCol}
+                          total={totalInCol}
+                          completeLabel="Komplett gesehen"
+                        />
 
-                          <div className="w-full h-2 bg-slate-800 rounded-full overflow-hidden p-0.5 border border-slate-700/40">
-                            <div
-                              className={`h-full rounded-full transition-all duration-500 ${
-                                isComplete
-                                  ? "bg-gradient-to-r from-emerald-500 to-emerald-400"
-                                  : percentInCol > 0
-                                  ? "bg-gradient-to-r from-amber-500 to-amber-400"
-                                  : "bg-transparent"
-                              }`}
-                              style={{ width: `${percentInCol}%` }}
-                            />
-                          </div>
-                        </div>
-
-                        {/* Social Bar: Likes, Comments, Edit & View Link */}
-                        <div className="flex items-center justify-between pt-2 border-t border-slate-800/60">
-                          <div className="flex items-center gap-2">
+                        {/* Social Bar */}
+                        <div className="flex items-center justify-between pt-2 border-t border-border">
+                          <div className="flex items-center gap-1.5">
                             <button
                               type="button"
                               onClick={() => upvoteCustomCollection(col.id)}
-                              className={`px-2.5 py-1 rounded-xl text-xs font-bold flex items-center gap-1 border transition cursor-pointer ${
+                              className={`min-h-[44px] sm:min-h-0 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 border transition cursor-pointer tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                                 hasUpvoted
-                                  ? "bg-rose-500/20 border-rose-500/50 text-rose-300"
-                                  : "bg-slate-950 border-slate-800 text-slate-400 hover:text-white"
+                                  ? "bg-rose-500/15 border-rose-500/40 text-rose-700 dark:text-rose-300"
+                                  : "bg-muted border-border text-muted-foreground hover:text-foreground hover:border-border-strong"
                               }`}
                               title="Kollektion liken"
+                              aria-label={`Kollektion liken (${col.upvoterIds.length})`}
                             >
                               <Heart
-                                className={`w-3.5 h-3.5 ${hasUpvoted ? "fill-rose-400 text-rose-400" : ""}`}
+                                className={`w-3.5 h-3.5 ${hasUpvoted ? "fill-current" : ""}`}
+                                aria-hidden="true"
                               />
                               <span>{col.upvoterIds.length}</span>
                             </button>
 
                             <Link
                               href={`/collections/${col.id}#comments`}
-                              className="px-2.5 py-1 rounded-xl text-xs font-bold flex items-center gap-1 bg-slate-950 border border-slate-800 text-slate-400 hover:text-white transition"
+                              className="min-h-[44px] sm:min-h-0 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 bg-muted border border-border text-muted-foreground hover:text-foreground hover:border-border-strong transition tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                               title="Kommentare ansehen"
+                              aria-label={`Kommentare ansehen (${col.comments.length})`}
                             >
-                              <MessageSquare className="w-3.5 h-3.5" />
+                              <MessageSquare className="w-3.5 h-3.5" aria-hidden="true" />
                               <span>{col.comments.length}</span>
                             </Link>
 
@@ -730,28 +772,28 @@ export function CollectionsClient({ collections }: CollectionsClientProps) {
                                   setEditingCustomCol(col);
                                   setIsCreatorOpen(true);
                                 }}
-                                className="p-1.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-400 hover:text-amber-400 transition cursor-pointer"
+                                className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-2 sm:p-1.5 rounded-xl bg-muted border border-border text-muted-foreground hover:text-primary-text hover:border-primary/40 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                                 title="Kollektion bearbeiten"
+                                aria-label="Kollektion bearbeiten"
                               >
-                                <Edit3 className="w-3.5 h-3.5" />
+                                <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
                               </button>
                             )}
                           </div>
 
                           <Link
                             href={`/collections/${col.id}`}
-                            className="flex items-center gap-1 text-xs font-bold text-emerald-400 hover:text-emerald-300 transition"
+                            className="min-h-[44px] sm:min-h-0 inline-flex items-center gap-1 text-xs font-bold text-primary-text hover:underline transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
                           >
                             <span>Öffnen</span>
-                            <ChevronRight className="w-4 h-4" />
+                            <ChevronRight className="w-4 h-4" aria-hidden="true" />
                           </Link>
                         </div>
 
-                        {/* Admin Official Promotion Bar for Public User Lists */}
                         {isAdmin && col.visibility === "PUBLIC" && (
                           <div className="pt-2.5 border-t border-border flex flex-wrap items-center justify-between gap-2">
-                            <span className="text-[10px] font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1">
-                              <ShieldCheck className="w-3 h-3" />
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-primary-text flex items-center gap-1">
+                              <ShieldCheck className="w-3 h-3" aria-hidden="true" />
                               <span>{col.officialCategory ? "Offiziell:" : "Promoten:"}</span>
                             </span>
                             <OfficialPromoteButtons
@@ -764,19 +806,19 @@ export function CollectionsClient({ collections }: CollectionsClientProps) {
                           </div>
                         )}
                       </div>
-                    </div>
+                    </article>
                   );
                 })}
               </div>
             )}
           </div>
         ) : (
-          /* STANDARD COLLECTIONS GRID (Franchises & Directors) */
+          /* STANDARD OFFICIAL COLLECTIONS GRID */
           <>
             {filteredCollections.length === 0 ? (
-              <div className="p-12 text-center rounded-3xl bg-slate-900/40 border border-slate-800 text-slate-400">
-                <p className="text-base font-semibold text-white">Keine Kollektion gefunden</p>
-                <p className="text-xs text-slate-500 mt-1">
+              <div className="p-12 text-center rounded-2xl bg-card border border-border text-muted-foreground space-y-1">
+                <p className="text-base font-bold text-foreground">Keine Kollektion gefunden</p>
+                <p className="text-xs text-muted-foreground">
                   Versuche es mit einem anderen Suchbegriff oder wechsle die Kategorie.
                 </p>
               </div>
@@ -785,156 +827,84 @@ export function CollectionsClient({ collections }: CollectionsClientProps) {
                 {filteredCollections.map((col) => {
                   const totalInCol = col.movies.length;
                   const watchedInCol = col.movies.filter((m) => myWatchedIds.has(m.id)).length;
-                  const percentInCol =
-                    totalInCol > 0 ? Math.round((watchedInCol / totalInCol) * 100) : 0;
-                  const isComplete = percentInCol === 100;
 
                   return (
                     <Link
                       key={col.id}
                       href={`/collections/${col.id}`}
-                      className="group relative flex flex-col rounded-3xl overflow-hidden bg-slate-900/70 border border-slate-800/80 hover:border-amber-500/40 transition duration-300 hover:-translate-y-1 shadow-lg hover:shadow-2xl"
+                      className="group relative flex flex-col rounded-2xl overflow-hidden bg-card border border-border hover:border-primary/40 transition duration-200 shadow-xs hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
                       {/* Backdrop Header */}
-                      <div className="relative h-48 w-full bg-slate-950 overflow-hidden">
+                      <div className="relative h-48 w-full bg-muted overflow-hidden">
                         {col.backdropPath ? (
                           <Image
                             src={`https://image.tmdb.org/t/p/w780${col.backdropPath}`}
                             alt={col.name}
                             fill
                             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                            className="object-cover group-hover:scale-105 transition duration-700 ease-out"
+                            className="object-cover group-hover:scale-105 transition duration-500 ease-out"
                           />
                         ) : (
-                          <div className="w-full h-full bg-slate-900 flex items-center justify-center text-slate-600">
-                            <Film className="w-12 h-12" />
+                          <div className="w-full h-full bg-secondary flex items-center justify-center text-muted-foreground">
+                            <Film className="w-10 h-10" aria-hidden="true" />
                           </div>
                         )}
-                        <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/60 to-black/30" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-black/25" />
 
-                        {/* Category Badge (+ Creator Attribution for promoted official lists) */}
-                        <div className="absolute top-3.5 left-3.5 flex flex-wrap items-center gap-1.5 pr-20">
-                          <span
-                            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider backdrop-blur-md border ${
-                              col.category === "franchise"
-                                ? "bg-purple-950/70 border-purple-500/40 text-purple-300"
-                                : "bg-sky-950/70 border-sky-500/40 text-sky-300"
-                            }`}
-                          >
-                            {col.category === "franchise" ? "🪐 Universum" : "🎬 Regisseur"}
+                        <div className="absolute top-3 left-3 right-20 flex flex-wrap items-center gap-1.5">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider backdrop-blur-md bg-black/70 border border-white/15 text-white">
+                            {col.category === "franchise" ? (
+                              <>
+                                <Layers className="w-2.5 h-2.5 text-amber-300" aria-hidden="true" />
+                                <span>Universum</span>
+                              </>
+                            ) : (
+                              <>
+                                <Clapperboard className="w-2.5 h-2.5 text-amber-300" aria-hidden="true" />
+                                <span>Regisseur</span>
+                              </>
+                            )}
                           </span>
                           {col.isCommunityOfficial && col.ownerName && (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold backdrop-blur-md bg-amber-950/75 border border-amber-500/40 text-amber-200">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold backdrop-blur-md bg-black/70 border border-white/15 text-white/90">
                               <span>von @{col.ownerName}</span>
                             </span>
                           )}
                         </div>
 
-                        {/* Movie Count Badge */}
-                        <div className="absolute top-3.5 right-3.5 bg-black/60 backdrop-blur-md border border-white/10 px-2.5 py-1 rounded-full text-[11px] font-bold text-white">
+                        <div className="absolute top-3 right-3 bg-black/70 backdrop-blur-md border border-white/15 px-2.5 py-0.5 rounded-full text-[11px] font-bold text-white tabular-nums">
                           {totalInCol} Filme
                         </div>
 
-                        {/* Collection Title over Backdrop */}
                         <div className="absolute bottom-3 left-4 right-4">
-                          <h3 className="text-xl font-black text-white tracking-tight group-hover:text-amber-400 transition leading-snug">
+                          <h3 className="text-lg font-black text-white tracking-tight group-hover:text-amber-300 transition leading-snug line-clamp-1">
                             {col.name}
                           </h3>
-                          <p className="text-xs text-slate-300 font-medium truncate mt-0.5">
-                            {col.tagline}
-                          </p>
+                          {col.tagline && (
+                            <p className="text-xs text-white/80 font-medium truncate mt-0.5">
+                              {col.tagline}
+                            </p>
+                          )}
                         </div>
                       </div>
 
                       {/* Body Content */}
                       <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
-                        <p className="text-xs text-slate-400 line-clamp-2 leading-relaxed">
+                        <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
                           {col.description}
                         </p>
 
-                        {/* Movie Poster Previews */}
-                        <div className="flex items-center gap-2 pt-1">
-                          {col.movies.slice(0, 5).map((m) => (
-                            <div
-                              key={`${m.mediaType || "movie"}_${m.id}`}
-                              className="w-10 h-14 rounded-lg overflow-hidden bg-slate-800 border border-slate-700/60 relative flex-shrink-0 shadow"
-                            >
-                              {m.posterPath ? (
-                                <Image
-                                  src={`https://image.tmdb.org/t/p/w154${m.posterPath}`}
-                                  alt={m.title}
-                                  fill
-                                  sizes="40px"
-                                  className="object-cover"
-                                />
-                              ) : (
-                                <div className="w-full h-full bg-slate-800" />
-                              )}
-                              {myWatchedIds.has(m.id) && (
-                                <div className="absolute inset-0 bg-emerald-500/40 flex items-center justify-center">
-                                  <CheckCircle2 className="w-3.5 h-3.5 text-white fill-emerald-500" />
-                                </div>
-                              )}
-                            </div>
-                          ))}
-                          {col.movies.length > 5 && (
-                            <div className="w-8 h-14 rounded-lg bg-slate-800/80 border border-slate-700/50 flex items-center justify-center text-[11px] font-bold text-slate-400">
-                              +{col.movies.length - 5}
-                            </div>
-                          )}
-                        </div>
+                        <CollectionPosterStrip movies={col.movies} watchedIds={myWatchedIds} />
 
-                        {/* Live Progress Bar */}
-                        <div className="pt-2 border-t border-slate-800/80">
-                          <div className="flex items-center justify-between text-xs mb-1.5 font-medium">
-                            <span className="text-slate-300 flex items-center gap-1.5">
-                              {isComplete ? (
-                                <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                              ) : (
-                                <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                              )}
-                              <span
-                                className={
-                                  isComplete ? "text-emerald-400 font-bold" : "text-slate-300"
-                                }
-                              >
-                                {isComplete
-                                  ? "Abgeschlossen! 🏆"
-                                  : `${watchedInCol} von ${totalInCol} gesehen`}
-                              </span>
-                            </span>
-                            <span
-                              className={`font-mono font-bold text-xs ${
-                                isComplete
-                                  ? "text-emerald-400"
-                                  : percentInCol > 0
-                                  ? "text-amber-400"
-                                  : "text-slate-500"
-                              }`}
-                            >
-                              {percentInCol}%
-                            </span>
-                          </div>
+                        <CollectionProgressMeter
+                          watched={watchedInCol}
+                          total={totalInCol}
+                          completeLabel="Abgeschlossen"
+                        />
 
-                          {/* Bar */}
-                          <div className="w-full h-2 bg-slate-800 rounded-full overflow-hidden p-0.5 border border-slate-700/40">
-                            <div
-                              className={`h-full rounded-full transition-all duration-500 ${
-                                isComplete
-                                  ? "bg-gradient-to-r from-emerald-500 to-emerald-400 shadow-sm shadow-emerald-500/40"
-                                  : percentInCol > 0
-                                  ? "bg-gradient-to-r from-amber-500 to-amber-400"
-                                  : "bg-transparent"
-                              }`}
-                              style={{ width: `${percentInCol}%` }}
-                            />
-                          </div>
-                        </div>
-
-                        {/* View Details Link */}
-                        <div className="flex items-center justify-between pt-1 text-xs font-semibold text-slate-400 group-hover:text-amber-400 transition">
+                        <div className="flex items-center justify-between pt-1 text-xs font-semibold text-muted-foreground group-hover:text-primary-text transition">
                           <span>Kollektion ansehen</span>
-                          <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition" />
+                          <ChevronRight className="w-4 h-4 group-hover:translate-x-0.5 transition" aria-hidden="true" />
                         </div>
                       </div>
                     </Link>
