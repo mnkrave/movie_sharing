@@ -1158,79 +1158,84 @@ function ProfileContent() {
                   {favoriteItems.map((item, idx) => {
                     const meta = metaMap[`${item.mediaType}_${item.tmdbId}`];
                     return (
-                      <div
+                      <article
                         key={item.id}
-                        onClick={() =>
-                          openMediaModal({
-                            id: item.tmdbId,
-                            mediaType: item.mediaType,
-                            title: item.title,
-                            posterPath: item.posterPath,
-                          })
-                        }
-                        className="group cursor-pointer rounded-2xl bg-card border border-border hover:border-primary/50 overflow-hidden flex flex-col transition shadow-xs"
+                        className="group relative rounded-2xl bg-card border border-border hover:border-primary/50 overflow-hidden flex flex-col transition shadow-xs"
                       >
-                        <div className="relative aspect-[2/3] w-full bg-muted">
-                          {item.posterPath ? (
-                            <Image
-                              src={`https://image.tmdb.org/t/p/w500${item.posterPath}`}
-                              alt={item.title}
-                              fill
-                              sizes="200px"
-                              className="object-cover group-hover:scale-105 transition duration-500"
-                            />
-                          ) : (
-                            <div className="w-full h-full flex items-center justify-center text-muted-foreground">
-                              <Film className="w-8 h-8" />
-                            </div>
-                          )}
-
-                          <div className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-black/80 text-white font-bold text-[11px]">
-                            #{idx + 1}
-                          </div>
-
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              openRatingModal({
-                                tmdbId: item.tmdbId,
-                                mediaType: item.mediaType,
-                                title: item.title,
-                                posterPath: item.posterPath,
-                                releaseYear: item.releaseYear,
-                                currentRating: item.rating,
-                                isWatched: true,
-                                watchedSeasons: item.watchedSeasons,
-                                totalSeasons: item.totalSeasons,
-                              });
-                            }}
-                            title="Bewertung ändern"
-                            className="absolute top-2 right-2 flex items-center gap-1 px-2 py-0.5 rounded-md bg-primary text-primary-foreground font-black text-[11px] shadow cursor-pointer tabular-nums"
-                          >
-                            <Star className="w-3 h-3 fill-current" aria-hidden="true" />
-                            <span>{item.rating || "✓"}</span>
-                          </button>
-
-                          {item.mediaType === "tv" &&
-                            item.watchedSeasons &&
-                            item.totalSeasons &&
-                            item.watchedSeasons.length < item.totalSeasons && (
-                              <div className="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-black/80 text-white font-semibold text-[10px]">
-                                {formatWatchedSeasons(item.watchedSeasons, item.totalSeasons)}
+                        <button
+                          type="button"
+                          onClick={() =>
+                            openMediaModal({
+                              id: item.tmdbId,
+                              mediaType: item.mediaType,
+                              title: item.title,
+                              posterPath: item.posterPath,
+                            })
+                          }
+                          className="flex-1 flex flex-col text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
+                        >
+                          <div className="relative aspect-[2/3] w-full bg-muted">
+                            {item.posterPath ? (
+                              <Image
+                                src={`https://image.tmdb.org/t/p/w500${item.posterPath}`}
+                                alt={item.title}
+                                fill
+                                sizes="200px"
+                                className="object-cover group-hover:scale-105 transition duration-500"
+                              />
+                            ) : (
+                              <div className="w-full h-full flex items-center justify-center text-muted-foreground">
+                                <Film className="w-8 h-8" />
                               </div>
                             )}
-                        </div>
 
-                        <div className="p-3 space-y-1">
-                          <p className="text-xs font-bold text-foreground line-clamp-1 group-hover:text-primary-text transition">
-                            {item.title}
-                          </p>
-                          <p className="text-[11px] text-muted-foreground">
-                            {item.releaseYear || meta?.releaseYear || ""}
-                          </p>
-                        </div>
-                      </div>
+                            <div className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-black/80 text-white font-bold text-[11px]">
+                              #{idx + 1}
+                            </div>
+
+                            {item.mediaType === "tv" &&
+                              item.watchedSeasons &&
+                              item.totalSeasons &&
+                              item.watchedSeasons.length < item.totalSeasons && (
+                                <div className="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-black/80 text-white font-semibold text-[10px]">
+                                  {formatWatchedSeasons(item.watchedSeasons, item.totalSeasons)}
+                                </div>
+                              )}
+                          </div>
+
+                          <div className="p-3 space-y-1">
+                            <p className="text-xs font-bold text-foreground line-clamp-1 group-hover:text-primary-text transition">
+                              {item.title}
+                            </p>
+                            <p className="text-[11px] text-muted-foreground">
+                              {item.releaseYear || meta?.releaseYear || ""}
+                            </p>
+                          </div>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            openRatingModal({
+                              tmdbId: item.tmdbId,
+                              mediaType: item.mediaType,
+                              title: item.title,
+                              posterPath: item.posterPath,
+                              releaseYear: item.releaseYear,
+                              currentRating: item.rating,
+                              isWatched: true,
+                              watchedSeasons: item.watchedSeasons,
+                              totalSeasons: item.totalSeasons,
+                            });
+                          }}
+                          title="Bewertung ändern"
+                          aria-label={`Bewertung für ${item.title} ändern`}
+                          className="absolute top-2 right-2 z-10 flex items-center gap-1 px-2 py-0.5 rounded-md bg-primary text-primary-foreground font-black text-[11px] shadow cursor-pointer tabular-nums after:content-[''] after:absolute after:-inset-2 sm:after:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-background"
+                        >
+                          <Star className="w-3 h-3 fill-current" aria-hidden="true" />
+                          <span>{item.rating || "✓"}</span>
+                        </button>
+                      </article>
                     );
                   })}
                 </div>

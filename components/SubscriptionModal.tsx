@@ -78,7 +78,7 @@ export function SubscriptionModal({
         </div>
 
         {/* Global Filter Switcher */}
-        <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-muted/50 border border-border my-4">
+        <div className="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-muted/50 border border-border mt-2.5 mb-2">
           <div className="text-xs pr-2">
             <p className="font-bold text-foreground flex items-center gap-1.5">
               <Filter className="w-3.5 h-3.5 text-primary-text" />
@@ -102,7 +102,7 @@ export function SubscriptionModal({
         </div>
 
         {session?.user && (
-          <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-muted/50 border border-border mb-3">
+          <div className="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-muted/50 border border-border mb-2">
             <div className="text-xs pr-2">
               <p className="font-bold text-foreground flex items-center gap-1.5">
                 <Bell className="w-3.5 h-3.5 text-primary-text" />
@@ -127,7 +127,7 @@ export function SubscriptionModal({
           </div>
         )}
 
-        <div className="grid grid-cols-2 gap-2.5 my-5 max-h-[55dvh] overflow-y-auto overscroll-contain pr-1 flex-1">
+        <div className="grid grid-cols-2 gap-2 my-3 max-h-[58dvh] overflow-y-auto overscroll-contain pr-1 flex-1">
           {POPULAR_SUBSCRIPTIONS.map((sub) => {
             const isSelected = current.includes(sub.key);
             return (

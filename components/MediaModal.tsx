@@ -2247,8 +2247,11 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                       const isWatched = partStatus?.status === "WATCHED";
 
                       return (
-                        <div
+                        <button
                           key={part.id}
+                          type="button"
+                          disabled={isCurrent}
+                          aria-current={isCurrent ? "true" : undefined}
                           onClick={() => {
                             if (!isCurrent) {
                               openMediaModal({
@@ -2259,7 +2262,7 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                               });
                             }
                           }}
-                          className={`group/part relative rounded-2xl overflow-hidden bg-card border transition-all duration-300 flex flex-col ${
+                          className={`group/part relative rounded-2xl overflow-hidden bg-card border transition-all duration-300 flex flex-col text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                             isCurrent
                               ? "border-primary ring-2 ring-primary/35 cursor-default"
                               : "border-border hover:border-primary/50 [@media(hover:hover)]:hover:-translate-y-1 cursor-pointer shadow-sm hover:shadow-md"
@@ -2339,7 +2342,7 @@ export function MediaModal({ media, onClose }: MediaModalProps) {
                               )}
                             </div>
                           </div>
-                        </div>
+                        </button>
                       );
                     })}
                   </div>

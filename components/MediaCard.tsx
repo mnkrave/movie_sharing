@@ -128,7 +128,7 @@ export function MediaCard({ item, priority = false }: MediaCardProps) {
   return (
     <div
       onClick={() => openMediaModal(item)}
-      className="group relative cursor-pointer flex flex-col h-full transition duration-300 [@media(hover:hover)]:hover:-translate-y-1.5 active:opacity-95 focus:outline-none"
+      className="group relative cursor-pointer flex flex-col h-full rounded-2xl transition duration-300 [@media(hover:hover)]:hover:-translate-y-1.5 active:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       role="button"
       tabIndex={0}
       onKeyDown={(e) => {

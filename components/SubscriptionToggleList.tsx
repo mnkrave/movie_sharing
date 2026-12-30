@@ -34,15 +34,19 @@ export function SwitchRow({
         disabled={disabled}
         aria-label={ariaLabel}
         onClick={onToggle}
-        className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors cursor-pointer flex-shrink-0 ${
-          checked ? "bg-primary" : "bg-muted border border-border"
-        }`}
+        className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center flex-shrink-0 rounded-full cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
         <span
-          className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${
-            checked ? "translate-x-6" : "translate-x-1"
+          className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
+            checked ? "bg-primary" : "bg-muted border border-border-strong"
           }`}
-        />
+        >
+          <span
+            className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-sm border border-black/10 transition-transform ${
+              checked ? "translate-x-6" : "translate-x-1"
+            }`}
+          />
+        </span>
       </button>
     </div>
   );
